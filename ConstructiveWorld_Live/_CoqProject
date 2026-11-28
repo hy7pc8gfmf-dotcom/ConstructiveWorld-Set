@@ -682,3 +682,6 @@ abl_arctan_diff_41.v
 abl_attniter_step_calc.v
 abl_concmix_step_calc.v
 abl_div_kl_chisq_twopoint.v
+cast_parity.v
+fka_weak_triangle_ref.v
+gcl_isumsym.v
