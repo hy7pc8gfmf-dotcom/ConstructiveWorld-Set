@@ -663,3 +663,10 @@ UpAblD1S5_UpReqDoeblinEntropy.v
 UpAblEps49Body.v
 UpAblP6_S5SlotWire.v
 UpReqAlign4.v
+UpReqAttnMassSplit.v
+UpReqDoeblinEntropy.v
+UpReqEqbComplete.v
+UpReqI4Witness.v
+UpReqIndex.v
+UpReqKLSTangent.v
+UpReqMixLogA.v
