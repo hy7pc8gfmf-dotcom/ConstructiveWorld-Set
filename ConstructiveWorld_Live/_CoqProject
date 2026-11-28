@@ -685,3 +685,11 @@ abl_div_kl_chisq_twopoint.v
 cast_parity.v
 fka_weak_triangle_ref.v
 gcl_isumsym.v
+abl_ln2_sharp_weight.v
+abl_loeb_d3_prf2b.v
+abl_p2a_step_calc.v
+abl_tvd_step_calc.v
+abl_z2s_ps.v
+abl_z3_decay.v
+cast_bridge.v
+cast_modulus.v

@@ -684,3 +684,9 @@ abl_div_kl_chisq_twopoint.v#R246-45b5a191
 cast_parity.v#R249-a6205441
 fka_weak_triangle_ref.v#R249-c1ac5125
 gcl_isumsym.v#R249-884789f8
+abl_ln2_sharp_weight.v#R248-b928c5f7
+abl_loeb_d3_prf2b.v#R248-97ef51ca
+abl_p2a_step_calc.v#R248-768d28e3
+abl_z2s_ps.v#R248-030e64a6
+abl_z3_decay.v#R248-48a6ee25
+cast_bridge.v#R248-e46a8f49
