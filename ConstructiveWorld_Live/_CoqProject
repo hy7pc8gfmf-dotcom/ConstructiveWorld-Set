@@ -670,3 +670,7 @@ UpReqI4Witness.v
 UpReqIndex.v
 UpReqKLSTangent.v
 UpReqMixLogA.v
+abl_dtpt_bridge_dig_supply.v
+abl_kv_sat_drift.v
+abl_ln2_qpoly_consume.v
+abl_ln2_ireal.v

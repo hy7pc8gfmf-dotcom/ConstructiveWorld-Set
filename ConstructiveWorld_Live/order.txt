@@ -669,3 +669,7 @@ UpReqI4Witness.v#R244-85d8b906
 UpReqIndex.v#R244-c0472865
 UpReqKLSTangent.v#R244-abe78ed9
 UpReqMixLogA.v#R244-a93973a6
+abl_dtpt_bridge_dig_supply.v#R247-1a7e902a
+abl_kv_sat_drift.v#R247-59bb9811
+abl_ln2_qpoly_consume.v#R247-b87bc7fc
+abl_ln2_ireal.v#R247-cca9f529
