@@ -674,3 +674,11 @@ abl_dtpt_bridge_dig_supply.v
 abl_kv_sat_drift.v
 abl_ln2_qpoly_consume.v
 abl_ln2_ireal.v
+abl_Pr_factgrowth_bridge.v
+abl_SupplyRemRefuted_07.v
+abl_archpa04_step_calc.v
+abl_arctan_cert_bridge_21.v
+abl_arctan_diff_41.v
+abl_attniter_step_calc.v
+abl_concmix_step_calc.v
+abl_div_kl_chisq_twopoint.v
