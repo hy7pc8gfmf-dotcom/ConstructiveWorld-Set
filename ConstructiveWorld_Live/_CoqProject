@@ -668,3 +668,11 @@ UpAblP2FeedSum.v
 UpAblT2b_PredRelax5.v
 UpAblA2_LoInflation.v
 piu_zz_n1_linform.v
+QstepConvergenceBound.v
+SqrtfCauchy.v
+SupKLMonoCompose.v
+UpAblD1S5_UpReqDoeblinEntropy.v
+UpAblEps49Body.v
+UpAblP2T1_Cert.v
+UpAblP6_S5SlotWire.v
+UpReqAlign4.v

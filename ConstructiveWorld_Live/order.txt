@@ -672,3 +672,11 @@ LW3CarrierFull.v#R242-19d19b5c
 LW3FamScale.v#R242-f18dfe8a
 LW3JointFill.v#R242-fcd12e32
 abl_tail_slot_upgrade.v#R240-8a2dbbb3
+QstepConvergenceBound.v#R243-538b2346
+SqrtfCauchy.v#R243-4b3b27b2
+SupKLMonoCompose.v#R243-9753c8ed
+UpAblD1S5_UpReqDoeblinEntropy.v#R243-6b1813ff
+UpAblEps49Body.v#R243-0fd099b8
+UpAblP2T1_Cert.v#R243-6f127f66
+UpAblP6_S5SlotWire.v#R243-63b34ea0
+UpReqAlign4.v#R243-fb91c280
