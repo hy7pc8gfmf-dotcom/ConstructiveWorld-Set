@@ -636,6 +636,7 @@ abl_ln2_assembly.v
 abl_ln2_numer_int.v
 abl_ln2_growth_budget.v
 abl_ln2_conv_mesh.v
+abl_tail_slot_upgrade.v
 UpAblP6_StateSpace_inst.v#R241-9ccc7dce
 abl_dyn_step_calc.v#R241-0a972a2d
 tlw1463_pade_r29_faces.v#R241-e45a6dd4
