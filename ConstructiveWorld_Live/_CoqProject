@@ -646,11 +646,9 @@ abl_dtpt_dig_supply.v
 abl_tbase_logbridge.v
 tlw1738_r2_res1_decay.v
 abl_tail_world_certs.v
-Arch_ToyR_02.v
 Arch_UpReq_10.v
 DTPT_Rotation.v
 FreeEnergyKLGap.v
-G12_ZPosFam.v
 LW3CarrierFull.v
 LW3FamScale.v
 LW3JointFill.v
@@ -660,10 +658,8 @@ UpAblT2b_PredRelax5.v
 UpAblA2_LoInflation.v
 piu_zz_n1_linform.v
 QstepConvergenceBound.v
-SqrtfCauchy.v
 SupKLMonoCompose.v
 UpAblD1S5_UpReqDoeblinEntropy.v
 UpAblEps49Body.v
-UpAblP2T1_Cert.v
 UpAblP6_S5SlotWire.v
 UpReqAlign4.v
