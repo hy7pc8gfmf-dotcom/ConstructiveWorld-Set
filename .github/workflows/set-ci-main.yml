@@ -1,0 +1,26 @@
+name: Set CI (main)
+
+# Main-tree certification lane. Split from the former single "Coq CI"
+# workflow (20261129 list-governance ruling): the main-tree run list and
+# the PR lane are separate workflows, so the Actions tab filtered on the
+# default branch shows only main-tree runs. The certification body is
+# the shared set-ci-core.yml (workflow_call; gate steps carried verbatim).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      macos_only:
+        description: "Run ONLY the macOS job (Mac-lane self-serve certification; Windows zero occupation)"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  certification:
+    name: Certification (shared body)
+    uses: ./.github/workflows/set-ci-core.yml
+    with:
+      macos_only: ${{ inputs.macos_only == true }}
+    secrets: inherit

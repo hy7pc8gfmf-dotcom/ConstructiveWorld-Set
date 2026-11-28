@@ -1,0 +1,96 @@
+name: Set self-heal
+
+# Self-heal family (20261129, modeled on the rocqwash self-heal shape):
+#   triage/heal leg   -- a failed CI run is classified; infrastructure-class
+#                        failures (checkout/upload/DNS/spawn, the ENOTFOUND and
+#                        transient-spawn precedents) are rerun via
+#                        rerun-failed-jobs; content-class reds (gate7
+#                        born-dirty, hard-gate reds) are NEVER rerun into green,
+#                        only diagnosed and logged (hard-gate reds stay red).
+#   automerge leg     -- a supply/* PR whose head CI on "Set CI (PR)" is fully
+#                        green and that is mergeable clean is squash-merged
+#                        automatically (one merge per pass; post-merge the main
+#                        lane is dispatched so the merge commit is judged).
+#   heartbeat leg     -- the */30 schedule prints a heartbeat and checks the
+#                        known channel poison (git global http.curloptresolve
+#                        dead-IP pinning, five-recurrence precedent); it
+#                        unsets a poisoned value and reports.
+#
+# Reference shape: hy7pc8gfmf-dotcom/rocqwash .github/workflows/selfheal.yml
+# (selfheal_rocqwash.py legs), adapted for this repo's two-lane layout.
+
+on:
+  workflow_run:
+    workflows: ["Set CI (main)", "Set CI (PR)"]
+    types: [completed]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "CI run id to triage (empty = automerge + heartbeat only)"
+        required: false
+        default: ""
+        type: string
+      automerge_only:
+        description: "Run ONLY the automerge leg"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: set-selfheal
+  cancel-in-progress: false
+
+jobs:
+  selfheal:
+    name: Triage / heal / automerge / heartbeat
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    steps:
+      - name: Guard (what this pass should do)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          ev="${{ github.event_name }}"
+          rid="${{ inputs.run_id }}"
+          if [ "$ev" = "workflow_dispatch" ] && [ -n "$rid" ]; then
+            echo "MODE=triage" >> "$GITHUB_ENV"
+          elif [ "$ev" = "workflow_dispatch" ]; then
+            echo "MODE=automerge-only" >> "$GITHUB_ENV"
+          elif [ "$ev" = "workflow_run" ]; then
+            echo "MODE=workflow_run" >> "$GITHUB_ENV"
+            echo "WR_NAME=${{ github.event.workflow_run.name }}" >> "$GITHUB_ENV"
+            echo "WR_ID=${{ github.event.workflow_run.id }}" >> "$GITHUB_ENV"
+            echo "WR_CONC=${{ github.event.workflow_run.conclusion }}" >> "$GITHUB_ENV"
+          else
+            echo "MODE=heartbeat" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run the self-heal legs
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          args=""
+          if [ "${{ inputs.run_id || '' }}" != "" ]; then
+            args="$args --run-id ${{ inputs.run_id }}"
+          fi
+          if [ "${{ inputs.automerge_only || false }}" = "true" ]; then
+            args="$args --automerge-only"
+          fi
+          python .github/scripts/selfheal_set.py $args
+
+      - name: Upload the pass log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selfheal-log
+          path: _selfheal_pass.log
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,17 @@
+name: Set CI (PR)
+
+# PR validation lane. A green head run on this workflow is the signal the
+# self-heal automerge leg consumes (set-selfheal.yml): supply/* lane PRs
+# merge automatically on a green, clean mergeable head. The certification
+# body is the shared set-ci-core.yml (workflow_call; gate steps carried
+# verbatim; the Windows certification job stays design-skipped on PR
+# events -- the macOS observation job is the PR-lane evidence).
+
+on:
+  pull_request:
+
+jobs:
+  validation:
+    name: PR validation (shared body)
+    uses: ./.github/workflows/set-ci-core.yml
+    secrets: inherit

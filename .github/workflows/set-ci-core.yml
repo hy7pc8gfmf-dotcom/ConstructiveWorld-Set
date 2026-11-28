@@ -1,0 +1,740 @@
+name: Set CI (core)
+
+on:
+  workflow_call:
+    inputs:
+      macos_only:
+        description: "Run ONLY the macOS job (Mac-lane self-serve certification; Windows zero occupation)"
+        required: false
+        default: false
+        type: boolean
+    # Called by set-ci-main.yml (push main + workflow_dispatch) and
+    # set-ci-pr.yml (pull_request). workflow_call-only workflows do
+    # not appear in the Actions tab, which is what keeps the main-tree
+    # run list isolated from the PR lane.
+concurrency:
+  group: cw-main-ci-${{ github.ref }}  # per-ref pools: PR certification runs and main push runs queue separately (pending-run priority cancellation killed PR cert runs when sharing one pool)
+  cancel-in-progress: false
+
+jobs:
+  coq-build:
+    name: Rocq 9.3 build + coqchk (single Live tree, cold build)
+    if: ${{ inputs.macos_only != true }}
+    # 【20261026 标签收窄】裸 self-hosted 亦可匹配 Mac runner——Mac 接单后 Windows 壳
+    # 路径（C:/Progra~1/Git/bin/bash.exe）在 macOS 不存在＝gate1 步级秒红
+    # （run 40205628059 实证 25s 红）；set-runner offline 期认证 job 长期 queued
+    # 无 runner 可接（run 40236969222 实证）。收窄后 Mac 只认观察档 job。
+    runs-on: [self-hosted, Windows]
+    # 20261104: Set had no wall (Main has 960) - run #176 ground 5h in a gate7
+    # pipe deadlock with zero ceiling. 720min >= cold build + gate7 worst case.
+    timeout-minutes: 720
+    steps:
+      # Ref quiescence + source fetch via the REST API (20261109 dual-store lesson):
+      # the git smart-HTTP fleet and the REST API served two different object
+      # stores for this repo (fed757f visible only via git, 3657123/022f2e9 only
+      # via API; checkouts of cross-store shas died "upload-pack: not our ref").
+      # The gate now reads refs/heads/main over the API, and the source tree is
+      # fetched as the API tarball of this run's sha - both on the same channel
+      # the rest of the workflow already trusts.
+      - name: Wait for API ref quiescence (supersede gate)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set +e
+          SHA="${{ github.sha }}"
+          HEAD=""
+          superseded=0
+          for i in $(seq 1 60); do
+            HEAD=$(curl -s -m 30 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/branches/main" \
+              | python -c "import json,sys;print(json.load(sys.stdin).get('commit',{}).get('sha',''))" 2>/dev/null)
+            if [ "$HEAD" = "$SHA" ]; then
+              echo "REF-QUIESCENCE: main settled at this run's sha (try $i)"
+              exit 0
+            fi
+            if [ -n "$HEAD" ]; then
+              superseded=$((superseded+1))
+              [ "$superseded" -ge 3 ] && break
+            fi
+            sleep 20
+          done
+          if [ "$superseded" -ge 3 ]; then
+            echo "SUPERSEDED: main head ${HEAD:0:7} != this run's sha ${SHA:0:7} - a newer push owns certification; cancelling this run (cancelled, not red)"
+            curl -s -X POST -w "cancel-api http=%{http_code}\n" \
+              -H "Authorization: Bearer ${{ github.token }}" \
+              -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel"
+            sleep 10
+            exit 0
+          fi
+          echo "REF-GATE-FAIL: API channel never settled on this run's sha within 20min - fail loud"
+          exit 1
+
+      - name: Fetch source tree (API tarball of this run's sha)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set -e
+          rm -rf _src && mkdir -p _src
+          curl -sL -m 600 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/${{ github.sha }}" -o _src/src.tar.gz
+          test -s _src/src.tar.gz || { echo "TARBALL-FETCH-FAIL: empty download"; exit 1; }
+          tar -xzf _src/src.tar.gz -C _src
+          d="$(ls -d _src/*/ | head -1)"
+          test -d "$d" || { echo "TARBALL-EXTRACT-FAIL: no top dir"; exit 1; }
+          find . -mindepth 1 -maxdepth 1 ! -name '_src' -exec rm -rf {} +
+          mv "$d"* .
+          mv "$d"/.[!.]* . 2>/dev/null || true
+          rm -rf _src
+          test -d ConstructiveWorld_Live || { echo "TARBALL-SHAPE-FAIL: ConstructiveWorld_Live missing"; exit 1; }
+          echo "source tree fetched ($(find ConstructiveWorld_Live -maxdepth 1 -name '*.v' | wc -l) modules)"
+
+      # ── AX-FORTRESS 防线挂点（20260925 施工单，R131 落树）────────────────────
+      # 闸① 毒 token 守卫：pre-build fail-fast，秒级。exit 0 洁净／1 命中／2 树无效——
+      # bash -e 下非零即 step 红且后续步不启（禁红后继续）。gate1 系扁平扫描（非递归）。
+      # 【SINGLE-TREE 20261007 重排（#C-S00c）】Set 仓自 #C-S00 起 vo 树整体退役
+      # （单 Live 树口径），gate1 只扫 ConstructiveWorld_Live——词表与扫描口径
+      # 零改动，仅拓扑与参数路径随单树设计移动。
+      - name: gate1 poison-token guard (pre-build fail-fast)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          python scripts/gates/gate1_poison_guard.py \
+            --tree ConstructiveWorld_Live \
+            --json gate1_ci.json --text
+
+      # 闸④ 注释哨兵（comment hygiene hard-gate，R135 落树）：gate1 后顺位——
+      # 注释面先于公理面红闸（GATE4-EXT 草案口径）。gate4_comment_guard.py v2.0：
+      # 头注五字段＋基座 65 禁词＋扩展五族共 130 扫描单元＋三域全量（文件头注/
+      # 证明体内/子结构头注）＋判定原则启发式（--no-principle 可作降噪开关，CI 默认开）。
+      # exit 0=PASS 绿；1=硬违规红屏（五字段缺/词面硬命中/承认式/席次战役/日期戳——
+      # bash -e 下同 gate1 教义，非零红且后续步不启，禁红后继续）；2=黄级（仅原则
+      # 启发式复核项/语境双义词如「载体」）——artifact 收编不红屏，人工复核清单
+      # 随 gate4_report.json 出。双树口径与 gate1 同款；升级方向：CW219_split
+      # 消融波断根后回补第三 --tree。
+      # 【CI-ARTIFACT-FIX 20260926 事实登记】report 先写后判：脚本在 exit 码裁决前
+      # 无条件落 gate4_report.json（v2.0/v2.1 同序，红/黄/绿三态均留证）。
+      # 【--tree-recursive 裁决 20260926】默认关（守 1227 口径连续性，R135 1281→
+      # R134 1245→LATEST 1227 对照链不破）；v2.1 脚本随下一波认证合流入库后，
+      # 候探针件族归册/清偿 commit 落树再原子开启（vo 树 +22 盲区面如实入红账，
+      # 红只增不减，禁降档）。
+      # 【SINGLE-TREE 20261007 重排（#C-S00c）】--tree 收窄为 ConstructiveWorld_Live
+      # 单树（vo 树已退役），词表/扫描单元/启发式口径零改动。
+      - name: gate4 comment guard (pre-build, exit1=red exit2=yellow artifact-only)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set +e
+          python scripts/gates/gate4_comment_guard.py \
+            --tree ConstructiveWorld_Live \
+            --json gate4_report.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 1 ]; then
+            echo "GATE4-RED: comment-guard hard violations — see gate4_report.json artifact"
+            exit 1
+          elif [ "$rc" -eq 2 ]; then
+            echo "GATE4-YELLOW: review-only findings — artifact-collected, not red"
+            exit 0
+          elif [ "$rc" -eq 0 ]; then
+            echo "GATE4-GREEN: all comment checks passed"
+          else
+            echo "GATE4-UNEXPECTED-EXIT rc=$rc — fail-loud, treat as red"
+            exit 1
+          fi
+
+
+      # 闸⑥ 语句面/字段位 Prop 词面普查（gate6·红线律 v2.5 裁决八现役·20261026）。
+      # 三通道预筛（ch1 语句面/ch2 字段位/ch3 全局假设）——语义最终仲裁=gate7 提取差分。
+      # 基线=20261026 全树实测零命中（57 文件/5,373 语句名）；闸态=红在增量（R15 存量
+      # 冻结不追溯·新文件零容忍 born-clean）。基线再生成须同 commit 显式申报逐条说明。
+      - name: gate6 statement+field Prop census (pre-build, red-on-growth)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          python scripts/gates/gate6_statement_census.py \
+            --tree ConstructiveWorld_Live \
+            --gate --baseline scripts/gates/gate6_baseline.json \
+            --json gate6_report.json
+
+      # 【gate3 跨树 Require 毒面对称检查——步撤除 20261007（#C-S00c）】
+      # 撤除理由：gate3 的不变量是 Live↔vo 跨树 Require 面对称（E957 暗雷族/世系倒
+      # 灌守卫）。#C-S00 起本仓为单 Live 树设计，vo 树整体退役——跨树同步不变量
+      # 的对象集为空集，该闸无检查对象，属「不变量不适用」而非「降级豁免」。
+      # gate1（源面毒 token）与 gate5（vo 二进制依赖层检疫）两闸照常全量把守，
+      # 扫描词表零弱化；若未来重建第二世系树，gate3 须随树回补。
+
+      # Build：单 Live 树冷编（order.txt 拓扑，逐件真 RC，败出日志尾 30 行 fail-loud）。
+      # 仓内自足 bash 脚本（scripts/ci_build_live_cached.sh·形A）：工具链自 env 取 COQC（unset
+      # 默认=C:/Rocq-Platform~9.1~2026.01 字节等价），COQLIB/ROCQLIB 按 SW2 同根律自 COQC 推导；
+      # 本 yml Build 步全字面 export COQC/COQLIB/ROCQLIB=9.3 opam root 即整链换代（20261102 换基）。
+      # cwd=仓根，-Q ConstructiveWorld_Live ""。
+      # 【seed 步撤除（#C-S00c）】无播种源可依（本仓 HEAD 在册 .vo=0，vo 树退役），
+      # 15 件冷编分钟级可忍；旧「从本地 vo 树播种吃指纹 SKIP」路径随单树设计退役。
+
+
+      # 20261026 信任缓存播种（镜像语义·Main 仓先例移植）：先清空 checkout 的 .vo 再从
+      # 本地信任缓存树整拷——build 树=缓存真镜像，指纹 SKIP 生效且陈旧幸存根除（P9）。
+      # fail-open：缓存缺席=全量冷编（57 件分钟级·正确性不依赖本步）。
+      - name: Seed trust cache from local vo tree (mirror semantics, fail-open)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          # 20261030 run-67 lesson: mirror rm+cp guarantees checkout==mirror SET,
+          # not mirror-generation; a stale-generation .vo for a relanded piece
+          # shadowed the cured .v (KLWallClosed gate7 magic=2 on a cured file).
+          # Build now skips only on vo-newer + digest sidecar match, so seed must
+          # carry the sidecars too; absent sidecars => one honest cold build.
+          rm -f ConstructiveWorld_Live/*.vo ConstructiveWorld_Live/*.vos ConstructiveWorld_Live/*.vok ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null || true
+          cp /d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live/*.vo ConstructiveWorld_Live/ 2>/dev/null || true
+          cp /d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live/*.vobuild.md5 ConstructiveWorld_Live/ 2>/dev/null || true
+          # 20261101 gate7 ghost lesson (UpReqAlign3 magic=370 after M52R withdrawal):
+          # a withdrawn piece leaves its stale .vo in the mirror; purge any .vo
+          # whose .v is absent so gate7 never sees ghosts.
+          find ConstructiveWorld_Live -maxdepth 1 -name "*.vo" | while read -r f; do
+            b="${f%.vo}"
+            [ -f "$b.v" ] || { rm -f "$f" "$b.vobuild.md5" 2>/dev/null || true; echo "purged ghost $f"; }
+          done
+          # 20261108 out-of-registry lesson (run #220 att2, Inconsistent assumptions
+          # over module BeukersLists): the mirror can carry .vo for .v files that
+          # have no order.txt row (unregistered supply). Build compiles registered
+          # rows only, so such .vo stay frozen while their upstream deps get
+          # rebuilt; coqchk's *.vo full scan then loads the stale one first and
+          # the whole certification dies on the tear. Certification surface must
+          # equal the registered surface: purge any .vo whose stem has no row.
+          tr -d '\r' < ConstructiveWorld_Live/order.txt \
+            | grep -v '^#' | grep -v '^[[:space:]]*$' | sed 's/#.*//' \
+            | sort -u > /tmp/reg_stems.txt
+          nreg="$(wc -l < /tmp/reg_stems.txt)"
+          echo "registered stems: $nreg"
+          if [ "$nreg" -gt 0 ]; then
+            find ConstructiveWorld_Live -maxdepth 1 -name "*.vo" | while read -r f; do
+              b="$(basename "$f" .vo)"
+              # reg stems carry the .v suffix (sed only strips the #annotation)
+              grep -qx "${b}.v" /tmp/reg_stems.txt || { rm -f "$f" "$b.vobuild.md5" 2>/dev/null || true; echo "purged out-of-registry $f"; }
+            done
+          else
+            echo "WARN: order.txt parsed to zero stems - registry purge skipped (fail-open)"
+          fi
+          # 【20261102 Rocq 9.3 换基·首炉禁播 9.1 .vo】.vo 魔数 9.1=43 6f 71 21 00 01 5f f4（0x15FF4）／
+          # 9.3=…00 01 60 bc（0x160BC）。本地实测：开发树 258 .vo 全 9.1（含 45 ghost）·set93c 213 .vo 全 9.3 零侧车。
+          # 9.1 .vo 播入 9.3 炉＝coqc Require 代际红／coqchk 不可判；指纹 SKIP 还会放行同名 9.1 陈旧件。
+          # 守卫：播种后若测得任一非 9.3 魔数 .vo → 整体清播（.vo＋侧车）退回诚实冷编（fail-open 不红），
+          # 并经 GITHUB_ENV 置 SEED_ERA_MISMATCH=1 令 Build 步本炉禁回写（封存律：9.3 产物禁写入 9.1 开发树）。
+          # 期望态：R2 缓存换装（ci_switch/swap/swap_cache_93_set.sh）落后开发树=9.3 代，本守卫零触发；换装前每炉冷编 213。
+          era_bad=0; era_unk=0
+          for f in ConstructiveWorld_Live/*.vo; do
+            [ -e "$f" ] || continue
+            m="$(od -An -tx1 -N8 "$f" 2>/dev/null | tr -d ' \n')"
+            if [ -z "$m" ]; then era_unk=$((era_unk+1)); elif [ "$m" != "436f7121000160bc" ]; then era_bad=$((era_bad+1)); fi
+          done
+          if [ "$era_bad" -gt 0 ]; then
+            echo "SEED-ERA-GUARD: $era_bad seeded .vo are not Rocq 9.3 magic (0x160BC; 9.1=0x15FF4) — purging ALL seeded .vo+sidecars; honest cold build on 9.3 base; CACHE_WRITEBACK disabled this run"
+            rm -f ConstructiveWorld_Live/*.vo ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null || true
+            { [ -n "${GITHUB_ENV:-}" ] && echo "SEED_ERA_MISMATCH=1" >> "$GITHUB_ENV"; } || echo "SEED-ERA-GUARD: WARN GITHUB_ENV unavailable — writeback flag not propagated (fail-open)"
+          elif [ "$era_unk" -gt 0 ]; then
+            echo "SEED-ERA-GUARD: WARN $era_unk .vo unreadable by od — magic unverified, seeding kept (fail-open)"
+          fi
+          echo "seeded $(ls ConstructiveWorld_Live/*.vo 2>/dev/null | wc -l) .vo $(ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | wc -l) sidecars (mirror-deleted stale)"
+
+      - name: Build Live tree (order topology, cold, thermal-guarded)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          # 【20261030 栈墙处方同 mac 侧】BetaLower 深递归件双栈互证（8192 红/65532 绿）。
+          ulimit -s 65532
+          # 【20261026 温控正典三参数】20261023 用户令：-TempLimit 98 -AllowG3 -GearForce 0
+          # 三参数缺一＝钳位饥饿复发（idle 读 94-97C 空转 80%）。serial build 保留 -CoreN 2。
+          # 【20261026 guard 正典化】repo 根 cpu_guard.ps1 系旧 shim（无 TL98/G3 参数面），
+          # 指向 infra 正典 v3（Main 仓同款·单源防分叉）。
+          # 【20261026 信任缓存通道】build 换指纹跳过双生子 ci_build_live_cached.sh——
+          # 播种（上一步镜像 rm+cp）后 .vo 新于 .v 即 SKIP，缺者真编；镜像语义防陈旧幸存（P9）。
+          # 20261029 绿门回写：build 全绿且本地开发树无未提交改动（era 护栏）时，
+
+          # 把检出树新编 .vo 回写本地信任缓存——Apple push 先触发 CI 的场合，
+
+          # 新件编译一次即自动本地缓存化（否则仅入 artifact·本地缓存断链）。
+
+          # 【20261102 换基·封存律联动】播种步若测得非 9.3 魔数播种源（SEED_ERA_MISMATCH=1 经 GITHUB_ENV 传递），
+          # 本炉不回写——9.3 新编 .vo/侧车禁写入仍为 9.1 代的开发树（R2 缓存换装未落时的腐蚀防线）。
+          if [ "${SEED_ERA_MISMATCH:-0}" = "1" ]; then
+            echo "CACHE-WRITEBACK: disabled this run (seed source not 9.3 era; dev tree sealed — run R2 swap_cache_93_set.sh first)"
+          else
+            export CACHE_WRITEBACK_DIR=/d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live
+          fi
+
+          # 【20261102 Rocq 9.3 换基·形A 环境注入】脚本消费位=ci_build_live_cached.sh 顶部
+          # COQC="${COQC:-…9.1…}"＋SW2 同根推导；此处三 export 全字面（SW2：禁依赖 runner 继承 env）。
+          # env 经 bash→pwsh(cpu_guard_v3 L183 Start-Process cmd /c·无 -UseNewEnvironment)→bash 透传——
+          # 上方 CACHE_WRITEBACK_DIR 同路先例已在产线验证。
+          # 【R0 前置硬闸】origin 现版脚本 L8-10 无条件 export 9.1 会覆盖本注入⇒形A 版脚本须先于/同 commit
+          # 入树（正本 attn/_setbuild_patch/ci_build_live_cached.sh）；未落则 gate2 banner 钉 9.3.0 红出（fail-loud）。
+          export COQC="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe"
+          export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
+          export ROCQLIB="$COQLIB"
+          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_build_live_cached.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 7200 -CoreN 2 -TempLimit 98 -AllowG3 -GearForce 0
+
+      # 闸⑦ 提取执行（gate7·红线律 v2.5 裁决八现役·律四 4a 自动化·泄露最终机械仲裁）。
+      # 逐模块单命令 Separate Extraction 全量直提（单命令多名全提律）→ .ml/.mli 双面
+      # Obj.magic 分账（=0 目标·增量=红=按 Prop 泄露级处置）＋语句名在卷差分（擦除候选
+      # 报告·禁直判违规——三源判读律）。前置=build 全绿（驱动吃 .vo）。基线候首绿轮
+      # 预注册；基线再生成须同 commit 显式申报。
+      - name: gate7 extraction execution (post-build, red-on-growth)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          # Form-A injection (Rocq 9.3 wave 20261102, #133-attempt2 lesson):
+          # gate7 drivers compile against the freshly built .vo tree — without
+          # the injected 9.3 toolchain they pick machine-PATH 9.1 coqc and
+          # cross-generation reject every module (rc=1 x283, magic=None).
+          export COQC="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe"
+          export COQCHK="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqchk.exe"
+          export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
+          export ROCQLIB="$COQLIB"
+          python scripts/gates/gate7_extract_run.py \
+            --coqc "D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe" \
+            --tree ConstructiveWorld_Live \
+            --order ConstructiveWorld_Live/order.txt \
+            --workdir _gate7_work \
+            --timeout 600 \
+            --gate --baseline scripts/gates/gate7_extract_baseline.json \
+            --json gate7_report.json
+
+      # S7/PA4+PB6：全树模块计数自动化——六维计数三口径分列（注册面/侧树顶层/沙箱）；
+      # record-only，缺席口径不红屏（非硬闸，保持原样）。
+      - name: Generate tree-stats (six-dimension counts, three-caliber breakdown)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          pwsh -File scripts/gen_tree_stats.ps1 -CI -OutFile tree-stats.json
+          echo "tree-stats head: $(head -c 300 tree-stats.json)"
+
+      - name: Upload tree-stats
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tree-stats
+          path: tree-stats.json
+
+      # 闸⑤ .vo/.vos/.vok 二进制依赖层检疫（GATE-VOQ 20260926，E-STAGING-AXFORENSIC-1 判例）。
+      # 【SINGLE-TREE 20261007 重排（#C-S00c）】扫描面改指本步 build 的 Live .vo 产物面；
+      # 对照组 auto 定位（装机路径 SELF-HIT 校准）与词表/digest 黑名单口径零改动。
+      # 【20261102 Rocq 9.3 换基·黑名单换件 v2→v3_93】源件=attn/rocq93_work_20261101/set93c/_attest93/
+      # poison_digest_blacklist_v3_93.txt（28 枚=§A v2 原 25 枚 9.1 字节指纹逐字保留＋§B 9.3 重产 3 枚；
+      # §C 18 槽候步2 Main 9.3 闭包后再产）→ 入树为 scripts/gates/poison_digest_blacklist_v3_93.txt，本步
+      # 显式 --blacklist 指之（脚本默认仍=v2·脚本零改·v2 文件保留供回滚）。【入树时序硬闸】黑名单文件须
+      # 先于/同 commit 入树：缺件=脚本 rc=2「黑名单不可用」→ 本步 GATE5-NOSCANNABLE 红。对照组：find_control
+      # 钉 9.1 平台装机路径优先（平台封存在位⇒SELF-HIT 恒成立·方法自证与被扫树代际无关）；如需同代对照可加
+      # --control D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq/user-contrib/Stdlib/Reals/ClassicalDedekindReals.vo
+      # （9.3 侧在位实测·本波不加·登记备用）。首炉期望：硬 token 0＋digest 0＋对照 PASS（attest93 [C] 对 213 件 9.3 树实测 CLEAN）。
+      - name: gate5 vo-binary quarantine (pre-coqchk, token+digest, control-calibrated)
+        if: always()  # 上游红不阻断 gate5 出证（gate3 先例保留语义）
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set +e
+          python scripts/gates/gate5_vodep_quarantine.py \
+            --tree ConstructiveWorld_Live \
+            --blacklist scripts/gates/poison_digest_blacklist_v3_93.txt \
+            --json gate5_vodep_report.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 1 ]; then
+            echo "GATE5-RED: poison token/digest hit in .vo/.vos/.vok binary layer — HIT list above; disposition per VO-RES-CLEAN (purge poison gen + rebuild consumer closure from clean source + Axioms=<none> recheck)"
+            exit 1
+          elif [ "$rc" -eq 2 ]; then
+            echo "GATE5-NOSCANNABLE: no scannable surface / tree missing / control SELF-HIT failed — treat as red (fail-loud, gate2 GATE-BANNER-ABSENT precedent; upstream red cause first)"
+            exit 1
+          elif [ "$rc" -eq 0 ]; then
+            echo "GATE5-GREEN: vo binary layer clean (hard token 0-hit + digest 0-hit + control SELF-HIT pass; Psatz soft counts in gate5_vodep_report.json)"
+          else
+            echo "GATE5-UNEXPECTED-EXIT rc=$rc — fail-loud, treat as red"
+            exit 1
+          fi
+
+      # coqchk 认证：单 Live 树共享闭包单趟 -o（scripts/ci_coqchk_live.sh 自足实现，
+      # 判据=EXIT=0 且 "Modules were successfully checked" → COQCHK_ALL_PASS，
+      # 日志落 ConstructiveWorld_Live/_chk_all.log），温控包裹照旧。
+      - name: coqchk full-tree certification (K-lane parallel, whitepaper v1.3 section 8 flag, thermal-guarded)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          # 【20261026 温控正典三参数】同 Build 步——20261023 用户令三参数缺一即钳位饥饿。
+          # 【20261102 Rocq 9.3 换基·形A 环境注入】脚本消费位=ci_coqchk_live.sh 形A 版
+          # COQCHK="${COQCHK:-…9.1…}"＋SW2 同根推导（ci_switch/diffs/set_scripts_ci_coqchk_live_formA.diff）；
+          # 三 export 全字面同 Build 步；形A 版未入树则 9.1 coqchk → gate2 banner 红出（fail-loud）。
+          # 【20261119 三捷径升级】认证面切换 ci_coqchk_live_parallel.sh（K 道分片·lane admit 互认·
+          # 合并日志保 gate2 契约；SET_CHK_JOBS=14 用户令 20261119·白皮书 v1.3 §8 字节码旗脚本内置；
+          # 回退=删 SET_CHK_JOBS 或换回 ci_coqchk_live.sh 一行）。
+          export COQCHK="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqchk.exe"
+          export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
+          export ROCQLIB="$COQLIB"
+          # 【20261119 回退】K 道轮转分片触发 admit 边界异常（missing dep zzm2_qpoly·串行同树同件绿）——
+          # 正式移植需 Main 级 packing（cost 表+skip-file 分区）非轮转可代；票已立。回退=绿基线串行。
+          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 7200 -CoreN 2 -TempLimit 98 -AllowG3 -GearForce 0
+
+      # 20261026 跨机信任缓存通道（Windows 侧产物发布·绿后上传）：对侧（macOS）未来
+      # 可经 vo_sync_once.sh 消费 vo-trust-cache-set-windows 实现一侧新增推送、对侧自动
+      # 本地化+认证闭环（Main 仓 run#240 已验证模式）。观察档 job 本波不动（不破坏律）。
+      # 【20261102 换基注记】自本 commit 起本 artifact 为 Rocq 9.3 代 .vo（魔数 …60 bc）；任何消费方
+      # （vo_sync_once.sh／Main runner 常驻 vo_sync_watch／Mac 侧）禁将其合流入仍为 9.1 代的树；反向亦然——
+      # 9.1 代 vo-trust-cache-set-macos（mac lane 换基前产物）禁入本侧 9.3 树。消费前先验魔数（od -An -tx1 -N8）。
+      - name: Upload vo trust cache (cross-machine sync)
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows
+          path: |
+            ConstructiveWorld_Live/*.vo
+
+      # 闸② Axioms 段哨兵：块状态机解析（禁裸 grep——裸 -i error 假配 84 行／-i axiom
+      # 假配 2213 行，E422/AX-MATRIX 实证；状态机段外假匹配结构性不可能）。
+      # 前置硬要求：coqchk 已带 -o（无 Axioms 段=exit 2 不可判，一律红）。
+      # exit 0 CLEAN／1 DIRTY／2 NO_AXIOMS_SECTION／3 LOG_INCOMPLETE——1/2/3 一律红（fail-loud）。
+      # 代际钉：banner 必须 Chicken 9.3.0（20261102 换基 Rocq 9.3·opam root 形A 注入；COQLIB 钉代防假红，SW2）。
+      # 【换基 fail-loud 设计】若 scripts/ 形A 版未入树（旧版脚本无条件 export 9.1 覆盖 yml 注入），coqchk 仍跑
+      # 9.1 → banner 9.1.0 → 本闸 GATE-BANNER-FAIL 红出＝期望的真红（R0 前置未落），非假红；禁以改回 9.1.0 消音。
+      # log 缺失≠代际失守：上游夭折时 coqchk 被 skipped、无日志可查——
+      # 分支报 GATE-BANNER-ABSENT 指向上游红因（连带红不指控下游域），仍 exit 1 保持红。
+      # 【SINGLE-TREE 20261007 重排（#C-S00c）】解析路径改指 ConstructiveWorld_Live/_chk_all.log。
+      - name: gate2 axioms sentinel (block-state-machine, fail-loud)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          if [ ! -f ConstructiveWorld_Live/_chk_all.log ]; then
+            echo "GATE-BANNER-ABSENT: ConstructiveWorld_Live/_chk_all.log 不在盘——coqchk 未产出日志（上游 gate4/build 夭折连带，红因看上游步），非 COQLIB 代际失守"
+            exit 1
+          fi
+          grep -q "Welcome to Chicken 9.3.0" ConstructiveWorld_Live/_chk_all.log \
+            || { echo "GATE-BANNER-FAIL: coqchk 代际非 9.3（COQLIB/COQCHK 钉代失守或形A脚本未入树，log 不可作公理判据）"; exit 1; }
+          python scripts/gates/gate2_axioms_parser.py \
+            ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
+
+      - name: Upload coqchk logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coqchk-logs
+          # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
+          # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
+          # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
+          path: |
+            ConstructiveWorld_Live/_chk_*.log
+            ConstructiveWorld_Live/_*.build.log
+            gate1_ci.json
+            gate2_verdict.json
+            gate4_report.json
+            gate5_vodep_report.json
+            gate6_report.json
+            gate7_report.json
+
+
+
+  # ── macOS 观察档 job（#C-S00d 新增）─────────────────────────────────────
+  # 母版=Main 仓 coq.yml coq-build-macos（run#240 已验证模式：continue-on-error
+  # 观察档＋runs-on [self-hosted, macOS]＋bash -e {0}）。Set 单树适配：只
+  # ConstructiveWorld_Live、无 vo 树（seed/导出步随之撤除）、构建与 coqchk 内联
+  # Mac 形循环——scripts/ci_build_live_cached.sh 与 ci_coqchk_live.sh 自 20261102 换基起为形A
+  # （COQC/COQCHK env 可覆写·unset 默认仍=C:/Rocq-Platform~9.1~2026.01 字节等价；Windows job 注入
+  # D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default＝Rocq 9.3.0），路径形仍系 Windows，
+  # Mac 侧不可调用；内联循环逐件镜像其
+  # 语义（order.txt 拓扑／真 RC 逐件回显／败出日志尾 30 行；coqchk 共享闭包单趟
+  # -o·下划线守卫）。温控=本机 cpu_guard.sh（pmst 温控门+队列梯度）替代 Windows
+  # 侧 pwsh cpu_guard.ps1。工具链=本机 mac_rocq 9.1（SW2 全字面双 export 在步内）。
+  # Windows 认证 job（上方）自 20261102 换基 commit 起为 Rocq 9.3；本 job 红/绿不影响 run 结论（观察档）。
+  # 【20261102 Rocq 9.3 换基·Mac 侧两案并陈】本 job 工具链 mac_rocq 仍=9.1（Mac 工具包 v1.1·9.3 版未下发），
+  # 与 Windows 9.3 两代不可同炉：
+  #   案A（Mac 装好 9.3 后）：解除下方 job 级 if 闸；job 级 env MAC_ROCQ93_ROOT 指 9.3 实装根；步内
+  #        COQLIB/ROCQLIB/COQC/COQCHK 改经 ${MAC_ROCQ93_ROOT} 取（叠加补丁 set_coq_yml_switch93_macA_overlay.diff）；
+  #        banner 钉已随本 commit 预置 9.3.0（下方 gate2），解闸即生效。
+  #   案B（本 commit 采用·过渡期）：job 级 if 恒假暂闸——理由①mac_rocq 9.1 对已切 9.3 的认证基线无对照意义，
+  #        且 banner 钉 9.3.0 下必红（虽 continue-on-error 不染 run）；②本 job 绿后上传 vo-trust-cache-set-macos
+  #        ＝9.1 代 .vo，过渡期禁产出以绝跨代合流面（vo_sync_watch 仍向 9.1 开发树合流·ci_switch/README 换基序 §6.4）。
+  #        登记：暂闸起点=本 commit；解闸条件=Mac 工具包 v1.1 实装且 `<root>/bin/coqchk -v`=9.3.0；
+  #        解闸动作=套 macA overlay（含填 MAC_ROCQ93_ROOT 实路径）。
+  coq-build-macos:
+    name: Rocq 9.3 build + coqchk (single Live tree, macOS observation)
+    # 案A 解闸（20261103·Mac 9.3 实装验收过：rocq/coqc/coqchk -v=9.3.0，root 如下 env；解闸条件「Mac 工具包实装且 coqchk=9.3.0」已满足）
+    runs-on: [self-hosted, macOS]
+    env:
+      MAC_ROCQ93_ROOT: /Users/apple/Desktop/mac93_install_work/opam93/rocq93
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: gate1 poison-token guard (pre-build fail-fast)
+        shell: bash -e {0}
+        run: |
+          python3 scripts/gates/gate1_poison_guard.py \
+            --tree ConstructiveWorld_Live \
+            --json gate1_ci.json --text
+
+      - name: gate4 comment guard (pre-build, exit1=red exit2=yellow artifact-only)
+        shell: bash -e {0}
+        run: |
+          set +e
+          python3 scripts/gates/gate4_comment_guard.py \
+            --tree ConstructiveWorld_Live \
+            --json gate4_report.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 1 ]; then
+            echo "GATE4-RED: comment-guard hard violations — see gate4_report.json artifact"
+            exit 1
+          elif [ "$rc" -eq 2 ]; then
+            echo "GATE4-YELLOW: review-only findings — artifact-collected, not red"
+            exit 0
+          elif [ "$rc" -eq 0 ]; then
+            echo "GATE4-GREEN: all comment checks passed"
+          else
+            echo "GATE4-UNEXPECTED-EXIT rc=$rc — fail-loud, treat as red"
+            exit 1
+          fi
+
+      # 20261028 两向总线·macOS 半环（本侧缓存通道三步之一；首跑空缓存=冷编自举
+      # +绿后导出，次轮起吃指纹 SKIP——Main 仓 run#240 已验证模式移植）。
+      # 【20261103 W3 模式实装】指纹 SKIP＋信任缓存播种（用户令三捷径）：种子器
+      # scripts/ci_seed_mac93.sh 从本机 9.3 缓存源逐件播种（era 守卫 od 魔数
+      # 0x160BC=90300 ＋ 源侧 .v-md5 对账防跨代〔run#51 判例〕＋manifest 源自
+      # 绿门 Export 步），sidecar 双 token "<.v md5> <closure digest>" 与
+      # scripts/ci_build_live_cached.sh 逐字同算法；fail-open=种子器故障清播
+      # 退诚实冷编。source md5 对不上=不播=真编（E949 字节层失效语义）。
+      - name: gate6 statement+field Prop census (pre-build, red-on-growth)
+        shell: bash -e {0}
+        run: |
+          # 闸⑥ mac 道补装（20261108 拦截对称化·王小哥 PR#31 帖证据：run 42463027917
+          # 同树 Win 道 gate7 红＋11 magic 而 mac 道绿——mac 步谱缺 gate6/gate7 闸类）。
+          python3 scripts/gates/gate6_statement_census.py \
+            --tree ConstructiveWorld_Live \
+            --gate --baseline scripts/gates/gate6_baseline.json \
+            --json gate6_report.json
+
+      - name: Seed mac-native 9.3 trust cache (era-guarded, md5-reconciled, fail-open)
+        shell: bash -e {0}
+        run: |
+          export COQDEP="${MAC_ROCQ93_ROOT}/bin/coqdep"
+          bash scripts/ci_seed_mac93.sh
+
+      - name: Build Live tree (fingerprint SKIP, thermal-guarded, macOS)
+        shell: bash -e {0}
+        run: |
+          # 【20261030 栈墙处方】BetaLower L278 深递归默认栈 8192 必 Stack overflow
+          # （run 40973373689 attempt1 实证·同件同世界 ulimit 65532 RC=0 本地双炮互证）；
+          # 与 mac coqchk 步内建 ulimit 65532 同源（RC129 判例）。
+          ulimit -s 65532
+          # 【20261103 W3 形 A 环境注入】COQC/COQLIB/ROCQLIB 全字面（SW2 禁依赖
+          # runner 继承 env）；COQDEP 显式——canonical 脚本的 .exe 推导路径在
+          # mac 非 .exe 形下会推错（scriptSpec 勘定）。md5sum shim 前置（macOS
+          # 无 md5sum，/sbin/md5 -r 后端；种子器同款，digest 等价）。
+          export COQC="${MAC_ROCQ93_ROOT}/bin/coqc"
+          export COQDEP="${MAC_ROCQ93_ROOT}/bin/coqdep"
+          export COQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          export ROCQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          export CW_MD5SHIM_DIR=/tmp/cw_md5shim
+          if [ ! -x "$CW_MD5SHIM_DIR/md5sum" ]; then
+            mkdir -p "$CW_MD5SHIM_DIR"
+            printf '#!/bin/sh\nexec /sbin/md5 -r "$@"\n' > "$CW_MD5SHIM_DIR/md5sum"
+            chmod +x "$CW_MD5SHIM_DIR/md5sum"
+          fi
+          export PATH="$CW_MD5SHIM_DIR:$PATH"
+          cd "$GITHUB_WORKSPACE" || exit 1
+          # 种子步已 mirror-clean＋对账播种（rm 仅余 _chk_all.log 旧日志面）。
+          rm -f ConstructiveWorld_Live/_chk_all.log
+          # 【构建循环择路】canonical scripts/ci_build_live_cached.sh 用关联数组
+          # （declare -A·bash>=4）；macOS 系统 bash=3.2（本机实测 declare -A 报
+          # invalid option，runner PATH 亦无 bash4）——bash>=4 在位时走 canonical
+          # 正典脚本，3.2 退 ci_seed_mac93.sh --build-only（其 bash3 兼容移植版·锚行
+          # 同款 CACHE-BUILD-SUMMARY／DEP-PRECHECK／sidecar 双 token 同算法；
+          # --build-only=纯构建不重播——种子属上一步职责，双播=双份 coqdep+cp 纯浪费）。
+          # 温控包裹（任务书铁律参数）：cpu_guard -Reg 分道 -Front 0 -Mid 1
+          # -MaxWaitSec 600；一切 coqc 编译在 guard 子树内。
+          if bash -c 'declare -A x=()' 2>/dev/null; then
+            echo "BUILD-LOOP: canonical scripts/ci_build_live_cached.sh (bash >= 4 detected)"
+            bash /Users/apple/Desktop/ConstructiveWorld/cpu_guard.sh -Reg /tmp/cw_reg_w61w3 -Front 0 -Mid 1 -MaxWaitSec 600 -- \
+              bash scripts/ci_build_live_cached.sh
+          else
+            echo "BUILD-LOOP: bash 3.2 (no associative arrays) -- ci_seed_mac93.sh --build-only (mac-equivalent port, identical anchors)"
+            bash /Users/apple/Desktop/ConstructiveWorld/cpu_guard.sh -Reg /tmp/cw_reg_w61w3 -Front 0 -Mid 1 -MaxWaitSec 600 -- \
+              bash scripts/ci_seed_mac93.sh --build-only
+          fi
+
+      - name: gate7 extraction execution (post-build, red-on-growth)
+        shell: bash -e {0}
+        run: |
+          # 闸⑦ mac 道补装（拦截对称化·提取面=泄露最终机械仲裁）。Form-A mac 等价：
+          # 驱动件对本道新编 .vo 同代 9.3 工具链编译（MAC_ROCQ93_ROOT 注入）。
+          export COQC="${MAC_ROCQ93_ROOT}/bin/coqc"
+          export COQCHK="${MAC_ROCQ93_ROOT}/bin/coqchk"
+          export COQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          export ROCQLIB="$COQLIB"
+          # 慢件律（cw-ci-sop v1.8·tmo>=1800s）：LW3FamScale 驱动在 mac 温控节流下
+          # 超 600s 分层档（run 42508727810 实证·339/504 静默暴毙）——显式 --timeout
+          # 逐字 honored（WF-C 向后兼容），1800s 上限覆盖重件。
+          # 资源豁免披露制：LW3FamScale 驱动 1800s 仍超时（run 42513889148）——mac 道
+          # --skip 豁免（Windows 认证道保留全覆盖·豁免在此披露）。
+          # 资源豁免披露制（扩展·LW3 家族重提取族）：LW3FamScale/LW3JointFill 1800s 双证
+          # （run 42513889148/42525385933）——家族九件全豁免（Windows 认证道保留全覆盖）。
+          python3 scripts/gates/gate7_extract_run.py \
+            --timeout 1800 \
+            --skip LW3FamScale --skip LW3JointFill --skip LW3CountEBound \
+            --skip LW3DualBridge --skip LW3ESlot --skip LW3ETranscendental \
+            --skip LW3ExpNegLB --skip LW3KnzValue --skip LW3KLegProbe \
+            --coqc "${MAC_ROCQ93_ROOT}/bin/coqc" \
+            --tree "$GITHUB_WORKSPACE/ConstructiveWorld_Live" \
+            --order ConstructiveWorld_Live/order.txt \
+            --workdir _gate7_work_mac \
+            --gate --baseline scripts/gates/gate7_extract_baseline.json \
+            --json gate7_report.json
+
+      - name: gate5 vo-binary quarantine (pre-coqchk, token+digest, control-calibrated)
+        if: always()
+        shell: bash -e {0}
+        run: |
+          # SW2 全字面双 export：gate5 对照组定位须 COQLIB/ROCQLIB 指 9.1 安装库
+          # （mac launchd 双 unset，CONTROL_BASES 缺路；环境供给非动闸逻辑）。
+          export COQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          export ROCQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          set +e
+          # 【20261102 换基】黑名单同 Windows 侧换 v3_93（入树时序硬闸同上）；案B 暂闸期本步不跑。
+          python3 scripts/gates/gate5_vodep_quarantine.py \
+            --tree ConstructiveWorld_Live \
+            --blacklist scripts/gates/poison_digest_blacklist_v3_93.txt \
+            --json gate5_vodep_report.json
+          rc=$?
+          set -e
+          if [ "$rc" -eq 1 ]; then
+            echo "GATE5-RED: poison token/digest hit in .vo/.vos/.vok binary layer — HIT list above; disposition per VO-RES-CLEAN (purge poison gen + rebuild consumer closure from clean source + Axioms=<none> recheck)"
+            exit 1
+          elif [ "$rc" -eq 2 ]; then
+            echo "GATE5-NOSCANNABLE: no scannable surface / tree missing / control SELF-HIT failed — treat as red (fail-loud, gate2 GATE-BANNER-ABSENT precedent; upstream red cause first)"
+            exit 1
+          elif [ "$rc" -eq 0 ]; then
+            echo "GATE5-GREEN: vo binary layer clean (hard token 0-hit + digest 0-hit + control SELF-HIT pass; Psatz soft counts in gate5_vodep_report.json)"
+          else
+            echo "GATE5-UNEXPECTED-EXIT rc=$rc — fail-loud, treat as red"
+            exit 1
+          fi
+
+      # ── W3 content-addressed attestation 接线（v1 report-only·20261030 工单）────
+      # coqchk 步前对新鲜 build 的 .vo 树做内容寻址对账：逐件 sha256 对认证档案
+      # 三态分账（unchanged/changed/removed·added 信息列）＋tree_sha256 顶层聚合。
+      # 【入仓清单·两件脚本＋首档注记】本步依赖 scripts 两件入仓（seat_w3set 沙箱
+      # 同源·纯 python 零编译·对账逻辑零重复的成对件）：
+      #   scripts/coqchk_attest.py      — build 建档 / check 三态对账（0=CLEAN 1=DIRTY 2=操作错）
+      #   scripts/coqchk_delta_check.py — check 薄包装·人读差分摘要渲染（import 同一实现）
+      # 首档注记：scripts/coqchk_attestation.json 系 coqchk_attest.py build 的产物
+      # （逐 .vo sha256＋tree_sha256 聚合），首档与后续刷新一律由绿 run 的 .vo 树
+      # 生成后入库，禁手改；档案缺席（首跑/合流早期）=check rc=2「认证档案不存在」
+      # ——report-only 语义下 rc 恒被捕获、本步恒 exit 0，绝不红屏。
+      # v2 跳验候（对账 CLEAN 时可否 SKIP coqchk）另行立项，本 v1 不承载闸语义。
+      - name: content-addressed attestation (v1 report-only)
+        shell: bash -e {0}
+        run: |
+          set +e
+          python3 scripts/coqchk_attest.py check \
+            --tree ConstructiveWorld_Live \
+            --archive scripts/coqchk_attestation.json \
+            --json gate_attest_report.json
+          rc=$?
+          # 差分摘要 echo：人读三态逐件点名（薄包装与 check 同一实现·双跑毫秒级）
+          python3 scripts/coqchk_delta_check.py \
+            --tree ConstructiveWorld_Live \
+            --archive scripts/coqchk_attestation.json
+          rc2=$?
+          set -e
+          echo "ATTEST-REPORT-ONLY: coqchk_attest rc=$rc / coqchk_delta_check rc=$rc2 — v1 report-only, never gates this run (v2 skip-validation 立项另议)"
+          exit 0
+
+      - name: Upload coqchk attestation report (v1, report-only)
+        uses: actions/upload-artifact@v7
+        with:
+          name: coqchk-attest-report-macos
+          path: gate_attest_report.json
+
+      - name: coqchk full-tree certification (shared-closure single pass, thermal-guarded, macOS)
+        shell: bash -e {0}
+        run: |
+          # 【20261030 coqchk 栈墙处方】102 件单遍 intern BetaLower.vo 溢出（run 40988043161
+          # 实证）——默认栈 8192 必红；runner 树同件同栈双炮互证 65532 RC=0（全 102 过·
+          # macOS 硬帽恰 65532）。与 Build 步同源（RC129 判例）。
+          ulimit -s 65532
+          export COQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          export ROCQLIB="${MAC_ROCQ93_ROOT}/lib/coq"
+          COQCHK="${MAC_ROCQ93_ROOT}/bin/coqchk"
+          cd "$GITHUB_WORKSPACE" || exit 1
+          log="ConstructiveWorld_Live/_chk_all.log"
+          mods=()
+          for vo in ConstructiveWorld_Live/*.vo; do
+            if [ -e "$vo" ]; then
+              b="$(basename "$vo" .vo)"
+              case "$b" in
+                _*) continue ;;
+              esac
+              mods+=("$b")
+            fi
+          done
+          if [ ! -e "ConstructiveWorld_Live" ] || [ "${#mods[@]}" -eq 0 ]; then
+            echo "COQCHK-FAIL: no certifiable modules in ConstructiveWorld_Live (build step missing?)"
+            exit 1
+          fi
+          echo "coqchk modules (${#mods[@]}): ${mods[*]}"
+          set +e
+          bash /Users/apple/Desktop/ConstructiveWorld/cpu_guard.sh -MaxWaitSec 7200 -- \
+            "$COQCHK" ${COQCHK_EXTRA_FLAGS:--bytecode-compiler yes} -o -Q "ConstructiveWorld_Live" "" "${mods[@]}" > "$log" 2>&1
+          rc=$?
+          set -e
+          echo "COQCHK_EXIT=$rc"
+          if [ "$rc" -eq 0 ] && grep -q "Modules were successfully checked" "$log"; then
+            echo "COQCHK_ALL_PASS"
+            exit 0
+          fi
+          echo "COQCHK_ALL_FAIL: see $log"
+          tail -30 "$log"
+          exit 1
+
+      # 20261028 缓存导出（镜像·自举未来 SKIP）＋两向总线上行半环：构建绿后导出
+      # 本机信任缓存供次轮播种，并上传 vo-trust-cache-set-macos 供 Windows 侧 sync 消费。
+      # 【20261103 W3 播种闭环】导出同时生成 _manifest.tsv 溯源档（file<TAB>v_md5<TAB>vo_md5；
+      # 本步跑在绿炉 checkout 树上——树净即 HEAD 代，v_md5=HEAD 代 .v 字节 md5），
+      # 种子器 ci_seed_mac93.sh 据此逐件对账播种；manifest 缺席=整源弃=诚实冷编（fail-open）。
+      - name: Export trust cache (mirror + manifest provenance, bootstrap future SKIP, macOS)
+        if: success()
+        shell: bash -e {0}
+        run: |
+          mkdir -p /Users/apple/vo_ci_cache_set
+          rm -f /Users/apple/vo_ci_cache_set/*.vo /Users/apple/vo_ci_cache_set/Local/*.vo /Users/apple/vo_ci_cache_set/_manifest.tsv 2>/dev/null || true
+          find ConstructiveWorld_Live -maxdepth 1 -name "*.vo" -exec cp {} /Users/apple/vo_ci_cache_set/ \;
+          : > /Users/apple/vo_ci_cache_set/_manifest.tsv
+          for v in ConstructiveWorld_Live/*.v; do
+            m="$(basename "$v" .v)"
+            [ -f "ConstructiveWorld_Live/$m.vo" ] || continue
+            printf '%s\t%s\t%s\n' "$m" "$(/sbin/md5 -q "$v")" "$(/sbin/md5 -q "ConstructiveWorld_Live/$m.vo")" >> /Users/apple/vo_ci_cache_set/_manifest.tsv
+          done
+          echo "exported $(ls /Users/apple/vo_ci_cache_set/*.vo 2>/dev/null | wc -l) .vo + _manifest.tsv ($(wc -l < /Users/apple/vo_ci_cache_set/_manifest.tsv | tr -d ' ') rows) to mac trust cache"
+
+      - name: Upload vo trust cache (cross-machine sync, macOS)
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-macos
+          path: |
+            ConstructiveWorld_Live/*.vo
+            /Users/apple/vo_ci_cache_set/_manifest.tsv
+
+      - name: gate2 axioms sentinel (block-state-machine, fail-loud)
+        if: always()
+        shell: bash -e {0}
+        run: |
+          if [ ! -f ConstructiveWorld_Live/_chk_all.log ]; then
+            echo "GATE-BANNER-ABSENT: ConstructiveWorld_Live/_chk_all.log 不在盘——coqchk 未产出日志（上游 gate4/build 夭折连带，红因看上游步），非 COQLIB 代际失守"
+            exit 1
+          fi
+          # 【20261102 换基】mac banner 钉随 Windows 同波预置 9.3.0：案B 暂闸期本步不跑；案A 解闸（mac_rocq 换 9.3）即生效。
+          grep -q "Welcome to Chicken 9.3.0" ConstructiveWorld_Live/_chk_all.log \
+            || { echo "GATE-BANNER-FAIL: coqchk 代际非 9.3（mac 工具链未换 9.3 或 COQLIB 钉代失守，log 不可作公理判据）"; exit 1; }
+          python3 scripts/gates/gate2_axioms_parser.py \
+            ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
+
+      - name: Upload coqchk logs (macOS)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coqchk-logs-macos
+          path: |
+            ConstructiveWorld_Live/_chk_all.log
+            ConstructiveWorld_Live/_*.build.log
+            gate1_ci.json
+            gate2_verdict.json
+            gate4_report.json
+            gate5_vodep_report.json
