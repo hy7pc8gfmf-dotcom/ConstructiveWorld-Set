@@ -740,3 +740,7 @@ planb4_calib_chain_step_n9.v
 planb4_u4c3_freezewin_s1.v
 planb4_u4c3_freezewin_s2n10.v
 planb4_u4c3_freezewin_s2n11.v
+TempUnimodalMax.v
+UpReqTempDualList.v
+VajdaClose2.v
+abl_arctan_diff_40.v
