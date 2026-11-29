@@ -23,4 +23,5 @@ jobs:
     uses: ./.github/workflows/set-ci-core.yml
     with:
       macos_only: ${{ inputs.macos_only == true }}
+      skip_mac: ${{ inputs.macos_only != true }}
     secrets: inherit

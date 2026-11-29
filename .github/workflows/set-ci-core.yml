@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      skip_mac:
+        description: "Skip the macOS observation job entirely (main lane: mac preflight runs on the PR lane instead; no cross-platform duplicate)"
+        required: false
+        default: false
+        type: boolean
     # Called by set-ci-main.yml (push main + workflow_dispatch) and
     # set-ci-pr.yml (pull_request). workflow_call-only workflows do
     # not appear in the Actions tab, which is what keeps the main-tree
@@ -444,6 +449,7 @@ jobs:
   #        解闸动作=套 macA overlay（含填 MAC_ROCQ93_ROOT 实路径）。
   coq-build-macos:
     name: Rocq 9.3 build + coqchk (single Live tree, macOS observation)
+    if: ${{ inputs.skip_mac != true }}
     # 案A 解闸（20261103·Mac 9.3 实装验收过：rocq/coqc/coqchk -v=9.3.0，root 如下 env；解闸条件「Mac 工具包实装且 coqchk=9.3.0」已满足）
     runs-on: [self-hosted, macOS]
     env:
