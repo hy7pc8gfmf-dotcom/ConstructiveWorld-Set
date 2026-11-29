@@ -1,17 +1,50 @@
 name: Set CI (PR)
 
-# PR validation lane. A green head run on this workflow is the signal the
-# self-heal automerge leg consumes (set-selfheal.yml): supply/* lane PRs
-# merge automatically on a green, clean mergeable head. The certification
-# body is the shared set-ci-core.yml (workflow_call; gate steps carried
-# verbatim; the Windows certification job stays design-skipped on PR
-# events -- the macOS observation job is the PR-lane evidence).
+# PR lane: a fast preflight screens the new pieces (registry / closure /
+# source-face words / bounded new-piece extraction sweep) BEFORE the
+# full-tree certification, so high-frequency defects surface in minutes
+# with a per-piece red list instead of after a 50-minute run. The
+# certification body is the shared set-ci-core.yml (workflow_call; gate
+# steps carried verbatim; the Windows certification job stays
+# design-skipped on PR events -- the macOS observation job is the
+# PR-lane evidence, and its green head run is the automerge signal
+# consumed by set-selfheal.yml).
 
 on:
   pull_request:
 
 jobs:
+  preflight:
+    name: Preflight fast screens (registry / closure / source words / extraction)
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
+    env:
+      MAC_ROCQ93_ROOT: /Users/apple/Desktop/mac93_install_work/opam93/rocq93
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Run preflight screens (S1 registry / S2 closure / S3 source words / S4 new-piece extraction)
+        shell: bash -e {0}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/preflight_set.py \
+            --pr ${{ github.event.pull_request.number }} \
+            --tree ConstructiveWorld_Live \
+            --coqc "$MAC_ROCQ93_ROOT/bin/coqc" \
+            --json preflight_report.json
+      - name: Upload preflight report (red list with per-piece anchors)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-report
+          path: preflight_report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   validation:
     name: PR validation (shared body)
+    needs: preflight
     uses: ./.github/workflows/set-ci-core.yml
     secrets: inherit
