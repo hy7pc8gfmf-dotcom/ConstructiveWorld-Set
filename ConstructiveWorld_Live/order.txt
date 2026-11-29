@@ -740,3 +740,15 @@ planb4_calib_chain_step_n9.v#R256-f6d0c814
 planb4_u4c3_freezewin_s1.v#R256-30cd522c
 planb4_u4c3_freezewin_s2n10.v#R256-f5935560
 planb4_u4c3_freezewin_s2n11.v#R256-03e2d0ba
+planb4_u4c3_freezewin_s2n12.v#R261-ba1d015c
+planb4_u4c3_freezewin_s2n13.v#R261-8f279cc1
+planb4_u4c3_freezewin_s2n14.v#R261-f734b72a
+planb4_u4c3_freezewin_s2n15.v#R261-d4ed8f1c
+planb4_u4c3_freezewin_s2n16.v#R261-d63002de
+planb4_u4c3_freezewin_s2n17.v#R261-cb44326c
+planb4_u4c3_freezewin_s2n18.v#R261-ea98490a
+planb4_u4c3_freezewin_s2n18b.v#R261-294ad618
+DTPT_Bridge_Dep.v#R264-992787d1
+LW3CondSep.v#R264-4a971c98
+RealKLCorrMark.v#R264-5ab2e306
+UpAblB2_G13.v#R264-52e25e3b

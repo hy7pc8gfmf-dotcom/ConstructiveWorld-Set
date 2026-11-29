@@ -740,3 +740,15 @@ planb4_calib_chain_step_n9.v
 planb4_u4c3_freezewin_s1.v
 planb4_u4c3_freezewin_s2n10.v
 planb4_u4c3_freezewin_s2n11.v
+planb4_u4c3_freezewin_s2n12.v
+planb4_u4c3_freezewin_s2n13.v
+planb4_u4c3_freezewin_s2n14.v
+planb4_u4c3_freezewin_s2n15.v
+planb4_u4c3_freezewin_s2n16.v
+planb4_u4c3_freezewin_s2n17.v
+planb4_u4c3_freezewin_s2n18.v
+planb4_u4c3_freezewin_s2n18b.v
+DTPT_Bridge_Dep.v
+LW3CondSep.v
+RealKLCorrMark.v
+UpAblB2_G13.v
