@@ -740,3 +740,7 @@ planb4_calib_chain_step_n9.v#R256-f6d0c814
 planb4_u4c3_freezewin_s1.v#R256-30cd522c
 planb4_u4c3_freezewin_s2n10.v#R256-f5935560
 planb4_u4c3_freezewin_s2n11.v#R256-03e2d0ba
+PA_UpAblD1S3_fep_UpReqSteadyThermo.v#R263-ec0336fc
+PA_DTPT_Bridge_Dep.v#R263-6d837ff6
+LW3GenFill.v#R263-b78c9d66
+DTPT_Bridge_Rot.v#R263-070193f7
