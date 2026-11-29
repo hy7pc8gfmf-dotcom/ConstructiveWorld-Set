@@ -18,7 +18,7 @@
 (*            (QeqT, QleT', qeq_imp_qeqT, qeqT_imp_qeq); Stdlib              *)
 (*            QArith.QArith, QArith.Qabs, ZArith, Arith.Arith, Lia.          *)
 (* References. Stdlib Qabs (Qabs_pos, Qabs_nonneg, Qabs_triangle,            *)
-(*            Qabs_Qmult); the piu_mu_criterion hypothesis shapes            *)
+(*            Qabs_Qmult); the piu_mu_criterion premise shapes            *)
 (*            Hp/Hval/Htri/Hesc.                                             *)
 (* Constructivity. Every statement face is Set-sorted and every comparison   *)
 (*            position is a decidable Set form (piu_mu_QleT, piu_mu_NleT,    *)
@@ -72,7 +72,7 @@ Defined.
 (* Triangle face of the carrier: |a*q + b*p| <= q*|a+b| + |b|*|q-p|,   *)
 (* resting on the exact identity a*q + b*p = q*(a+b) + (-b)*(q-p). The *)
 (* bound is unconditional: no 1 <= q premise is needed, so the witness *)
-(* is strictly stronger than the criterion's triangle hypothesis.      *)
+(* is strictly stronger than the criterion's triangle premise.      *)
 Lemma planb3_dv_htri : forall (a b p : Z) (q : nat),
   piu_mu_QleT (inject_Z (Z.abs (a * Z.of_nat q + b * p)))
     ((inject_Z (Z.of_nat q) * planb3_dv a b

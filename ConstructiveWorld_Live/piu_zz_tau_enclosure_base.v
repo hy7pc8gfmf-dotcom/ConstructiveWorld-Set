@@ -1145,7 +1145,7 @@ Definition piu_zz_eventual_ge (r : Q) (mag : nat -> Q) : Set :=
       QleT' (piu_zz_qpow r n) (mag n) }.
 
 (* Set-level even/odd decision (the Prop-level Even_or_Odd form cannot   *)
-(* target a Set goal; carried here, hypothesis-free).                    *)
+(* target a Set goal; carried here, premise-free).                    *)
 Lemma piu_zz_even_odd_sig : forall n : nat,
   { m : nat & (n = 2 * m)%nat } + { m : nat & (n = 2 * m + 1)%nat }.
 Proof.
