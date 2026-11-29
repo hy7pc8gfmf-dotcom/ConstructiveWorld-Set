@@ -104,7 +104,10 @@ def requires_of(path):
     mods = []
     pat = re.compile(r"(?:^|\s)(?:From\s+\S+\s+)?Require(?:\s+Import|\s+Export)?\s+(.+?)\.\s*(?:\(\*.*)?$")
     for ln in open(path, encoding="utf-8", errors="replace"):
-        m = pat.match(ln.strip())
+        s = ln.strip()
+        if s.startswith("From Stdlib"):
+            continue  # stdlib modules never live on the tree
+        m = pat.match(s)
         if m:
             for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_']*", m.group(1)):
                 mods.append(tok)
