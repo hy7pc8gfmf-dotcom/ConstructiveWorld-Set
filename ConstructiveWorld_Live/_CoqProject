@@ -670,3 +670,9 @@ UpReqI4Witness.v
 UpReqIndex.v
 UpReqKLSTangent.v
 UpReqMixLogA.v
+planb4_calib_chain_step_n7.v
+planb4_calib_chain_step_n8.v
+planb4_calib_chain_step_n9.v
+planb4_u4c3_freezewin_s1.v
+planb4_u4c3_freezewin_s2n10.v
+planb4_u4c3_freezewin_s2n11.v
