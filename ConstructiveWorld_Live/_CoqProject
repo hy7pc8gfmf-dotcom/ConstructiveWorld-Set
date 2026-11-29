@@ -740,3 +740,6 @@ planb4_calib_chain_step_n9.v
 planb4_u4c3_freezewin_s1.v
 planb4_u4c3_freezewin_s2n10.v
 planb4_u4c3_freezewin_s2n11.v
+SqrtfCauchy.v
+UpAblP2T1_Cert.v
+UpReqBanachInstPre.v
