@@ -67,7 +67,7 @@ def s1_registry(tree, out, reds):
     coprj = [l.strip() for l in read_lines(coprj_path) if l.strip()]
     vs = sorted(f for f in os.listdir(tree) if f.endswith(".v"))
     anchors = {}
-    fmt = re.compile(r"^(\S+\.v)#R\d+-[0-9a-f]+$")
+    fmt = re.compile(r"^(\S+\.v)#R\d+-[0-9A-Za-z_-]+$")  # suffix segments (r2ta/g1w era anchors) are legal
     bad_fmt = [l for l in order if not fmt.match(l)]
     if bad_fmt:
         reds.append({"screen": "S1", "what": "anchor format violations",
@@ -107,6 +107,7 @@ def requires_of(path):
         s = ln.strip()
         if s.startswith("From Stdlib"):
             continue  # stdlib modules never live on the tree
+        s = re.sub(r"\([^)]*\)", "", s)  # drop (Import: members...) -- members are names, not modules
         m = pat.match(s)
         if m:
             for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_']*", m.group(1)):
@@ -164,7 +165,7 @@ def s4_extraction(tree, pieces, coqc, out, reds):
         out.append({"screen": "S4", "skipped": "no new pieces"})
         return
     anchors = {}
-    fmt = re.compile(r"^(\S+\.v)#R\d+-[0-9a-f]+$")
+    fmt = re.compile(r"^(\S+\.v)#R\d+-[0-9A-Za-z_-]+$")  # suffix segments (r2ta/g1w era anchors) are legal
     for l in read_lines(os.path.join(tree, "order.txt")):
         m = fmt.match(l)
         if m:
