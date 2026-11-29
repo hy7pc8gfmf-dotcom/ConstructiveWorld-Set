@@ -682,3 +682,11 @@ piu_zz_pnt_lcmpow.v
 piu_zz_pnt_qexp.v
 piu_zz_pnt_winsum.v
 piu_zz_poincare_L1.v
+planb4_calib_chain_glue_sumf.v
+planb4_calib_chain_step_n10.v
+planb4_calib_chain_step_n11.v
+planb4_calib_chain_step_n12.v
+planb4_calib_chain_step_n13.v
+planb4_calib_chain_step_n14.v
+planb4_calib_chain_step_n15.v
+planb4_calib_chain_step_n16.v
