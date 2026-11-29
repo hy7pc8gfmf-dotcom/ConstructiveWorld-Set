@@ -690,3 +690,10 @@ abl_z3_decay.v#R248-48a6ee25
 cast_bridge.v#R248-e46a8f49
 abl_tvd_step_calc.v#R248-82db9be7
 cast_modulus.v#R248-27439d01
+sl4_d4_denom_skeleton.v#R259-25273a8d
+sl4_d5_proportional.v#R259-64434f3d
+sl4_w2_survey_pdivfix.v#R259-6aea5565
+tlw1448_rebase.v#R259-c78cffc2
+u5c_dm_e2_measure_qcore.v#R259-5e7edb26
+u5c_dm_escape_window.v#R259-a2c6c634
+u5c_inst_sqrt5.v#R259-26d1bbf1

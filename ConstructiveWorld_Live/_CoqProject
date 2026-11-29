@@ -690,3 +690,11 @@ abl_z3_decay.v
 cast_bridge.v
 abl_tvd_step_calc.v
 cast_modulus.v
+sl4_w2_survey_pdivfix.v
+tlw1448_rebase.v
+u5c_dm_e2_measure_qcore.v
+u5c_dm_escape_window.v
+u5c_inst_sqrt5.v
+u5c_ln2_assembly.v
+sl4_d4_denom_skeleton.v
+sl4_d5_proportional.v
