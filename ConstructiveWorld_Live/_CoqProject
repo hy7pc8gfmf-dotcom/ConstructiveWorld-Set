@@ -674,3 +674,11 @@ piu_zz_tau_enclosure_base.v
 planb1_hcage_zerotouch_prescription.v
 planb3_g1_g2_design.v
 planb4_calib_chain_glue_laur.v
+piu_zz_jury_cubic.v
+piu_zz_kernel_face_gd2p01.v
+piu_zz_ln_rate_bound.v
+piu_zz_nail_mu.v
+piu_zz_pnt_lcmpow.v
+piu_zz_pnt_qexp.v
+piu_zz_pnt_winsum.v
+piu_zz_poincare_L1.v

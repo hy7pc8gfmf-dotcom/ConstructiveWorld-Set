@@ -673,3 +673,11 @@ piu_zz_tau_enclosure_base.v#R251-cd56adcf
 planb1_hcage_zerotouch_prescription.v#R251-d75e3bab
 planb3_g1_g2_design.v#R251-ad0530c2
 planb4_calib_chain_glue_laur.v#R251-97c2b1b4
+piu_zz_jury_cubic.v#R250-8a20daf3
+piu_zz_kernel_face_gd2p01.v#R250-2eb23d76
+piu_zz_ln_rate_bound.v#R250-9383255a
+piu_zz_nail_mu.v#R250-f1143134
+piu_zz_pnt_lcmpow.v#R250-4211f1f5
+piu_zz_pnt_qexp.v#R250-73c72f4f
+piu_zz_pnt_winsum.v#R250-aaf483c0
+piu_zz_poincare_L1.v#R250-7f4943f8
