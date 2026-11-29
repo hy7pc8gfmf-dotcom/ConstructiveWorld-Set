@@ -740,3 +740,6 @@ planb4_calib_chain_step_n9.v
 planb4_u4c3_freezewin_s1.v
 planb4_u4c3_freezewin_s2n10.v
 planb4_u4c3_freezewin_s2n11.v
+planb4_u4c3_freezewin_s2n9.v
+planb4_u4c3_freezewin_s5.v
+sl1_phase_faces.v

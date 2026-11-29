@@ -740,3 +740,6 @@ planb4_calib_chain_step_n9.v#R256-f6d0c814
 planb4_u4c3_freezewin_s1.v#R256-30cd522c
 planb4_u4c3_freezewin_s2n10.v#R256-f5935560
 planb4_u4c3_freezewin_s2n11.v#R256-03e2d0ba
+planb4_u4c3_freezewin_s2n9.v#R257-2bf0a876
+planb4_u4c3_freezewin_s5.v#R257-78ebafc9
+sl1_phase_faces.v#R257-554c4643
