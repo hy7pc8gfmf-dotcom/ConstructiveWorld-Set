@@ -690,3 +690,7 @@ abl_z3_decay.v
 cast_bridge.v
 abl_tvd_step_calc.v
 cast_modulus.v
+piu_zz_tau_enclosure_base.v
+planb1_hcage_zerotouch_prescription.v
+planb3_g1_g2_design.v
+planb4_calib_chain_glue_laur.v
