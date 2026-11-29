@@ -130,13 +130,16 @@ def s2_closure(tree, pieces, anchors, out, reds):
 
 def s3_source_scan(tree, pieces, out, reds):
     pat = re.compile(r"Obj\.magic|\bAdmitted\b|\badmit\b|\bAxiom\b")
+    comment = re.compile(r"\(\*.*?\*\)", re.S)
     hits = {}
     for p in pieces:
         path = os.path.join(tree, p + ".v")
+        raw = open(path, encoding="utf-8", errors="replace").read()
+        clean = comment.sub("", raw)  # prose like "Axiom-free" in comments must not trigger
         found = []
-        for i, ln in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
+        for i, ln in enumerate(clean.split("\n"), 1):
             if pat.search(ln):
-                found.append("L%d" % i)
+                found.append("~L%d" % i)
         if found:
             hits[p] = found[:5]
     if hits:
