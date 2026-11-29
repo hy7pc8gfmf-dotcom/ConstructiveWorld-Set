@@ -497,6 +497,9 @@ abl_arctan_diff_16.v
 abl_arctan_diff_19.v
 abl_arctan_diff_20.v
 abl_arctan_diff_41.v
+abl_arctan_diff_45.v
+abl_arctan_diff_47.v
+abl_arctan_diff_60.v
 abl_arctan_smallincr_15.v
 abl_attn_doeblin_supply.v
 abl_attn_step_calc.v
@@ -517,6 +520,7 @@ abl_cw220_step_calc.v
 abl_diffbridge_incr.v
 abl_diffreal_family.v
 abl_div_chisq_twopoint.v
+abl_div_hellinger_twopoint.v
 abl_div_kl_chisq_twopoint.v
 abl_dmdnf2_oddlcm.v
 abl_dmw2_pointwise_sharp.v

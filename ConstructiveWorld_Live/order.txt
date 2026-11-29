@@ -497,6 +497,9 @@ abl_arctan_diff_16.v#R11-66cbf1ed
 abl_arctan_diff_19.v#R96-3afc58ad
 abl_arctan_diff_20.v#R230-f90d387f
 abl_arctan_diff_41.v#R246-21f4bf37
+abl_arctan_diff_45.v#R268-cc913384
+abl_arctan_diff_47.v#R268-b3d6857a
+abl_arctan_diff_60.v#R268-cf543168
 abl_arctan_smallincr_15.v#R97-554db062
 abl_attn_doeblin_supply.v#R38-787ae918
 abl_attn_step_calc.v#R241-aabf634d
@@ -517,6 +520,7 @@ abl_cw220_step_calc.v#R10-f2d6d348
 abl_diffbridge_incr.v#R12-db8d2be7
 abl_diffreal_family.v#R97-3515b375
 abl_div_chisq_twopoint.v#R97-4cbedac4
+abl_div_hellinger_twopoint.v#R268-c2d44cef
 abl_div_kl_chisq_twopoint.v#R246-45b5a191
 abl_dmdnf2_oddlcm.v#R12-205ca7db
 abl_dmw2_pointwise_sharp.v#R25-7737fb08
