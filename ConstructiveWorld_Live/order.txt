@@ -522,6 +522,7 @@ abl_diffreal_family.v#R97-3515b375
 abl_div_chisq_twopoint.v#R97-4cbedac4
 abl_div_hellinger_twopoint.v#R268-c2d44cef
 abl_div_kl_chisq_twopoint.v#R246-45b5a191
+abl_div_tv_kl_channel.v#R269-417d755c
 abl_dmdnf2_oddlcm.v#R12-205ca7db
 abl_dmw2_pointwise_sharp.v#R25-7737fb08
 abl_dmw2_sharpen_decay.v#R31-c5e43ba4
@@ -536,9 +537,12 @@ abl_dte_core4.v#R97-3644f52c
 abl_dtpt_bridge_dig_supply.v#R247-1a7e902a
 abl_dtpt_dep_supply.v#R85-9d018cdd
 abl_dtpt_dig_supply.v#R239-ffd57813
+abl_dtpt_rot_bridge_supply.v#R269-57fad6b3
 abl_dtpt_truth_supply.v#R97-89f08940
 abl_dtpt_yellow_supply.v#R84-88a7717f
 abl_dtr_core1.v#R97-0d5cf0ad
+abl_dtr_core2.v#R269-219dce2d
+abl_dtr_core3.v#R269-dddc9eb2
 abl_dyn_step_calc.v#R241-0a972a2d
 abl_e_irrational.v#R97-01b59ef4
 abl_e_irrational2.v#R23-93dbce79

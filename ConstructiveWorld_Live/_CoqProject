@@ -522,6 +522,7 @@ abl_diffreal_family.v
 abl_div_chisq_twopoint.v
 abl_div_hellinger_twopoint.v
 abl_div_kl_chisq_twopoint.v
+abl_div_tv_kl_channel.v
 abl_dmdnf2_oddlcm.v
 abl_dmw2_pointwise_sharp.v
 abl_dmw2_sharpen_decay.v
@@ -536,9 +537,12 @@ abl_dte_core4.v
 abl_dtpt_bridge_dig_supply.v
 abl_dtpt_dep_supply.v
 abl_dtpt_dig_supply.v
+abl_dtpt_rot_bridge_supply.v
 abl_dtpt_truth_supply.v
 abl_dtpt_yellow_supply.v
 abl_dtr_core1.v
+abl_dtr_core2.v
+abl_dtr_core3.v
 abl_dyn_step_calc.v
 abl_e_irrational.v
 abl_e_irrational2.v
