@@ -740,3 +740,17 @@ planb4_calib_chain_step_n9.v
 planb4_u4c3_freezewin_s1.v
 planb4_u4c3_freezewin_s2n10.v
 planb4_u4c3_freezewin_s2n11.v
+u5c_z3_m2p_ledger.v
+u5c_zeta2_a1_sign.v
+u5c_zeta2_gapA.v
+uabd_supply_S13_expf_mono_le.v
+planb4_u4c3_freezewin_s2n9.v
+planb4_u4c3_freezewin_s5.v
+sl1_phase_faces.v
+SqrtfCauchy.v
+UpAblP2T1_Cert.v
+UpReqBanachInstPre.v
+PA_UpAblD1S3_fep_UpReqSteadyThermo.v
+PA_DTPT_Bridge_Dep.v
+LW3GenFill.v
+DTPT_Bridge_Rot.v
