@@ -690,3 +690,7 @@ abl_z3_decay.v
 cast_bridge.v
 abl_tvd_step_calc.v
 cast_modulus.v
+u5c_pr_bertrand_close.v
+u5c_pr_lcm_divide.v
+u5c_sqrt3_closed_measure.v
+u5c_sqrt5_closed_measure.v

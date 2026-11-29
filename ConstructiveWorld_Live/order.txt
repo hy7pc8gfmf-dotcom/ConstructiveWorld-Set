@@ -690,3 +690,7 @@ abl_z3_decay.v#R248-48a6ee25
 cast_bridge.v#R248-e46a8f49
 abl_tvd_step_calc.v#R248-82db9be7
 cast_modulus.v#R248-27439d01
+u5c_pr_bertrand_close.v#R260-c9447be9
+u5c_pr_lcm_divide.v#R260-1152be85
+u5c_sqrt3_closed_measure.v#R260-5a4ab96f
+u5c_sqrt5_closed_measure.v#R260-311b85c6
