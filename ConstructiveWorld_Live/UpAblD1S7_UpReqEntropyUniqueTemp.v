@@ -21,7 +21,7 @@
 (*   (fun f => f tt), T := real_one with real_lt_zero_one, zero energy:             *)
 (*   positivity and extensionality reduce to evaluation at tt; linearity and        *)
 (*   additivity close by real_eq_refl; the theorem is one explicit term             *)
-(*   ending in Qed, and Print Assumptions reports Closed under the global           *)
+(*   ending in Defined, and Print Assumptions reports Closed under the global       *)
 (*   context.                                                                       *)
 (* Build. rocq c -native-compiler no -q -Q . "" UpAblD1S7_UpReqEntropyUniqueTemp.v  *)
 (*   (every compile wrapped by the thermal-guard protocol of the CI).               *)
@@ -70,7 +70,7 @@ Inductive uabd1s7_eut_pack9 (S : Type) : Type :=
 Theorem uabd1s7_eut_pack9_supplied : uabd1s7_eut_pack9 unit.
 Proof.
   exact (uabd1s7_eut_pack9_intro unit           (fun (f : unit -> Real) => f tt)           (fun (f : unit -> Real)              (H : forall s : unit, real_lt real_zero (f s)) => H tt)           (fun (f g : unit -> Real)              (H : forall s : unit, real_eq (f s) (g s)) => H tt)           (fun (a : Real) (f : unit -> Real) => real_eq_refl (real_mult a (f tt)))           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))           real_one real_lt_zero_one           (fun _ : unit => real_zero)).
-Qed.
+Defined.
 
 (* ============ Assumption audit ============ *)
 
