@@ -804,3 +804,15 @@ abl_p2a_step_calc.v#R249-768d28e3
 abl_z2s_ps.v#R249-030e64a6
 abl_z3_decay.v#R249-48a6ee25
 fka_weak_triangle_ref.v#R249-c1ac5125
+abl_dtpt_bridge_dig_supply.v#R247-1a7e902a
+abl_kv_sat_drift.v#R247-59bb9811
+abl_ln2_qpoly_consume.v#R247-b87bc7fc
+abl_ln2_ireal.v#R247-cca9f529
+abl_Pr_factgrowth_bridge.v#R246-1188b210
+abl_SupplyRemRefuted_07.v#R246-0f0df73a
+abl_archpa04_step_calc.v#R246-b9915cfd
+abl_arctan_cert_bridge_21.v#R246-9afb7067
+abl_arctan_diff_41.v#R246-21f4bf37
+abl_attniter_step_calc.v#R246-9d752d46
+abl_concmix_step_calc.v#R246-a78d0e01
+abl_div_kl_chisq_twopoint.v#R246-45b5a191
