@@ -553,12 +553,14 @@ abl_ln2_assembly.v
 abl_ln2_conv_core.v
 abl_ln2_conv_mesh.v
 abl_ln2_growth_budget.v
+abl_ln2_integmachine_bridge.v
 abl_ln2_ireal.v
 abl_ln2_numer_int.v
 abl_ln2_qpoly_consume.v
 abl_ln2_sharp_weight.v
 abl_ln2_tail_bound.v
 abl_ln2_theta_total.v
+abl_ln2_theta_upper.v
 abl_lnt_truncfam.v
 abl_loeb_d3.v
 abl_loeb_d3_ext.v
@@ -574,10 +576,12 @@ abl_prop_carrier.v
 abl_qpoly_divmod.v
 abl_qpoly_divmod_gen.v
 abl_qpoly_lwbridge.v
+abl_redischarge_kv_bool2.v
 abl_redischarge_pr01_sb.v
 abl_redischarge_sumd_inst.v
 abl_s01_supply.v
 abl_s06_step_calc.v
+abl_sqrtf_tail.v
 abl_sumd_strict.v
 abl_tail_def_instance.v
 abl_tail_pos_certs.v

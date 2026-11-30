@@ -554,12 +554,14 @@ abl_ln2_assembly.v#R238-849f4acd
 abl_ln2_conv_core.v#R238-a4d7a663
 abl_ln2_conv_mesh.v#R238-a7aafb9a
 abl_ln2_growth_budget.v#R238-3e5f605c
+abl_ln2_integmachine_bridge.v#R270-cb64cb2b
 abl_ln2_ireal.v#R247-cca9f529
 abl_ln2_numer_int.v#R238-059545c1
 abl_ln2_qpoly_consume.v#R247-b87bc7fc
 abl_ln2_sharp_weight.v#R248-b928c5f7
 abl_ln2_tail_bound.v#R238-c559c3d9
 abl_ln2_theta_total.v#R238-73f8c31f
+abl_ln2_theta_upper.v#R270-139acc4d
 abl_lnt_truncfam.v#R97-5bf09d57
 abl_loeb_d3.v#R44-bd8e35df
 abl_loeb_d3_ext.v#R44-f362f6f8
@@ -575,10 +577,12 @@ abl_prop_carrier.v#R237-ebb3f3b3
 abl_qpoly_divmod.v#R37-9770092f
 abl_qpoly_divmod_gen.v#R47-76f47dc7
 abl_qpoly_lwbridge.v#R85-7d500ddc
+abl_redischarge_kv_bool2.v#R270-d74c4916
 abl_redischarge_pr01_sb.v#R97-5095dc56
 abl_redischarge_sumd_inst.v#R97-fa924e27
 abl_s01_supply.v#R38-09764561
 abl_s06_step_calc.v#R10-1afbafd2
+abl_sqrtf_tail.v#R270-df110075
 abl_sumd_strict.v#R91-5b925387
 abl_tail_def_instance.v#R97-6aaa3fbd
 abl_tail_pos_certs.v#R97-b95fc101
