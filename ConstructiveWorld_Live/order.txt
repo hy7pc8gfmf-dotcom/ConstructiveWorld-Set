@@ -800,3 +800,7 @@ zz_u5c_extract.v#R232-313a3dd6
 zzm1_gauss.v#R30-1040f668
 zzm1b_linform_bridge.v#R89-6193b42c
 zzm2_qpoly.v#R93-992568b9
+abl_p2a_step_calc.v#R249-768d28e3
+abl_z2s_ps.v#R249-030e64a6
+abl_z3_decay.v#R249-48a6ee25
+fka_weak_triangle_ref.v#R249-c1ac5125
