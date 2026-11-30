@@ -768,6 +768,7 @@ u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
 u5c_pr_bertrand_close.v
 u5c_pr_lcm_absorb.v
+u5c_pr_lcm_divide.v
 u5c_pr_mertens_nat.v
 u5c_z3_m2p_ledger.v
 u5c_zeta2_a1_sign.v
@@ -779,6 +780,7 @@ uabd_supply_S05_Z_align_pos.v
 uabd_supply_S05_Z_align_pos_unit.v
 uabd_supply_S08_kl_term_equiv.v
 uabd_supply_S13_expf_mono_le.v
+uabd_supply_S13_expf_plus.v
 uabd_supply_UpReqDist_group_size_pos.v
 uabda_g13_evict_discharge.v
 vertex_window.v
