@@ -121,7 +121,7 @@ Proof.
               (real_eq_sym (real_plus (f tt) real_zero) (f tt)
                  (real_plus_zero (f tt)))
               (real_eq_refl (real_plus (g tt) real_zero)))).
-Qed.
+Defined.
 
 (* Assumption audit. *)
 
