@@ -598,6 +598,7 @@ abl_tbase_sumpos_spp.v
 abl_tbase_t1c_expneg_feed.v
 abl_tbase_tempsum.v
 abl_tbase_tempsum_feed.v
+abl_tbase_zapfeed.v
 abl_tvd_stationary.v
 abl_tvd_step_calc.v
 abl_z2_decay.v
@@ -622,6 +623,7 @@ b1_trunc_master.v
 cast_bridge.v
 cast_modulus.v
 cast_parity.v
+cf_bridge.v
 d13_family.v
 d14_family.v
 d3_family.v
@@ -741,6 +743,7 @@ planb4_u4c3_freezewin_s2n21.v
 planb4_u4c3_freezewin_s2n9.v
 planb4_u4c3_freezewin_s5.v
 planb4_u5_carrier_align.v
+planb5_p7_hval_table.v
 planb5_u5c3_extwin_cert.v
 sharp_const.v
 sl1_phase_faces.v
@@ -763,6 +766,7 @@ u5c_inst_sqrt2.v
 u5c_inst_sqrt3.v
 u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
+u5c_pr_bertrand_close.v
 u5c_pr_lcm_absorb.v
 u5c_pr_mertens_nat.v
 u5c_z3_m2p_ledger.v
