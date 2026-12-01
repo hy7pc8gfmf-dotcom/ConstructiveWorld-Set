@@ -811,3 +811,10 @@ zz_u5c_extract.v
 zzm1_gauss.v
 zzm1b_linform_bridge.v
 zzm2_qpoly.v
+planb4_calib_chain_build_n31.v
+planb4_calib_chain_build_n32.v
+planb4_calib_chain_build_n33.v
+planb4_calib_chain_build_n34.v
+planb4_calib_chain_build_n35.v
+planb4_calib_chain_build_n36.v
+planb4_calib_chain_build_n37.v
