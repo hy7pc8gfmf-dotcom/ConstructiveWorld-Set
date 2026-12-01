@@ -818,3 +818,8 @@ planb4_calib_chain_build_n34.v
 planb4_calib_chain_build_n35.v
 planb4_calib_chain_build_n36.v
 planb4_calib_chain_build_n37.v
+planb4_calib_chain_build_n7.v
+planb4_calib_chain_build_n9.v
+planb4_u4c3_freezewin_s3.v
+planb4_u4c3_freezewin_s4.v
+sl3_d3_gf_anchors.v
