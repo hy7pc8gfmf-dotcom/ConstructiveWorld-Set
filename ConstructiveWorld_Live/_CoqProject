@@ -100,7 +100,6 @@ LW2SepTransport.v
 LW2TrigBridge.v
 LW2UpperBound.v
 LW3CarrierFull.v
-LW3CondSep.v
 LW3CountEBound.v
 LW3DualBridge.v
 LW3ESlot.v
@@ -108,7 +107,6 @@ LW3ETranscendental.v
 LW3ExclusionCalc.v
 LW3ExpNegLB.v
 LW3FamScale.v
-LW3GenFill.v
 LW3JointFill.v
 LW3KLegProbe.v
 LW3Kills.v
@@ -206,7 +204,6 @@ UpAblAbsQFeed.v
 UpAblAbsSumLeB.v
 UpAblAbsSumLeB2.v
 UpAblArchGeomBatch.v
-UpAblB2_G13.v
 UpAblBYUpperTight.v
 UpAblD1PPO_UpReqPPOPlain.v
 UpAblD1S10_UpReqConcMixSel.v
@@ -368,7 +365,6 @@ UpReqDyadicLog.v
 UpReqEngineCeiling.v
 UpReqEntropyDeficitTemp.v
 UpReqEntropyMaxTemp.v
-UpReqEntropyUniqueNeg.v
 UpReqEnvelopeDual.v
 UpReqEqbComplete.v
 UpReqExpPos.v
@@ -540,8 +536,6 @@ abl_dtpt_rot_bridge_supply.v
 abl_dtpt_truth_supply.v
 abl_dtpt_yellow_supply.v
 abl_dtr_core1.v
-abl_dtr_core2.v
-abl_dtr_core3.v
 abl_dyn_step_calc.v
 abl_e_irrational.v
 abl_e_irrational2.v
@@ -823,3 +817,9 @@ planb4_calib_chain_build_n9.v
 planb4_u4c3_freezewin_s3.v
 planb4_u4c3_freezewin_s4.v
 sl3_d3_gf_anchors.v
+piu_zz_pnt_ipow.v
+piu_zz_tau_enclosure_bank1.v
+planb4_calib_chain_build_n10.v
+planb4_calib_chain_build_n12.v
+planb4_calib_chain_build_n13.v
+planb4_calib_chain_build_n14.v

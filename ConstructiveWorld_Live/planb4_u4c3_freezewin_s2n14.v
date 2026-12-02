@@ -28,6 +28,7 @@
 (*   planb4_u4c3_freezewin_s2n14.v (Rocq 9.3.0).                         *)
 (* ===================================================================== *)
 From Stdlib Require Import QArith.
+From Stdlib Require Import List.
 From Stdlib Require Import ZArith.
 From Stdlib Require Import Arith.
 From Stdlib Require Import Bool.
@@ -37,6 +38,30 @@ Require Import planb3_g1_calib.
 Require Import zzm1b_linform_bridge.
 Require Import planb4_g1_laur_extract.
 Require Import planb4_g1_rs_assembly.
+
+
+(* Section 0. Concrete n = 14 carrier specializations.
+   Binds each Laurent series division once with [let] so [vm_compute]
+   evaluates the division once per channel instead of once per entry;
+   the spec lemmas return to the pipeline faces by pure conversion. *)
+
+Definition planb4_u4c3_poleA_14 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shp 14%nat) (planb4_g1_denw 14%nat)
+                          ((3 * 14 + 1)%nat) in
+  map (fun j => nth ((3 * 14 - j)%nat) L 0%Q) (seq 0 ((3 * 14 + 1)%nat)).
+
+Definition planb4_u4c3_poleB_14 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shm 14%nat) (planb4_g1_denw 14%nat)
+                          ((3 * 14 + 1)%nat) in
+  map (fun j => nth ((3 * 14 - j)%nat) L 0%Q) (seq 0 ((3 * 14 + 1)%nat)).
+
+Lemma planb4_u4c3_poleA_14_spec :
+  planb4_u4c3_poleA_14 = planb4_g1_poleA 14%nat.
+Proof. unfold planb4_u4c3_poleA_14, planb4_g1_poleA. reflexivity. Defined.
+
+Lemma planb4_u4c3_poleB_14_spec :
+  planb4_u4c3_poleB_14 = planb4_g1_poleB 14%nat.
+Proof. unfold planb4_u4c3_poleB_14, planb4_g1_poleB. reflexivity. Defined.
 
 (* ============================================================ *)
 (* Section 1: the bridge from the Set identity carrier to the    *)
@@ -53,15 +78,23 @@ Proof. intros b p. destruct p. reflexivity. Qed.
 
 Lemma planb4_u4c3_A_pt_14 :
   zzId (Z.eqb (planb4_g1_A 14%nat) (planb3_g1_A 14%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_A, planb4_g1_aq, planb4_g1_r.
+  rewrite <- planb4_u4c3_poleA_14_spec, <- planb4_u4c3_poleB_14_spec.
+  vm_compute. reflexivity. Defined.
 
 Lemma planb4_u4c3_B_pt_14 :
   zzId (Z.eqb (planb4_g1_B 14%nat) (planb3_g1_B 14%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_B, planb4_g1_bq, planb4_g1_s.
+  rewrite <- planb4_u4c3_poleA_14_spec, <- planb4_u4c3_poleB_14_spec.
+  vm_compute. reflexivity. Defined.
 
 Lemma planb4_u4c3_sym_pt_14 :
   zzId (zz_lqeqb (planb4_g1_poleA 14%nat) (planb4_g1_poleB 14%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  rewrite <- planb4_u4c3_poleA_14_spec, <- planb4_u4c3_poleB_14_spec.
+  vm_compute. reflexivity. Defined.
 
 (* ============================================================ *)
 (* Section 3: the singleton-window restatements. The one-point   *)

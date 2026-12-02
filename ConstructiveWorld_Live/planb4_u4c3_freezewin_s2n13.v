@@ -28,6 +28,7 @@
 (*           planb4_u4c3_freezewin_s2n13.v (workdir = this module's dir).   *)
 (* ========================================================================= *)
 From Stdlib Require Import QArith.QArith ZArith.ZArith.
+From Stdlib Require Import List.
 From Stdlib Require Import Lia.
 
 Require Import planb3_g1_calib.
@@ -35,20 +36,52 @@ Require Import zzm1b_linform_bridge.
 Require Import planb4_g1_laur_extract.
 Require Import planb4_g1_rs_assembly.
 
+
+(* Section 0. Concrete n = 13 carrier specializations.
+   Binds each Laurent series division once with [let] so [vm_compute]
+   evaluates the division once per channel instead of once per entry;
+   the spec lemmas return to the pipeline faces by pure conversion. *)
+
+Definition planb4_u4c3_poleA_13 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shp 13%nat) (planb4_g1_denw 13%nat)
+                          ((3 * 13 + 1)%nat) in
+  map (fun j => nth ((3 * 13 - j)%nat) L 0%Q) (seq 0 ((3 * 13 + 1)%nat)).
+
+Definition planb4_u4c3_poleB_13 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shm 13%nat) (planb4_g1_denw 13%nat)
+                          ((3 * 13 + 1)%nat) in
+  map (fun j => nth ((3 * 13 - j)%nat) L 0%Q) (seq 0 ((3 * 13 + 1)%nat)).
+
+Lemma planb4_u4c3_poleA_13_spec :
+  planb4_u4c3_poleA_13 = planb4_g1_poleA 13%nat.
+Proof. unfold planb4_u4c3_poleA_13, planb4_g1_poleA. reflexivity. Defined.
+
+Lemma planb4_u4c3_poleB_13_spec :
+  planb4_u4c3_poleB_13 = planb4_g1_poleB 13%nat.
+Proof. unfold planb4_u4c3_poleB_13, planb4_g1_poleB. reflexivity. Defined.
+
 (* ============================================================ *)
 (* Section P1: the three point pins at n = 13 (independent      *)
 (* vm_compute steps over concrete numerals)                     *)
 (* ============================================================ *)
 
 Lemma planb4_u4c3_A_pt_13 : Z.eqb (planb4_g1_A 13%nat) (planb3_g1_A 13%nat) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof.
+  unfold planb4_g1_A, planb4_g1_aq, planb4_g1_r.
+  rewrite <- planb4_u4c3_poleA_13_spec, <- planb4_u4c3_poleB_13_spec.
+  vm_compute. reflexivity. Qed.
 
 Lemma planb4_u4c3_B_pt_13 : Z.eqb (planb4_g1_B 13%nat) (planb3_g1_B 13%nat) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof.
+  unfold planb4_g1_B, planb4_g1_bq, planb4_g1_s.
+  rewrite <- planb4_u4c3_poleA_13_spec, <- planb4_u4c3_poleB_13_spec.
+  vm_compute. reflexivity. Qed.
 
 Lemma planb4_u4c3_sym_pt_13 :
   zz_lqeqb (planb4_g1_poleA 13%nat) (planb4_g1_poleB 13%nat) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof.
+  rewrite <- planb4_u4c3_poleA_13_spec, <- planb4_u4c3_poleB_13_spec.
+  vm_compute. reflexivity. Qed.
 
 (* ============================================================ *)
 (* Section P2: singleton range wrappers over the degenerate     *)

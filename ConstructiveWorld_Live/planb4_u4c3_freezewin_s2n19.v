@@ -26,6 +26,7 @@
 (*            planb4_u4c3_freezewin_s2n19.v (this directory as workdir). *)
 (* ===================================================================== *)
 From Stdlib Require Import QArith.QArith ZArith.ZArith Bool List Lia.
+From Stdlib Require Import List.
 Require Import zzm1_gauss.
 Require Import zzm1b_linform_bridge.
 Require Import planb3_g1_calib.
@@ -33,19 +34,51 @@ Require Import planb4_g1_laur_extract.
 Require Import planb4_g1_rs_assembly.
 Require Import S01_BaseRing.
 
+
+(* Section 0. Concrete n = 19 carrier specializations.
+   Binds each Laurent series division once with [let] so [vm_compute]
+   evaluates the division once per channel instead of once per entry;
+   the spec lemmas return to the pipeline faces by pure conversion. *)
+
+Definition planb4_u4c3_poleA_19 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shp 19%nat) (planb4_g1_denw 19%nat)
+                          ((3 * 19 + 1)%nat) in
+  map (fun j => nth ((3 * 19 - j)%nat) L 0%Q) (seq 0 ((3 * 19 + 1)%nat)).
+
+Definition planb4_u4c3_poleB_19 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shm 19%nat) (planb4_g1_denw 19%nat)
+                          ((3 * 19 + 1)%nat) in
+  map (fun j => nth ((3 * 19 - j)%nat) L 0%Q) (seq 0 ((3 * 19 + 1)%nat)).
+
+Lemma planb4_u4c3_poleA_19_spec :
+  planb4_u4c3_poleA_19 = planb4_g1_poleA 19%nat.
+Proof. unfold planb4_u4c3_poleA_19, planb4_g1_poleA. reflexivity. Defined.
+
+Lemma planb4_u4c3_poleB_19_spec :
+  planb4_u4c3_poleB_19 = planb4_g1_poleB 19%nat.
+Proof. unfold planb4_u4c3_poleB_19, planb4_g1_poleB. reflexivity. Defined.
+
 (* Section P: the three point bites at n = 19 on the zzId carrier over bool. *)
 
 Example planb4_u4c3_A_pt_19 :
   zzId (Z.eqb (planb4_g1_A 19%nat) (planb3_g1_A 19%nat)) true.
-Proof. apply zzId_from_eq. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_A, planb4_g1_aq, planb4_g1_r.
+  rewrite <- planb4_u4c3_poleA_19_spec, <- planb4_u4c3_poleB_19_spec.
+  apply zzId_from_eq. vm_compute. reflexivity. Defined.
 
 Example planb4_u4c3_B_pt_19 :
   zzId (Z.eqb (planb4_g1_B 19%nat) (planb3_g1_B 19%nat)) true.
-Proof. apply zzId_from_eq. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_B, planb4_g1_bq, planb4_g1_s.
+  rewrite <- planb4_u4c3_poleA_19_spec, <- planb4_u4c3_poleB_19_spec.
+  apply zzId_from_eq. vm_compute. reflexivity. Defined.
 
 Example planb4_u4c3_sym_pt_19 :
   zzId (zz_lqeqb (planb4_g1_poleA 19%nat) (planb4_g1_poleB 19%nat)) true.
-Proof. apply zzId_from_eq. vm_compute. reflexivity. Defined.
+Proof.
+  rewrite <- planb4_u4c3_poleA_19_spec, <- planb4_u4c3_poleB_19_spec.
+  apply zzId_from_eq. vm_compute. reflexivity. Defined.
 
 (* Section W: the singleton-window lemmas, hypotheses on the Set-carried  *)
 (* NatLe window (the Prop interval of the source face becomes two Nat.leb *)
