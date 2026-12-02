@@ -242,7 +242,7 @@ jobs:
           # 【20261030 栈墙处方同 mac 侧】BetaLower 深递归件双栈互证（8192 红/65532 绿）。
           ulimit -s 65532
           # 【20261026 温控正典三参数】20261023 用户令：-TempLimit 98 -AllowG3 -GearForce 0
-          # 三参数缺一＝钳位饥饿复发（idle 读 94-97C 空转 80%）。serial build 保留 -CoreN 2。
+          # 三参数缺一＝钳位饥饿复发（idle 读 94-97C 空转 80%）。【20261203 反向修订】-CoreN 2 移除（钉核饥饿处方白皮书 §R2：多席并发/重载窗禁钉核·与 Main CI 同飞时被挤至 2 核排队）。
           # 【20261026 guard 正典化】repo 根 cpu_guard.ps1 系旧 shim（无 TL98/G3 参数面），
           # 指向 infra 正典 v3（Main 仓同款·单源防分叉）。
           # 【20261026 信任缓存通道】build 换指纹跳过双生子 ci_build_live_cached.sh——
@@ -270,7 +270,7 @@ jobs:
           export COQC="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe"
           export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
           export ROCQLIB="$COQLIB"
-          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_build_live_cached.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 7200 -CoreN 2 -TempLimit 98 -AllowG3 -GearForce 0
+          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_build_live_cached.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
       # 闸⑦ 提取执行（gate7·红线律 v2.5 裁决八现役·律四 4a 自动化·泄露最终机械仲裁）。
       # 逐模块单命令 Separate Extraction 全量直提（单命令多名全提律）→ .ml/.mli 双面
@@ -366,7 +366,7 @@ jobs:
           export ROCQLIB="$COQLIB"
           # 【20261119 回退】K 道轮转分片触发 admit 边界异常（missing dep zzm2_qpoly·串行同树同件绿）——
           # 正式移植需 Main 级 packing（cost 表+skip-file 分区）非轮转可代；票已立。回退=绿基线串行。
-          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 7200 -CoreN 2 -TempLimit 98 -AllowG3 -GearForce 0
+          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
       # 20261026 跨机信任缓存通道（Windows 侧产物发布·绿后上传）：对侧（macOS）未来
       # 可经 vo_sync_once.sh 消费 vo-trust-cache-set-windows 实现一侧新增推送、对侧自动
