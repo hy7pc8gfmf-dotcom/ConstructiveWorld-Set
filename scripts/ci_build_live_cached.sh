@@ -49,7 +49,24 @@ while IFS= read -r line || [ -n "$line" ]; do
   order_files+=("$f"); ORDERSET["${f%.v}"]=1
 done < "$LIVE/order.txt"
 
-dep_out="$("$COQDEP" -Q "$LIVE" "" "$LIVE"/*.v 2>&1)"; dep_rc=$?
+# 20261203 ARG_MAX guard (#54 lesson): a whole-tree coqdep command line
+# (825 files) exceeds the Windows CreateProcess limit -- rc=126 "Argument
+# list too long" -- which silently degraded every run to the legacy
+# single-token SKIP semantics (no closure fingerprint) and let a stale
+# same-name .vo shadow the checkout (the Arch_ToyR_03 red).  coqdep emits
+# per-file lines, so batched invocations concatenate to the identical
+# graph; any batch failure keeps the degraded path fail-loud below.
+dep_out=""
+dep_rc=0
+coqdep_args=("$LIVE"/*.v)
+coqdep_batch=150
+for ((coqdep_i=0; coqdep_i<${#coqdep_args[@]}; coqdep_i+=coqdep_batch)); do
+  coqdep_chunk=("${coqdep_args[@]:coqdep_i:coqdep_batch}")
+  coqdepcout="$("$COQDEP" -Q "$LIVE" "" "${coqdep_chunk[@]}" 2>&1)"; coqdepcrc=$?
+  if [ "$coqdepcrc" -ne 0 ]; then dep_rc=$coqdepcrc; fi
+  dep_out+="$coqdepcout"$'
+'
+done
 if [ "$dep_rc" -ne 0 ]; then
   echo "DEP-PRECHECK-DEGRADED: coqdep rc=$dep_rc -- legacy own-digest skip semantics (no closure fingerprint) for this run"
   printf '%s\n' "$dep_out" | tail -10
