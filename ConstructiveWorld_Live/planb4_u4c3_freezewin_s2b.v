@@ -54,23 +54,23 @@ Definition planb4_u4c3_pb_12 : list Q :=
                    ((3 * 12 + 1)%nat) in
   map (fun j => nth ((3 * 12 - j)%nat) L 0%Q) (seq 0 ((3 * 12 + 1)%nat)).
 Lemma planb4_u4c3_pa_12_spec : planb4_u4c3_pa_12 = planb4_g1_poleA 12%nat.
-Proof. unfold planb4_u4c3_pa_12, planb4_g1_poleA. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pa_12, planb4_g1_poleA. reflexivity. Defined.
 Lemma planb4_u4c3_pb_12_spec : planb4_u4c3_pb_12 = planb4_g1_poleB 12%nat.
-Proof. unfold planb4_u4c3_pb_12, planb4_g1_poleB. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pb_12, planb4_g1_poleB. reflexivity. Defined.
 Definition planb4_u4c3_r_12 : Q :=
   zz_linform_r (planb4_g1_pq 12%nat) planb4_u4c3_pa_12 planb4_u4c3_pb_12 (3 * 12)%nat.
 Lemma planb4_u4c3_r_12_spec : planb4_u4c3_r_12 = planb4_g1_r 12%nat.
-Proof. unfold planb4_u4c3_r_12, planb4_g1_r. rewrite planb4_u4c3_pa_12_spec, planb4_u4c3_pb_12_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_r_12, planb4_g1_r. rewrite planb4_u4c3_pa_12_spec, planb4_u4c3_pb_12_spec. reflexivity. Defined.
 Definition planb4_u4c3_s_12 : Q :=
   zz_linform_s planb4_u4c3_pa_12 planb4_u4c3_pb_12.
 Lemma planb4_u4c3_s_12_spec : planb4_u4c3_s_12 = planb4_g1_s 12%nat.
-Proof. unfold planb4_u4c3_s_12, planb4_g1_s. rewrite planb4_u4c3_pa_12_spec, planb4_u4c3_pb_12_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_s_12, planb4_g1_s. rewrite planb4_u4c3_pa_12_spec, planb4_u4c3_pb_12_spec. reflexivity. Defined.
 Definition planb4_u4c3_a_12 : Z := Qnum (Qred (planb4_g1_norm 12%nat * planb4_u4c3_r_12)).
 Lemma planb4_u4c3_a_12_spec : planb4_u4c3_a_12 = planb4_g1_A 12%nat.
-Proof. unfold planb4_u4c3_a_12, planb4_g1_A, planb4_g1_aq. rewrite planb4_u4c3_r_12_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_a_12, planb4_g1_A, planb4_g1_aq. cbn [Nat.eqb]. rewrite planb4_u4c3_r_12_spec. reflexivity. Defined.
 Definition planb4_u4c3_b_12 : Z := Qnum (Qred (planb4_g1_norm 12%nat * planb4_u4c3_s_12)).
 Lemma planb4_u4c3_b_12_spec : planb4_u4c3_b_12 = planb4_g1_B 12%nat.
-Proof. unfold planb4_u4c3_b_12, planb4_g1_B, planb4_g1_bq. rewrite planb4_u4c3_s_12_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_b_12, planb4_g1_B, planb4_g1_bq. cbn [Nat.eqb]. rewrite planb4_u4c3_s_12_spec. reflexivity. Defined.
 
 Definition planb4_u4c3_pa_13 : list Q :=
   let L := planb4_g1_laur (planb4_g1_shp 13%nat) (planb4_g1_denw 13%nat)
@@ -81,23 +81,23 @@ Definition planb4_u4c3_pb_13 : list Q :=
                    ((3 * 13 + 1)%nat) in
   map (fun j => nth ((3 * 13 - j)%nat) L 0%Q) (seq 0 ((3 * 13 + 1)%nat)).
 Lemma planb4_u4c3_pa_13_spec : planb4_u4c3_pa_13 = planb4_g1_poleA 13%nat.
-Proof. unfold planb4_u4c3_pa_13, planb4_g1_poleA. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pa_13, planb4_g1_poleA. reflexivity. Defined.
 Lemma planb4_u4c3_pb_13_spec : planb4_u4c3_pb_13 = planb4_g1_poleB 13%nat.
-Proof. unfold planb4_u4c3_pb_13, planb4_g1_poleB. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pb_13, planb4_g1_poleB. reflexivity. Defined.
 Definition planb4_u4c3_r_13 : Q :=
   zz_linform_r (planb4_g1_pq 13%nat) planb4_u4c3_pa_13 planb4_u4c3_pb_13 (3 * 13)%nat.
 Lemma planb4_u4c3_r_13_spec : planb4_u4c3_r_13 = planb4_g1_r 13%nat.
-Proof. unfold planb4_u4c3_r_13, planb4_g1_r. rewrite planb4_u4c3_pa_13_spec, planb4_u4c3_pb_13_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_r_13, planb4_g1_r. rewrite planb4_u4c3_pa_13_spec, planb4_u4c3_pb_13_spec. reflexivity. Defined.
 Definition planb4_u4c3_s_13 : Q :=
   zz_linform_s planb4_u4c3_pa_13 planb4_u4c3_pb_13.
 Lemma planb4_u4c3_s_13_spec : planb4_u4c3_s_13 = planb4_g1_s 13%nat.
-Proof. unfold planb4_u4c3_s_13, planb4_g1_s. rewrite planb4_u4c3_pa_13_spec, planb4_u4c3_pb_13_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_s_13, planb4_g1_s. rewrite planb4_u4c3_pa_13_spec, planb4_u4c3_pb_13_spec. reflexivity. Defined.
 Definition planb4_u4c3_a_13 : Z := Qnum (Qred (planb4_g1_norm 13%nat * planb4_u4c3_r_13)).
 Lemma planb4_u4c3_a_13_spec : planb4_u4c3_a_13 = planb4_g1_A 13%nat.
-Proof. unfold planb4_u4c3_a_13, planb4_g1_A, planb4_g1_aq. rewrite planb4_u4c3_r_13_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_a_13, planb4_g1_A, planb4_g1_aq. cbn [Nat.eqb]. rewrite planb4_u4c3_r_13_spec. reflexivity. Defined.
 Definition planb4_u4c3_b_13 : Z := Qnum (Qred (planb4_g1_norm 13%nat * planb4_u4c3_s_13)).
 Lemma planb4_u4c3_b_13_spec : planb4_u4c3_b_13 = planb4_g1_B 13%nat.
-Proof. unfold planb4_u4c3_b_13, planb4_g1_B, planb4_g1_bq. rewrite planb4_u4c3_s_13_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_b_13, planb4_g1_B, planb4_g1_bq. cbn [Nat.eqb]. rewrite planb4_u4c3_s_13_spec. reflexivity. Defined.
 
 Definition planb4_u4c3_pa_14 : list Q :=
   let L := planb4_g1_laur (planb4_g1_shp 14%nat) (planb4_g1_denw 14%nat)
@@ -108,23 +108,23 @@ Definition planb4_u4c3_pb_14 : list Q :=
                    ((3 * 14 + 1)%nat) in
   map (fun j => nth ((3 * 14 - j)%nat) L 0%Q) (seq 0 ((3 * 14 + 1)%nat)).
 Lemma planb4_u4c3_pa_14_spec : planb4_u4c3_pa_14 = planb4_g1_poleA 14%nat.
-Proof. unfold planb4_u4c3_pa_14, planb4_g1_poleA. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pa_14, planb4_g1_poleA. reflexivity. Defined.
 Lemma planb4_u4c3_pb_14_spec : planb4_u4c3_pb_14 = planb4_g1_poleB 14%nat.
-Proof. unfold planb4_u4c3_pb_14, planb4_g1_poleB. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pb_14, planb4_g1_poleB. reflexivity. Defined.
 Definition planb4_u4c3_r_14 : Q :=
   zz_linform_r (planb4_g1_pq 14%nat) planb4_u4c3_pa_14 planb4_u4c3_pb_14 (3 * 14)%nat.
 Lemma planb4_u4c3_r_14_spec : planb4_u4c3_r_14 = planb4_g1_r 14%nat.
-Proof. unfold planb4_u4c3_r_14, planb4_g1_r. rewrite planb4_u4c3_pa_14_spec, planb4_u4c3_pb_14_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_r_14, planb4_g1_r. rewrite planb4_u4c3_pa_14_spec, planb4_u4c3_pb_14_spec. reflexivity. Defined.
 Definition planb4_u4c3_s_14 : Q :=
   zz_linform_s planb4_u4c3_pa_14 planb4_u4c3_pb_14.
 Lemma planb4_u4c3_s_14_spec : planb4_u4c3_s_14 = planb4_g1_s 14%nat.
-Proof. unfold planb4_u4c3_s_14, planb4_g1_s. rewrite planb4_u4c3_pa_14_spec, planb4_u4c3_pb_14_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_s_14, planb4_g1_s. rewrite planb4_u4c3_pa_14_spec, planb4_u4c3_pb_14_spec. reflexivity. Defined.
 Definition planb4_u4c3_a_14 : Z := Qnum (Qred (planb4_g1_norm 14%nat * planb4_u4c3_r_14)).
 Lemma planb4_u4c3_a_14_spec : planb4_u4c3_a_14 = planb4_g1_A 14%nat.
-Proof. unfold planb4_u4c3_a_14, planb4_g1_A, planb4_g1_aq. rewrite planb4_u4c3_r_14_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_a_14, planb4_g1_A, planb4_g1_aq. cbn [Nat.eqb]. rewrite planb4_u4c3_r_14_spec. reflexivity. Defined.
 Definition planb4_u4c3_b_14 : Z := Qnum (Qred (planb4_g1_norm 14%nat * planb4_u4c3_s_14)).
 Lemma planb4_u4c3_b_14_spec : planb4_u4c3_b_14 = planb4_g1_B 14%nat.
-Proof. unfold planb4_u4c3_b_14, planb4_g1_B, planb4_g1_bq. rewrite planb4_u4c3_s_14_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_b_14, planb4_g1_B, planb4_g1_bq. cbn [Nat.eqb]. rewrite planb4_u4c3_s_14_spec. reflexivity. Defined.
 
 Definition planb4_u4c3_pa_15 : list Q :=
   let L := planb4_g1_laur (planb4_g1_shp 15%nat) (planb4_g1_denw 15%nat)
@@ -135,23 +135,23 @@ Definition planb4_u4c3_pb_15 : list Q :=
                    ((3 * 15 + 1)%nat) in
   map (fun j => nth ((3 * 15 - j)%nat) L 0%Q) (seq 0 ((3 * 15 + 1)%nat)).
 Lemma planb4_u4c3_pa_15_spec : planb4_u4c3_pa_15 = planb4_g1_poleA 15%nat.
-Proof. unfold planb4_u4c3_pa_15, planb4_g1_poleA. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pa_15, planb4_g1_poleA. reflexivity. Defined.
 Lemma planb4_u4c3_pb_15_spec : planb4_u4c3_pb_15 = planb4_g1_poleB 15%nat.
-Proof. unfold planb4_u4c3_pb_15, planb4_g1_poleB. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pb_15, planb4_g1_poleB. reflexivity. Defined.
 Definition planb4_u4c3_r_15 : Q :=
   zz_linform_r (planb4_g1_pq 15%nat) planb4_u4c3_pa_15 planb4_u4c3_pb_15 (3 * 15)%nat.
 Lemma planb4_u4c3_r_15_spec : planb4_u4c3_r_15 = planb4_g1_r 15%nat.
-Proof. unfold planb4_u4c3_r_15, planb4_g1_r. rewrite planb4_u4c3_pa_15_spec, planb4_u4c3_pb_15_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_r_15, planb4_g1_r. rewrite planb4_u4c3_pa_15_spec, planb4_u4c3_pb_15_spec. reflexivity. Defined.
 Definition planb4_u4c3_s_15 : Q :=
   zz_linform_s planb4_u4c3_pa_15 planb4_u4c3_pb_15.
 Lemma planb4_u4c3_s_15_spec : planb4_u4c3_s_15 = planb4_g1_s 15%nat.
-Proof. unfold planb4_u4c3_s_15, planb4_g1_s. rewrite planb4_u4c3_pa_15_spec, planb4_u4c3_pb_15_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_s_15, planb4_g1_s. rewrite planb4_u4c3_pa_15_spec, planb4_u4c3_pb_15_spec. reflexivity. Defined.
 Definition planb4_u4c3_a_15 : Z := Qnum (Qred (planb4_g1_norm 15%nat * planb4_u4c3_r_15)).
 Lemma planb4_u4c3_a_15_spec : planb4_u4c3_a_15 = planb4_g1_A 15%nat.
-Proof. unfold planb4_u4c3_a_15, planb4_g1_A, planb4_g1_aq. rewrite planb4_u4c3_r_15_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_a_15, planb4_g1_A, planb4_g1_aq. cbn [Nat.eqb]. rewrite planb4_u4c3_r_15_spec. reflexivity. Defined.
 Definition planb4_u4c3_b_15 : Z := Qnum (Qred (planb4_g1_norm 15%nat * planb4_u4c3_s_15)).
 Lemma planb4_u4c3_b_15_spec : planb4_u4c3_b_15 = planb4_g1_B 15%nat.
-Proof. unfold planb4_u4c3_b_15, planb4_g1_B, planb4_g1_bq. rewrite planb4_u4c3_s_15_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_b_15, planb4_g1_B, planb4_g1_bq. cbn [Nat.eqb]. rewrite planb4_u4c3_s_15_spec. reflexivity. Defined.
 
 Definition planb4_u4c3_pa_16 : list Q :=
   let L := planb4_g1_laur (planb4_g1_shp 16%nat) (planb4_g1_denw 16%nat)
@@ -162,23 +162,23 @@ Definition planb4_u4c3_pb_16 : list Q :=
                    ((3 * 16 + 1)%nat) in
   map (fun j => nth ((3 * 16 - j)%nat) L 0%Q) (seq 0 ((3 * 16 + 1)%nat)).
 Lemma planb4_u4c3_pa_16_spec : planb4_u4c3_pa_16 = planb4_g1_poleA 16%nat.
-Proof. unfold planb4_u4c3_pa_16, planb4_g1_poleA. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pa_16, planb4_g1_poleA. reflexivity. Defined.
 Lemma planb4_u4c3_pb_16_spec : planb4_u4c3_pb_16 = planb4_g1_poleB 16%nat.
-Proof. unfold planb4_u4c3_pb_16, planb4_g1_poleB. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_pb_16, planb4_g1_poleB. reflexivity. Defined.
 Definition planb4_u4c3_r_16 : Q :=
   zz_linform_r (planb4_g1_pq 16%nat) planb4_u4c3_pa_16 planb4_u4c3_pb_16 (3 * 16)%nat.
 Lemma planb4_u4c3_r_16_spec : planb4_u4c3_r_16 = planb4_g1_r 16%nat.
-Proof. unfold planb4_u4c3_r_16, planb4_g1_r. rewrite planb4_u4c3_pa_16_spec, planb4_u4c3_pb_16_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_r_16, planb4_g1_r. rewrite planb4_u4c3_pa_16_spec, planb4_u4c3_pb_16_spec. reflexivity. Defined.
 Definition planb4_u4c3_s_16 : Q :=
   zz_linform_s planb4_u4c3_pa_16 planb4_u4c3_pb_16.
 Lemma planb4_u4c3_s_16_spec : planb4_u4c3_s_16 = planb4_g1_s 16%nat.
-Proof. unfold planb4_u4c3_s_16, planb4_g1_s. rewrite planb4_u4c3_pa_16_spec, planb4_u4c3_pb_16_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_s_16, planb4_g1_s. rewrite planb4_u4c3_pa_16_spec, planb4_u4c3_pb_16_spec. reflexivity. Defined.
 Definition planb4_u4c3_a_16 : Z := Qnum (Qred (planb4_g1_norm 16%nat * planb4_u4c3_r_16)).
 Lemma planb4_u4c3_a_16_spec : planb4_u4c3_a_16 = planb4_g1_A 16%nat.
-Proof. unfold planb4_u4c3_a_16, planb4_g1_A, planb4_g1_aq. rewrite planb4_u4c3_r_16_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_a_16, planb4_g1_A, planb4_g1_aq. cbn [Nat.eqb]. rewrite planb4_u4c3_r_16_spec. reflexivity. Defined.
 Definition planb4_u4c3_b_16 : Z := Qnum (Qred (planb4_g1_norm 16%nat * planb4_u4c3_s_16)).
 Lemma planb4_u4c3_b_16_spec : planb4_u4c3_b_16 = planb4_g1_B 16%nat.
-Proof. unfold planb4_u4c3_b_16, planb4_g1_B, planb4_g1_bq. rewrite planb4_u4c3_s_16_spec. vm_compute. reflexivity. Defined.
+Proof. unfold planb4_u4c3_b_16, planb4_g1_B, planb4_g1_bq. cbn [Nat.eqb]. rewrite planb4_u4c3_s_16_spec. reflexivity. Defined.
 
 (* ============================================================ *)
 (* Section 1. Pointwise pins: A/B table agreement, pole symmetry.  *)

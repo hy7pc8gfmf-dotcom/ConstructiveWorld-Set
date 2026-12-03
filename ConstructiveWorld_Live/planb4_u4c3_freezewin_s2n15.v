@@ -40,6 +40,30 @@ Require Import planb4_g1_laur_extract.
 Require Import planb4_g1_rs_assembly.
 Require Import planb4_u4c3_freezewin_cert.
 
+
+(* Section 0. Concrete n = 15 carrier specializations.
+   Binds each Laurent series division once with [let] so [vm_compute]
+   evaluates the division once per channel instead of once per entry;
+   the spec lemmas return to the pipeline faces by pure conversion. *)
+
+Definition planb4_u4c3_poleA_15 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shp 15%nat) (planb4_g1_denw 15%nat)
+                          ((3 * 15 + 1)%nat) in
+  map (fun j => nth ((3 * 15 - j)%nat) L 0%Q) (seq 0 ((3 * 15 + 1)%nat)).
+
+Definition planb4_u4c3_poleB_15 : list Q :=
+  let L := planb4_g1_laur (planb4_g1_shm 15%nat) (planb4_g1_denw 15%nat)
+                          ((3 * 15 + 1)%nat) in
+  map (fun j => nth ((3 * 15 - j)%nat) L 0%Q) (seq 0 ((3 * 15 + 1)%nat)).
+
+Lemma planb4_u4c3_poleA_15_spec :
+  planb4_u4c3_poleA_15 = planb4_g1_poleA 15%nat.
+Proof. unfold planb4_u4c3_poleA_15, planb4_g1_poleA. reflexivity. Defined.
+
+Lemma planb4_u4c3_poleB_15_spec :
+  planb4_u4c3_poleB_15 = planb4_g1_poleB 15%nat.
+Proof. unfold planb4_u4c3_poleB_15, planb4_g1_poleB. reflexivity. Defined.
+
 (* ============================================================ *)
 (* Section 1. The three pointwise bites at n = 15 (each an       *)
 (* independent vm_compute check; fail-loud by naming its index). *)
@@ -47,15 +71,23 @@ Require Import planb4_u4c3_freezewin_cert.
 
 Example planb4_u4c3_A_pt_15 :
   zzId (Z.eqb (planb4_g1_A 15%nat) (planb3_g1_A 15%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_A, planb4_g1_aq, planb4_g1_r.
+  rewrite <- planb4_u4c3_poleA_15_spec, <- planb4_u4c3_poleB_15_spec.
+  vm_compute. reflexivity. Defined.
 
 Example planb4_u4c3_B_pt_15 :
   zzId (Z.eqb (planb4_g1_B 15%nat) (planb3_g1_B 15%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  unfold planb4_g1_B, planb4_g1_bq, planb4_g1_s.
+  rewrite <- planb4_u4c3_poleA_15_spec, <- planb4_u4c3_poleB_15_spec.
+  vm_compute. reflexivity. Defined.
 
 Example planb4_u4c3_sym_pt_15 :
   zzId (zz_lqeqb (planb4_g1_poleA 15%nat) (planb4_g1_poleB 15%nat)) true.
-Proof. vm_compute. reflexivity. Defined.
+Proof.
+  rewrite <- planb4_u4c3_poleA_15_spec, <- planb4_u4c3_poleB_15_spec.
+  vm_compute. reflexivity. Defined.
 
 (* ============================================================ *)
 (* Section 2. The singleton-window restatements (n = 15..15):    *)
