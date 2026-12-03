@@ -823,3 +823,11 @@ planb4_calib_chain_build_n9.v
 planb4_u4c3_freezewin_s3.v
 planb4_u4c3_freezewin_s4.v
 sl3_d3_gf_anchors.v
+sl4_d4_denom_skeleton.v
+sl4_d5_proportional.v
+sl4_w2_survey_pdivfix.v
+tlw1448_rebase.v
+u5c_dm_e2_measure_qcore.v
+u5c_dm_escape_window.v
+u5c_inst_sqrt5.v
+u5c_ln2_assembly.v

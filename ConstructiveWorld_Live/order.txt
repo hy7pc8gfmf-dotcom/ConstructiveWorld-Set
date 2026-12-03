@@ -826,3 +826,11 @@ planb4_calib_chain_build_n9.v#R278-5e32b0e1
 planb4_u4c3_freezewin_s3.v#R278-69cf9142
 planb4_u4c3_freezewin_s4.v#R278-424e3ad3
 sl3_d3_gf_anchors.v#R278-f2cd9478
+sl4_d4_denom_skeleton.v#R279-5eac4335
+sl4_d5_proportional.v#R279-10a7daff
+sl4_w2_survey_pdivfix.v#R279-d6fa3adc
+tlw1448_rebase.v#R279-c8b57224
+u5c_dm_e2_measure_qcore.v#R279-8929a240
+u5c_dm_escape_window.v#R279-dd2f9532
+u5c_inst_sqrt5.v#R279-136e3d61
+u5c_ln2_assembly.v#R279-91db7bef
