@@ -837,3 +837,6 @@ u5c_ln2_assembly.v#R279-91db7bef
 u5c_sqrt3_closed_measure.v#R280-78b51d89
 u5c_sqrt5_closed_measure.v#R280-4154e403
 uacm_pi_strong_sep_combo.v#R280-069f9801
+u5c_sqrt3_closed_measure.v#R280-78b51d89
+u5c_sqrt5_closed_measure.v#R280-4154e403
+uacm_pi_strong_sep_combo.v#R280-069f9801
