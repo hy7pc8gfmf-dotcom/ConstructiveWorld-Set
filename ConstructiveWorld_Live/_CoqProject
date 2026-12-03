@@ -831,3 +831,6 @@ u5c_dm_e2_measure_qcore.v
 u5c_dm_escape_window.v
 u5c_inst_sqrt5.v
 u5c_ln2_assembly.v
+u5c_sqrt3_closed_measure.v
+u5c_sqrt5_closed_measure.v
+uacm_pi_strong_sep_combo.v
