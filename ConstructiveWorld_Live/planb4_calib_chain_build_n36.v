@@ -391,7 +391,7 @@ Lemma pb4cwin_poleBeq_n36 :
   zzId (planb4_g1_poleB 36) pb4cwin_lit_poleB_n36.
 Proof.
   apply pb4cwin_idLQ_from_eq.
-  unfold planb4_g1_poleA.
+  unfold planb4_g1_poleB.
   unfold planb4_g1_laur.
   change ((3 * 36 + 1)%nat) with ((8 + 101)%nat).
   zz_rw (pb4cwin_laur_go_split 8%nat 101%nat (planb4_g1_denw 36) (hd 0%Q (planb4_g1_denw 36)) (planb4_g1_shm 36)).
