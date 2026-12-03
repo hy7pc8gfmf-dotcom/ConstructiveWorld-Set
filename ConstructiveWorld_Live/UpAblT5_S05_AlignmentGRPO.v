@@ -94,7 +94,7 @@ Theorem abl_S05_inv_pos_lt_contra :
 Proof.
   intros a b Ha Hb Hab.
   exact (ipl_inv_pos_lt_compat a b Ha Hb Hab).
-Qed.
+Defined.
 
 End AblS05Alignment.
 
@@ -111,7 +111,7 @@ Theorem abl_S05_log_lt_mono : forall (a b : Real) (Ha : real_lt real_zero a)
 Proof.
   intros a b Ha Hb Hlt.
   exact (real_log_lt_mono a b Ha Hb Hlt).
-Qed.
+Defined.
 
 (* ---- Assumption self-check section (one Print Assumptions per statement) ---- *)
 Print Assumptions abl_S05_inv_pos_lt_contra.

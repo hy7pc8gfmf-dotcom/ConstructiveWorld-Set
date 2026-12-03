@@ -71,7 +71,7 @@ Inductive uabd1s8_tpd_pack9 (S : Type) : Type :=
 Theorem uabd1s8_tpd_pack9_supplied : uabd1s8_tpd_pack9 unit.
 Proof.
   exact (uabd1s8_tpd_pack9_intro unit           (fun (f : unit -> Real) => f tt)           (fun (f : unit -> Real)              (H : forall s : unit, real_lt real_zero (f s)) => H tt)           (fun (f g : unit -> Real)              (H : forall s : unit, real_eq (f s) (g s)) => H tt)           (fun (a : Real) (f : unit -> Real) => real_eq_refl (real_mult a (f tt)))           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))           real_one real_lt_zero_one           (fun _ : unit => real_zero)).
-Qed.
+Defined.
 
 (* ---- Closure check ---- *)
 

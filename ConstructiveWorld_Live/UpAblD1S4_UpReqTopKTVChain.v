@@ -1,7 +1,7 @@
 (* UpAblD1S4_UpReqTopKTVChain.v -- data-supply pack, RealTopKTV chain.      *)
 (*                                                                          *)
 (* Mission. Carry verbatim the statement face of a finite-carrier partition *)
-(*   chain over the Cauchy Real layer as two S-parameterized record-style   *)
+(*   chain over the Cauchy Real layer as two S-generic record-style         *)
 (*   inductive bundles (real_sum_over_S a pointwise summation functor):     *)
 (*   extensionality up to pointwise real_eq; additivity over real_plus;     *)
 (*   monotonicity over pointwise real_le (pack 1) or homogeneity            *)
@@ -24,7 +24,7 @@
 (*   sum (fun f => f tt), D := real_one, zero energy: extensionality and    *)
 (*   monotonicity reduce to evaluation at tt; additivity and homogeneity    *)
 (*   close by real_eq_refl; the Z component is real_exp_neg_pos at          *)
-(*   exp(-(1 * 0)); both theorems are explicit terms ending in Qed and      *)
+(*   exp(-(1 * 0)); both theorems end in Qed on structured proofs and       *)
 (*   Print Assumptions reports Closed under the global context.             *)
 (* Build. rocq c -native-compiler no -q -Q . "" UpAblD1S4_UpReqTopKTVChain.v*)
 (*   (every compile wrapped by the thermal-guard protocol of the CI).       *)
@@ -101,31 +101,47 @@ Inductive uabd1s4_rtk2_pack9 (S : Type) : Type :=
 
 Theorem uabd1s4_rtk1_pack9_supplied : uabd1s4_rtk1_pack9 unit.
 Proof.
-  exact (uabd1s4_rtk1_pack9_intro unit
-           (fun (f : unit -> Real) => f tt)
-           (fun (f g : unit -> Real)
-              (H : forall s : unit, real_eq (f s) (g s)) => H tt)
-           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))
-           (fun (f g : unit -> Real)
-              (H : forall s : unit, real_le (f s) (g s)) => H tt)
-           real_one real_lt_zero_one
-           (fun _ : unit => real_zero)
-           (real_exp_neg_pos
-              (real_mult (real_inv_pos real_one real_lt_zero_one) real_zero))).
+  refine (uabd1s4_rtk1_pack9_intro unit
+            (fun (f : unit -> Real) => f tt) _ _ _
+            real_one real_lt_zero_one (fun _ : unit => real_zero) _).
+  - intros f g H.
+    cbv beta.
+    specialize (H tt).
+    exact H.
+  - intros f g.
+    cbv beta.
+    exact (real_eq_refl (real_plus (f tt) (g tt))).
+  - intros f g H.
+    cbv beta.
+    specialize (H tt).
+    exact H.
+  - cbv beta.
+    unfold real_exp_neg.
+    exact (cauchy_real_exp_pos
+             (real_opp (real_mult (real_inv_pos real_one real_lt_zero_one)
+                                  real_zero))).
 Qed.
 
 Theorem uabd1s4_rtk2_pack9_supplied : uabd1s4_rtk2_pack9 unit.
 Proof.
-  exact (uabd1s4_rtk2_pack9_intro unit
-           (fun (f : unit -> Real) => f tt)
-           (fun (f g : unit -> Real)
-              (H : forall s : unit, real_eq (f s) (g s)) => H tt)
-           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))
-           (fun (a : Real) (f : unit -> Real) => real_eq_refl (real_mult a (f tt)))
-           real_one real_lt_zero_one
-           (fun _ : unit => real_zero)
-           (real_exp_neg_pos
-              (real_mult (real_inv_pos real_one real_lt_zero_one) real_zero))).
+  refine (uabd1s4_rtk2_pack9_intro unit
+            (fun (f : unit -> Real) => f tt) _ _ _
+            real_one real_lt_zero_one (fun _ : unit => real_zero) _).
+  - intros f g H.
+    cbv beta.
+    specialize (H tt).
+    exact H.
+  - intros f g.
+    cbv beta.
+    exact (real_eq_refl (real_plus (f tt) (g tt))).
+  - intros a f.
+    cbv beta.
+    exact (real_eq_refl (real_mult a (f tt))).
+  - cbv beta.
+    unfold real_exp_neg.
+    exact (cauchy_real_exp_pos
+             (real_opp (real_mult (real_inv_pos real_one real_lt_zero_one)
+                                  real_zero))).
 Qed.
 
 (* ============ Assumption audit ============ *)

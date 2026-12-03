@@ -72,7 +72,7 @@ Inductive uabd1s6_rfep_pack10 (S : Type) : Type :=
 Theorem uabd1s6_rfep_pack10_supplied : uabd1s6_rfep_pack10 unit.
 Proof.
   exact (uabd1s6_rfep_pack10_intro unit           (fun (f : unit -> Real) => f tt)           (fun (f g : unit -> Real)              (H : forall s : unit, real_eq (f s) (g s)) => H tt)           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))           (fun (a : Real) (f : unit -> Real) => real_eq_refl (real_mult a (f tt)))           (fun _ : unit => real_zero)           real_one real_lt_zero_one           real_one real_lt_zero_one).
-Qed.
+Defined.
 
 (* ============ Assumption-face closure audit ============ *)
 

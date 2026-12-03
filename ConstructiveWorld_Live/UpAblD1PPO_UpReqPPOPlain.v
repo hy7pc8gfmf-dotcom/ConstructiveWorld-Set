@@ -97,7 +97,7 @@ Theorem uabd1ppo_ppo2b_pack3_supplied :
   uabd1ppo_ppo2b_pack3 unit.
 Proof.
   exact (uabd1ppo_ppo2b_pack3_intro unit           (fun _ : unit => one) (fun _ : unit => one)           one           (fun _ : unit => real_lt_zero_one)).
-Qed.
+Defined.
 
 Theorem uabd1ppo_ppo3_pack11_supplied :
   forall (RDP : ReqDiffPlain),
@@ -105,7 +105,7 @@ Theorem uabd1ppo_ppo3_pack11_supplied :
 Proof.
   intro RDP.
   exact (uabd1ppo_ppo3_pack11_intro unit RDP           (fun f : unit -> R => f tt)           (fun (f g : unit -> R)              (H : forall s : unit, real_le (f s) (g s)) => H tt)           (fun (f g : unit -> R)              (H : forall s : unit, real_eq (f s) (g s)) => H tt)           (fun (f g : unit -> R) => real_eq_refl (plus (f tt) (g tt)))           (fun (a : R) (f : unit -> R) => real_eq_refl (mult a (f tt)))           (fun _ : unit => one) (fun _ : unit => one)           (fun _ : unit => real_lt_zero_one)           (real_eq_refl one)).
-Qed.
+Defined.
 
 (* ============ Assumption-closure audit of the supply statements ============ *)
 

@@ -91,7 +91,7 @@ Theorem abl_UpReqAlgebra_log_req_compat : forall (x y : Real) (Hx : lt zero x) (
   req x y -> req (log x Hx) (log y Hy).
 Proof.
   exact logd_log_compat_real.
-Qed.
+Defined.
 
 (* ################ (2) log_inv_exp_neg_req (argument shape carried over
    verbatim from the source L1502-1503; concrete-instance form) ######### *)
@@ -99,7 +99,7 @@ Theorem abl_UpReqAlgebra_log_inv_exp_neg_req : forall x : Real,
   req (log_inv (exp_neg x) (exp_neg_pos x)) x.
 Proof.
   exact logd_log_inv_exp_neg_real.
-Qed.
+Defined.
 
 (* ---- Assumption self-check section (one Print Assumptions per statement) ---- *)
 Print Assumptions abl_UpReqAlgebra_log_req_compat.

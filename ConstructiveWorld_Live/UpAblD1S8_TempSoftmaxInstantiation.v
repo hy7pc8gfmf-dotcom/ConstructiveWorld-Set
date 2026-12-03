@@ -74,7 +74,7 @@ Theorem uabd1s8_tsi_pack10_supplied : forall RI : RealInterfaceEnhanced, uabd1s8
 Proof.
   intro RI.
   exact (uabd1s8_tsi_pack10_intro RI unit           (fun (_ : list unit) (_ : unit) => @S01_BaseRing.zero RI)           (@S01_BaseRing.one RI)           (@S01_BaseRing.one_pos RI)           (fun (f : unit -> @S01_BaseRing.R RI) => f tt)           (fun (f g : unit -> @S01_BaseRing.R RI)              (H : forall w : unit, Id (f w) (g w)) => H tt)           (fun (a : @S01_BaseRing.R RI) (f : unit -> @S01_BaseRing.R RI) =>              @id_refl _ (@S01_BaseRing.mult RI a (f tt)))           (fun (f g : unit -> @S01_BaseRing.R RI) =>              @id_refl _ (@S01_BaseRing.plus RI (f tt) (g tt)))           (fun (f : unit -> @S01_BaseRing.R RI)              (H : forall w : unit,                     @S01_BaseRing.lt RI (@S01_BaseRing.zero RI) (f w)) =>              H tt)).
-Qed.
+Defined.
 
 (* Assumption audit. *)
 
