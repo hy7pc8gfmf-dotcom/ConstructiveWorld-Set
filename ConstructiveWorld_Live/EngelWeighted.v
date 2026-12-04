@@ -653,7 +653,7 @@ Proof.
 Defined.
 
 (* ============================================================ *)
-(* Desk disposition E-20261204-EW01 (20261204): convertible      *)
+(* Desk disposition EW01: convertible      *)
 (* bridges. The four EwGa2 statements spell real_eq / real_le /  *)
 (* real_zero / real_mult / real_opp explicitly; the module       *)
 (* instance binds the class fields req:=real_eq, le:=real_le,    *)
