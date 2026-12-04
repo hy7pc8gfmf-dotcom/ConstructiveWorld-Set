@@ -757,6 +757,14 @@ planb4_calib_chain_host_n20.v#R284-a2dc7de0
 planb4_calib_chain_host_n21.v#R290-a7950d0c
 planb4_calib_chain_host_n22.v#R290-994580c3
 planb4_calib_chain_host_n23.v#R290-47f31344
+planb4_calib_chain_host_n24.v#R291-e635aa12
+planb4_calib_chain_host_n25.v#R291-41745826
+planb4_calib_chain_host_n27.v#R291-cef4582a
+planb4_calib_chain_host_n28.v#R291-9822e58f
+planb4_calib_chain_host_n29.v#R291-fcd8b600
+planb4_calib_chain_host_n30.v#R291-0281a9c4
+planb4_calib_chain_host_n31.v#R291-47514bf6
+planb4_calib_chain_host_n32.v#R291-8883a0f1
 planb4_calib_chain_host_n7.v#R285-a4c2b267
 planb4_calib_chain_host_n9.v#R285-8620165a
 planb4_calib_chain_step_n10.v#R252-2b76e139

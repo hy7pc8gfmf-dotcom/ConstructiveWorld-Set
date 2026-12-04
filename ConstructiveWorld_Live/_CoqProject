@@ -757,6 +757,14 @@ planb4_calib_chain_host_n20.v
 planb4_calib_chain_host_n21.v
 planb4_calib_chain_host_n22.v
 planb4_calib_chain_host_n23.v
+planb4_calib_chain_host_n24.v
+planb4_calib_chain_host_n25.v
+planb4_calib_chain_host_n27.v
+planb4_calib_chain_host_n28.v
+planb4_calib_chain_host_n29.v
+planb4_calib_chain_host_n30.v
+planb4_calib_chain_host_n31.v
+planb4_calib_chain_host_n32.v
 planb4_calib_chain_host_n7.v
 planb4_calib_chain_host_n9.v
 planb4_calib_chain_step_n10.v
