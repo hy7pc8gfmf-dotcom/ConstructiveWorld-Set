@@ -805,6 +805,7 @@ planb4_calib_chain_host_n37.v
 planb4_calib_chain_host_n39.v
 planb4_calib_chain_host_n40.v
 planb4_calib_chain_host_n7.v
+planb4_calib_chain_host_n8.v
 planb4_calib_chain_host_n9.v
 planb4_calib_chain_step_n10.v
 planb4_calib_chain_step_n11.v
@@ -842,6 +843,10 @@ planb4_calib_chain_step_n8.v
 planb4_calib_chain_step_n9.v
 planb4_g1_ab_def.v
 planb4_g1_calibwin_b1.v
+planb4_g1_calibwin_b2.v
+planb4_g1_calibwin_b3.v
+planb4_g1_calibwin_b4.v
+planb4_g1_calibwin_b5.v
 planb4_g1_laur_extract.v
 planb4_g1_phiwin.v
 planb4_g1_rs_assembly.v
@@ -874,8 +879,10 @@ planb5_p7_mach_assembly.v
 planb5_u5c3_extwin_cert.v
 sharp_const.v
 sl1_phase_faces.v
+sl3_d2_flag.v
 sl3_d3_gf_anchors.v
 sl3_d3_gf_carrier.v
+sl4_d3_growth_anchor.v
 sl4_d4_denom_anchors.v
 sl4_d4_denom_skeleton.v
 sl4_d5_proportional.v
