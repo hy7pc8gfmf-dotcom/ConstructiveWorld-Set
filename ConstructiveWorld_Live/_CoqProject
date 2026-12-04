@@ -989,3 +989,11 @@ zz_u5c_extract.v
 zzm1_gauss.v
 zzm1b_linform_bridge.v
 zzm2_qpoly.v
+zzphi_e_leaf00.v
+zzphi_e_leaf01.v
+zzphi_e_leaf02.v
+zzphi_e_leaf03.v
+zzphi_e_leaf04.v
+zzphi_e_leaf05.v
+zzphi_e_leaf06.v
+zzphi_e_leaf07.v
