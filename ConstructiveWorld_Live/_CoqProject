@@ -876,6 +876,7 @@ sharp_const.v
 sl1_phase_faces.v
 sl3_d3_gf_anchors.v
 sl3_d3_gf_carrier.v
+sl4_d4_denom_anchors.v
 sl4_d4_denom_skeleton.v
 sl4_d5_proportional.v
 sl4_w2_propweld.v
