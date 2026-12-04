@@ -880,12 +880,15 @@ planb5_u5c3_extwin_cert.v
 sharp_const.v
 sl1_phase_faces.v
 sl3_d2_flag.v
+sl3_d2_flag_anchors.v
 sl3_d3_gf_anchors.v
 sl3_d3_gf_carrier.v
+sl3_w2_body_flag_tab.v
 sl4_d3_growth_anchor.v
 sl4_d4_denom_anchors.v
 sl4_d4_denom_skeleton.v
 sl4_d5_proportional.v
+sl4_w2_growth_anchor.v
 sl4_w2_propweld.v
 sl4_w2_survey_pdivfix.v
 tier_A_explicit_rate.v
@@ -916,6 +919,7 @@ u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
 u5c_ln2_s4fill.v
 u5c_ln2_s5c_supply.v
+u5c_ln2_s5d_shape.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
@@ -944,6 +948,9 @@ u5c_zeta2_sup.v
 u5c_zeta2_sup2.v
 u5c_zeta3_assembly.v
 u5c_zeta3_assembly2.v
+u5c_zeta3_assembly3.v
+u5c_zeta3_assembly6.v
+u5c_zeta3_assembly7.v
 u6a_dammroze_quant.v
 uabd_supply_S05_Z_align_pos.v
 uabd_supply_S05_Z_align_pos_unit.v

@@ -880,12 +880,15 @@ planb5_u5c3_extwin_cert.v#R232-39e17a0a
 sharp_const.v#R240-3233160c
 sl1_phase_faces.v#R257-554c4643
 sl3_d2_flag.v#R299-91eb7937
+sl3_d2_flag_anchors.v#R304-22574265
 sl3_d3_gf_anchors.v#R278-f2cd9478
 sl3_d3_gf_carrier.v#R231-dc3e1736
+sl3_w2_body_flag_tab.v#R304-b408f090
 sl4_d3_growth_anchor.v#R299-c1243219
 sl4_d4_denom_anchors.v#R303C-22a5a28c
 sl4_d4_denom_skeleton.v#R279-5eac4335
 sl4_d5_proportional.v#R279-10a7daff
+sl4_w2_growth_anchor.v#R304-22800587
 sl4_w2_propweld.v#R300-2fd6497c
 sl4_w2_survey_pdivfix.v#R279-d6fa3adc
 tier_A_explicit_rate.v#R98-01d240e8-r2ta007
@@ -916,6 +919,7 @@ u5c_ln2_gap1_convbinom.v#R97-985d2a3b
 u5c_ln2_gap2_bridge.v#R86-5e4adf94
 u5c_ln2_s4fill.v#R302-0a4bc097
 u5c_ln2_s5c_supply.v#R303-6f161c0b
+u5c_ln2_s5d_shape.v#R304-e167e9ef
 u5c_ln2_seam4.v#R300-4cdba844
 u5c_ln2_theta_slot.v#R300-6126a26d
 u5c_ln2_witness.v#R300-c79148bd
@@ -944,6 +948,9 @@ u5c_zeta2_sup.v#R285-1c9a7c80
 u5c_zeta2_sup2.v#R301-6dd9d4bb
 u5c_zeta3_assembly.v#R302-50b9e86d
 u5c_zeta3_assembly2.v#R303-108de775
+u5c_zeta3_assembly3.v#R304-13666636
+u5c_zeta3_assembly6.v#R304-311113b7
+u5c_zeta3_assembly7.v#R304-e17311d9
 u6a_dammroze_quant.v#R30-460685e4
 uabd_supply_S05_Z_align_pos.v#R24-00c40af1
 uabd_supply_S05_Z_align_pos_unit.v#R97-407e3a4a
