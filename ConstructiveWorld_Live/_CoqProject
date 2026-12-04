@@ -847,3 +847,9 @@ planb4_g1_calibwin_b5.v
 u5c_dm_escape_window.v
 u5c_inst_sqrt5.v
 u5c_sqrt5_closed_measure.v
+planb4_calib_chain_host_n11.v
+planb4_calib_chain_host_n15.v
+planb4_calib_chain_host_n17.v
+planb4_calib_chain_host_n18.v
+planb4_calib_chain_host_n19.v
+u5c_ext.v

@@ -847,3 +847,9 @@ planb4_g1_calibwin_b5.v#R279-8178aedd
 u5c_dm_escape_window.v#R279-26e9b77c
 u5c_inst_sqrt5.v#R279-fbe19a18
 u5c_sqrt5_closed_measure.v#R279-2214e2b3
+planb4_calib_chain_host_n11.v#R285-47e65dec
+planb4_calib_chain_host_n15.v#R285-9cb4589f
+planb4_calib_chain_host_n17.v#R285-6d5b0c47
+planb4_calib_chain_host_n18.v#R285-ed50b731
+planb4_calib_chain_host_n19.v#R285-94a2acb5
+u5c_ext.v#R285-61d61e1b
