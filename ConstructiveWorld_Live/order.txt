@@ -997,3 +997,11 @@ zzphi_e_leaf04.v#R310-b26f9ace
 zzphi_e_leaf05.v#R310-32be96e7
 zzphi_e_leaf06.v#R310-4bafcc48
 zzphi_e_leaf07.v#R310-ff3b24fd
+zzphi_e_leaf08.v#R311-acc71964
+zzphi_e_leaf09.v#R311-8598c58e
+zzphi_e_leaf10.v#R311-25d93c91
+zzphi_e_leaf11.v#R311-b98874b4
+zzphi_e_leaf12.v#R311-85ba13e1
+zzphi_e_leaf13.v#R311-4d77dfc4
+zzphi_e_leaf14.v#R311-56f8ad87
+zzphi_e_leaf15.v#R311-120ff734
