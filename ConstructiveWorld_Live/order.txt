@@ -691,6 +691,7 @@ piu_zz_pnt_window.v#R231-1d495176
 piu_zz_pnt_winsum.v#R250-aaf483c0
 piu_zz_poincare_L1.v#R250-7f4943f8
 piu_zz_poincare_engine.v#R89-8c5282e7
+piu_zz_sigma_decay.v#R292-bf3f61b9
 piu_zz_tau_enclosure.v#R282-ec18803b
 piu_zz_tau_enclosure_bank1.v#R273-5794048d
 piu_zz_tau_enclosure_bank2.v#R283-04c28661
@@ -765,6 +766,11 @@ planb4_calib_chain_host_n29.v#R291-fcd8b600
 planb4_calib_chain_host_n30.v#R291-0281a9c4
 planb4_calib_chain_host_n31.v#R291-47514bf6
 planb4_calib_chain_host_n32.v#R291-8883a0f1
+planb4_calib_chain_host_n33.v#R292-88c2250d
+planb4_calib_chain_host_n34.v#R292-c15d0e68
+planb4_calib_chain_host_n35.v#R292-2735d823
+planb4_calib_chain_host_n36.v#R292-3c38aca3
+planb4_calib_chain_host_n37.v#R292-ecf6b624
 planb4_calib_chain_host_n7.v#R285-a4c2b267
 planb4_calib_chain_host_n9.v#R285-8620165a
 planb4_calib_chain_step_n10.v#R252-2b76e139
