@@ -553,6 +553,8 @@ abl_ln2_integmachine_bridge.v#R270-cb64cb2b
 abl_ln2_ireal.v#R247-cca9f529
 abl_ln2_numer_int.v#R238-059545c1
 abl_ln2_qpoly_consume.v#R247-b87bc7fc
+abl_ln2_qpoly_gen.v#R287-cba8cd0a
+abl_ln2_reorder.v#R287-0a3300cc
 abl_ln2_sharp_weight.v#R248-b928c5f7
 abl_ln2_tail_bound.v#R238-c559c3d9
 abl_ln2_theta_total.v#R238-73f8c31f
@@ -565,6 +567,7 @@ abl_loeb_d3_prf2.v#R97-bdf8a61d
 abl_loeb_d3_prf2b.v#R248-97ef51ca
 abl_mixchain_step_calc.v#R226-123cc69d
 abl_mixrational_wide.v#R97-86c6251b
+abl_niven_hermite_skeleton.v#R287-74470731
 abl_normconv_real.v#R28-731af34f
 abl_p2a_step_calc.v#R249-768d28e3
 abl_p7_lower_band.v#R73-7cf41da8
@@ -581,6 +584,7 @@ abl_s06_step_calc.v#R10-1afbafd2
 abl_sqrtf_tail.v#R270-df110075
 abl_sumd_strict.v#R91-5b925387
 abl_tail_def_instance.v#R97-6aaa3fbd
+abl_tail_logbridge.v#R287-e0ba33ec
 abl_tail_pos_certs.v#R97-b95fc101
 abl_tail_pos_supply_sum.v#R97-b7416bf0
 abl_tail_slot_upgrade.v#R240-8a2dbbb3
@@ -589,6 +593,7 @@ abl_tail_sum_readbridge.v#R234-263ffe03
 abl_tail_supply_66.v#R97-a3fcf70f
 abl_tail_supply_67.v#R84-6e7a4ea3
 abl_tail_supply_69.v#R26-12538e35
+abl_tail_supply_70.v#R287-17078649
 abl_tail_world_certs.v#R239-46ba1790
 abl_tbase_expf_bs_feed.v#R233-70652f12
 abl_tbase_expf_spec.v#R86-28a1bc57
@@ -665,6 +670,7 @@ piu_zz_cage_constants.v#R97-eb212244
 piu_zz_constants.v#R97-f242c678
 piu_zz_gauss_pair.v#R30-6aefba83
 piu_zz_jury_cubic.v#R250-8a20daf3
+piu_zz_jury_l2a_gd2q01.v#R287-19dd9ff6
 piu_zz_kernel_face_gd2p01.v#R250-2eb23d76
 piu_zz_kernel_sum.v#R97-8c30e116
 piu_zz_ln_rate_bound.v#R250-9383255a

@@ -553,6 +553,8 @@ abl_ln2_integmachine_bridge.v
 abl_ln2_ireal.v
 abl_ln2_numer_int.v
 abl_ln2_qpoly_consume.v
+abl_ln2_qpoly_gen.v
+abl_ln2_reorder.v
 abl_ln2_sharp_weight.v
 abl_ln2_tail_bound.v
 abl_ln2_theta_total.v
@@ -565,6 +567,7 @@ abl_loeb_d3_prf2.v
 abl_loeb_d3_prf2b.v
 abl_mixchain_step_calc.v
 abl_mixrational_wide.v
+abl_niven_hermite_skeleton.v
 abl_normconv_real.v
 abl_p2a_step_calc.v
 abl_p7_lower_band.v
@@ -581,6 +584,7 @@ abl_s06_step_calc.v
 abl_sqrtf_tail.v
 abl_sumd_strict.v
 abl_tail_def_instance.v
+abl_tail_logbridge.v
 abl_tail_pos_certs.v
 abl_tail_pos_supply_sum.v
 abl_tail_slot_upgrade.v
@@ -589,6 +593,7 @@ abl_tail_sum_readbridge.v
 abl_tail_supply_66.v
 abl_tail_supply_67.v
 abl_tail_supply_69.v
+abl_tail_supply_70.v
 abl_tail_world_certs.v
 abl_tbase_expf_bs_feed.v
 abl_tbase_expf_spec.v
@@ -665,6 +670,7 @@ piu_zz_cage_constants.v
 piu_zz_constants.v
 piu_zz_gauss_pair.v
 piu_zz_jury_cubic.v
+piu_zz_jury_l2a_gd2q01.v
 piu_zz_kernel_face_gd2p01.v
 piu_zz_kernel_sum.v
 piu_zz_ln_rate_bound.v
