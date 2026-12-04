@@ -723,6 +723,7 @@ planb4_calib_chain_build_n22.v#R274-efd478bf
 planb4_calib_chain_build_n23.v#R275-741bacf6
 planb4_calib_chain_build_n24.v#R275-bdc246fe
 planb4_calib_chain_build_n25.v#R275-4c72c7e5
+planb4_calib_chain_build_n26.v#R290-1d91ed92
 planb4_calib_chain_build_n27.v#R275-ff49f1b2
 planb4_calib_chain_build_n28.v#R275-cad7e65b
 planb4_calib_chain_build_n29.v#R275-d12b0853
@@ -734,7 +735,9 @@ planb4_calib_chain_build_n34.v#R276-f4bba20d
 planb4_calib_chain_build_n35.v#R276-c28b9ee1
 planb4_calib_chain_build_n36.v#R276-586901ed
 planb4_calib_chain_build_n37.v#R276-5dab9b1a
+planb4_calib_chain_build_n39.v#R290-6d515516
 planb4_calib_chain_build_n7.v#R278-bb1ab3e7
+planb4_calib_chain_build_n8.v#R290-6066d05c
 planb4_calib_chain_build_n9.v#R278-5e32b0e1
 planb4_calib_chain_glue_laur.v#R251-97c2b1b4
 planb4_calib_chain_glue_qred.v#R230-f6bc7539
@@ -750,6 +753,9 @@ planb4_calib_chain_host_n17.v#R284-6d756be3
 planb4_calib_chain_host_n18.v#R284-87e8d178
 planb4_calib_chain_host_n19.v#R284-94da8232
 planb4_calib_chain_host_n20.v#R284-a2dc7de0
+planb4_calib_chain_host_n21.v#R290-a7950d0c
+planb4_calib_chain_host_n22.v#R290-994580c3
+planb4_calib_chain_host_n23.v#R290-47f31344
 planb4_calib_chain_host_n7.v#R285-a4c2b267
 planb4_calib_chain_host_n9.v#R285-8620165a
 planb4_calib_chain_step_n10.v#R252-2b76e139
