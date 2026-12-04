@@ -124,6 +124,7 @@ Ln2Integrality.v
 LowRefFeed4.v
 Lw4cPiLicGate.v
 MixTimeChain.v
+MixTimeChainIface.v
 MixingTimeG2.v
 N_total_assembly.v
 NatLenPos.v
@@ -263,8 +264,10 @@ UpAblP2T1_CertC.v
 UpAblP6_ConcMixSelFeed.v
 UpAblP6_GibbsFamilyExt.v
 UpAblP6_S5SlotWire.v
+UpAblP6_TempDefs.v
 UpAblP7_LoHiSqueeze.v
 UpAblP7_UMixSelect.v
+UpAblP7_WallEpsChain_B.v
 UpAblS06AbsFeed.v
 UpAblT10_S04RealExpLogConv.v
 UpAblT11_S11_TP3B5.v
@@ -335,6 +338,7 @@ UpReqAltSumPos.v
 UpReqAttnGibbs.v
 UpReqAttnIter.v
 UpReqAttnMassSplit.v
+UpReqAttnMixTime.v
 UpReqAttnUniformLimit.v
 UpReqBanachAdd.v
 UpReqBanachCauchyD.v
