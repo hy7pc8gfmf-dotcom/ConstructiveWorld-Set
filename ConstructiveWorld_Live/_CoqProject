@@ -185,6 +185,7 @@ S5SlotWire.v
 SigMigrate_core.v
 SqWallCorrMark.v
 SqrtfCauchy.v
+SqrtfCauchyArch.v
 StopTimeConservation.v
 SumDCarrierFeed.v
 SumEqListFeed.v
@@ -262,11 +263,13 @@ UpAblMetaWorld3.v
 UpAblP2T1_Cert.v
 UpAblP2T1_CertC.v
 UpAblP6_ConcMixSelFeed.v
+UpAblP6_EntropyMonoSplit_B.v
 UpAblP6_GibbsFamilyExt.v
 UpAblP6_S5SlotWire.v
 UpAblP6_TempDefs.v
 UpAblP7_LoHiSqueeze.v
 UpAblP7_UMixSelect.v
+UpAblP7_WallEpsChain_A.v
 UpAblP7_WallEpsChain_B.v
 UpAblS06AbsFeed.v
 UpAblT10_S04RealExpLogConv.v
@@ -523,6 +526,7 @@ abl_audit_base_v6.v
 abl_audit_base_v7.v
 abl_audit_base_v8.v
 abl_c1_lohi.v
+abl_concfin_step_calc.v
 abl_concmix_step_calc.v
 abl_cw220_step_calc.v
 abl_diffbridge_incr.v
@@ -584,6 +588,7 @@ abl_loeb_d3_prf2b.v
 abl_mixchain_step_calc.v
 abl_mixrational_wide.v
 abl_niven_hermite_skeleton.v
+abl_niven_isomorphism.v
 abl_normconv_real.v
 abl_p2a_step_calc.v
 abl_p7_lower_band.v
@@ -592,6 +597,7 @@ abl_prop_carrier.v
 abl_qpoly_divmod.v
 abl_qpoly_divmod_gen.v
 abl_qpoly_lwbridge.v
+abl_redischarge_fdiv2_half.v
 abl_redischarge_kv_bool2.v
 abl_redischarge_pr01_sb.v
 abl_redischarge_sumd_inst.v
@@ -600,6 +606,7 @@ abl_s06_step_calc.v
 abl_sqrtf_tail.v
 abl_sumd_strict.v
 abl_tail_def_instance.v
+abl_tail_expf_iface_inst.v
 abl_tail_logbridge.v
 abl_tail_pos_certs.v
 abl_tail_pos_supply_sum.v
@@ -633,6 +640,7 @@ abl_z2s_ps.v
 abl_z3_decay.v
 abl_z3_itg_carrier.v
 abl_z3_pointwise.v
+abl_z3_tail.v
 ablt9_s06abs_sum_feed.v
 atan_expl_rate.v
 b1_carrier_beta.v
@@ -642,6 +650,7 @@ b1_extract4.v
 b1_kernel_pointwise.v
 b1_linform_machine.v
 b1_trunc_master.v
+b5_machine.v
 cast_bridge.v
 cast_modulus.v
 cast_parity.v
@@ -668,6 +677,7 @@ fka_weak_triangle_ref.v
 gcl_cert.v
 gcl_coefficient.v
 gcl_famsym.v
+gcl_hent.v
 gcl_isumsym.v
 mach_atan_addsub.v
 mach_fold_chain.v
@@ -687,11 +697,13 @@ piu_zz_cage_constants.v
 piu_zz_constants.v
 piu_zz_gauss_pair.v
 piu_zz_jury_cubic.v
+piu_zz_jury_l2a2_gd2q02.v
 piu_zz_jury_l2a_gd2q01.v
 piu_zz_kernel_face_gd2p01.v
 piu_zz_kernel_sum.v
 piu_zz_ln_rate_bound.v
 piu_zz_n1_linform.v
+piu_zz_n2c_sigma_assembly.v
 piu_zz_nail_mu.v
 piu_zz_padic_clearing.v
 piu_zz_pnt_ipow.v
