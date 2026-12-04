@@ -726,6 +726,7 @@ piu_zz_tau_enclosure.v#R282-ec18803b
 piu_zz_tau_enclosure_bank1.v#R273-5794048d
 piu_zz_tau_enclosure_bank2.v#R283-04c28661
 piu_zz_tau_enclosure_bank3.v#R297-4560908e
+piu_zz_tau_enclosure_bank4.v#R307-591eeccd
 piu_zz_tau_enclosure_base.v#R251-cd56adcf
 piu_zz_tau_segtree_1024_leaf_a.v#R281-99661d98
 piu_zz_tau_segtree_1024_leaf_b.v#R281-82a52332
@@ -923,6 +924,7 @@ u5c_ln2_s4fill.v#R302-0a4bc097
 u5c_ln2_s5c_supply.v#R303-6f161c0b
 u5c_ln2_s5d_shape.v#R304-e167e9ef
 u5c_ln2_s5e_hbint.v#R305-73afaa4b
+u5c_ln2_s6_confluence.v#R306-c7873264
 u5c_ln2_seam4.v#R300-4cdba844
 u5c_ln2_theta_slot.v#R300-6126a26d
 u5c_ln2_witness.v#R300-c79148bd

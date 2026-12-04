@@ -726,6 +726,7 @@ piu_zz_tau_enclosure.v
 piu_zz_tau_enclosure_bank1.v
 piu_zz_tau_enclosure_bank2.v
 piu_zz_tau_enclosure_bank3.v
+piu_zz_tau_enclosure_bank4.v
 piu_zz_tau_enclosure_base.v
 piu_zz_tau_segtree_1024_leaf_a.v
 piu_zz_tau_segtree_1024_leaf_b.v
@@ -923,6 +924,7 @@ u5c_ln2_s4fill.v
 u5c_ln2_s5c_supply.v
 u5c_ln2_s5d_shape.v
 u5c_ln2_s5e_hbint.v
+u5c_ln2_s6_confluence.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
