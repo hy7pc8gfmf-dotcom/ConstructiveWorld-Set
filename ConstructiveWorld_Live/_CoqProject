@@ -808,6 +808,7 @@ planb4_calib_chain_step_n7.v
 planb4_calib_chain_step_n8.v
 planb4_calib_chain_step_n9.v
 planb4_g1_ab_def.v
+planb4_g1_calibwin_b1.v
 planb4_g1_laur_extract.v
 planb4_g1_phiwin.v
 planb4_g1_rs_assembly.v
