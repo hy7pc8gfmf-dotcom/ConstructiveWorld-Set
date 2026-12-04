@@ -930,3 +930,6 @@ u5c_ln2_theta_slot.v#R293-99920c87
 u5c_ln2_witness.v#R293-01407da2
 planb4_calib_chain_host_n38.v#R294-c8cf188b
 u5c_sqrt2_closed_measure.v#R294-05813384
+sl1_head_anchors.v#R295-5a175535
+abl_arctan_diff_47.v#R295-ef734415
+piu_zz_ec_escwin_bracket.v#R295-8771b06b
