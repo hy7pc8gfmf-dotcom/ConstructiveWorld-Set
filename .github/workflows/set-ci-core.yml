@@ -366,7 +366,15 @@ jobs:
           export ROCQLIB="$COQLIB"
           # 【20261119 回退】K 道轮转分片触发 admit 边界异常（missing dep zzm2_qpoly·串行同树同件绿）——
           # 正式移植需 Main 级 packing（cost 表+skip-file 分区）非轮转可代；票已立。回退=绿基线串行。
-          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
+          # 【20261204 并行正典移植（桌面令：Set 对齐 Main·并发=Main−2=10）】ci_coqchk_live_parallel.sh
+          # 重写为 Main parallel_chk.sh v3 同款：cost-LPT 闭包装箱（cost 表缺席=fail-open 计数装箱）+ Windows
+          # 三件套（每道私有 .vo 拷贝 / Defender 扫描排水 / 45s 错峰+道隔离）+ 分批 coqdep（ARG_MAX 网防）+ 心跳监视
+          # + 单道重试。20261119 轮转版「admit 边界异常」实为 Windows 并发 coqchk mmap 竞态（Main 20261019 三重
+          # 实证同族）——旧版共享单树 + 数百 -admit 双雷齐爆，新版已双除（私有拷贝破共享；-admit 全面退役，每道真实
+          # 闭包核验自身目标集）。SET_CHK_JOBS=10 用户令（Main CHK_JOBS=12 − 2）。本地实证：PCHK_PACK_ONLY 干验
+          # rc=0，10 道 88/89 均衡装箱，argv 峰值 1731 字符（32K 墙余量 19 倍）。回退=换回 ci_coqchk_live.sh 一行。
+          export SET_CHK_JOBS="10"
+          pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live_parallel.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
       # 20261026 跨机信任缓存通道（Windows 侧产物发布·绿后上传）：对侧（macOS）未来
       # 可经 vo_sync_once.sh 消费 vo-trust-cache-set-windows 实现一侧新增推送、对侧自动
