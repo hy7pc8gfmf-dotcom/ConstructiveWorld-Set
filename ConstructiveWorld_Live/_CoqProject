@@ -906,6 +906,7 @@ u5c_inst_sqrt5.v
 u5c_ln2_assembly.v
 u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
+u5c_ln2_s4fill.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
@@ -926,6 +927,7 @@ u5c_zeta2_assembly11.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v
 u5c_zeta2_sup.v
+u5c_zeta3_assembly.v
 u6a_dammroze_quant.v
 uabd_supply_S05_Z_align_pos.v
 uabd_supply_S05_Z_align_pos_unit.v
@@ -934,6 +936,8 @@ uabd_supply_S13_expf_mono_le.v
 uabd_supply_S13_expf_plus.v
 uabd_supply_UpReqDist_group_size_pos.v
 uabda_g13_evict_discharge.v
+uabda_up01_discharge.v
+uabl_attn_full_instance.v
 uacm_pi_strong_sep_combo.v
 vertex_window.v
 window_cos_assembly.v

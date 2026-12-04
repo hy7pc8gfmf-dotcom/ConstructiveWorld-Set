@@ -906,6 +906,7 @@ u5c_inst_sqrt5.v#R279-136e3d61
 u5c_ln2_assembly.v#R279-91db7bef
 u5c_ln2_gap1_convbinom.v#R97-985d2a3b
 u5c_ln2_gap2_bridge.v#R86-5e4adf94
+u5c_ln2_s4fill.v#R302-0a4bc097
 u5c_ln2_seam4.v#R300-4cdba844
 u5c_ln2_theta_slot.v#R300-6126a26d
 u5c_ln2_witness.v#R300-c79148bd
@@ -926,6 +927,7 @@ u5c_zeta2_assembly11.v#R300-e0e6b98a
 u5c_zeta2_gapA.v#R262-ee6172b5
 u5c_zeta2_gapB.v#R97-272342c0
 u5c_zeta2_sup.v#R285-1c9a7c80
+u5c_zeta3_assembly.v#R302-50b9e86d
 u6a_dammroze_quant.v#R30-460685e4
 uabd_supply_S05_Z_align_pos.v#R24-00c40af1
 uabd_supply_S05_Z_align_pos_unit.v#R97-407e3a4a
@@ -934,6 +936,8 @@ uabd_supply_S13_expf_mono_le.v#R262-6113ce16
 uabd_supply_S13_expf_plus.v#R272-1798a02c
 uabd_supply_UpReqDist_group_size_pos.v#R26-4fa5dc44
 uabda_g13_evict_discharge.v#R97-b1d4ea34
+uabda_up01_discharge.v#R302-139ff2cf
+uabl_attn_full_instance.v#R302-e72155dc
 uacm_pi_strong_sep_combo.v#R280-069f9801
 vertex_window.v#R98-3c1f4065-r2ta002
 window_cos_assembly.v#R98-6d00ff13-r2ta005
