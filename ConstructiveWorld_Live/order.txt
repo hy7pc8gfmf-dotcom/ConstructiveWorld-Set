@@ -725,6 +725,7 @@ piu_zz_sigma_decay.v#R292-bf3f61b9
 piu_zz_tau_enclosure.v#R282-ec18803b
 piu_zz_tau_enclosure_bank1.v#R273-5794048d
 piu_zz_tau_enclosure_bank2.v#R283-04c28661
+piu_zz_tau_enclosure_bank3.v#R297-4560908e
 piu_zz_tau_enclosure_base.v#R251-cd56adcf
 piu_zz_tau_segtree_1024_leaf_a.v#R281-99661d98
 piu_zz_tau_segtree_1024_leaf_b.v#R281-82a52332

@@ -725,6 +725,7 @@ piu_zz_sigma_decay.v
 piu_zz_tau_enclosure.v
 piu_zz_tau_enclosure_bank1.v
 piu_zz_tau_enclosure_bank2.v
+piu_zz_tau_enclosure_bank3.v
 piu_zz_tau_enclosure_base.v
 piu_zz_tau_segtree_1024_leaf_a.v
 piu_zz_tau_segtree_1024_leaf_b.v
