@@ -51,6 +51,7 @@ DeletedLineage643.v#R24-cea33a13
 DenPosGeneral.v#R97-b8bcafa0
 DenPosGeneralClose.v#R227-c38285c0
 EnergyTempMonoB.v#R97-554c477a
+EngelWeighted.v#R286-adefd2fc
 EntropyMonoSplitInst.v#R97-5929bb16
 EntropyUnsatMark.v#R25-7cb3be98
 EpiOrFaces.v#R97-07dc01cd
@@ -157,6 +158,7 @@ PowRealCompat.v#R78-6f3298d8
 PsQReindex.v#R230-b80c7c86
 QTailBridge.v#R3-29a39fcb
 QstepConvergenceBound.v#R243-538b2346
+R2BishopLogSel.v#R286-9823ae89
 RMaxSwap.v#R97-fda99dd7
 RateTheoryAblation.v#R21-767225c4
 RealEnergyTempMono.v#R81-9a77afd8
@@ -203,6 +205,7 @@ UpAblAbsFeed.v#R233-c65473bb
 UpAblAbsQFeed.v#R97-221cb860
 UpAblAbsSumLeB.v#R79-e4a02cb6
 UpAblAbsSumLeB2.v#R97-2b5f2228
+UpAblAlmConsumption.v#R286-c20d8358
 UpAblArchGeomBatch.v#R97-b51a002
 UpAblBYUpperTight.v#R97-07bf8c87
 UpAblD1PPO_UpReqPPOPlain.v#R97-b0843bb7
@@ -284,6 +287,7 @@ UpAblT2b_PredRelax5.v#R240-ba1ae9d1
 UpAblT2b_fa53_lpc_broadcast.v#R233-4f793115
 UpAblT3_UpReqAlign.v#R97-f08ae370
 UpAblT3_UpReqFEPAttn.v#R97-fa050154
+UpAblT4_RLHFkl.v#R286-895c03c8
 UpAblT4_SumCarrier.v#R232-ee399229
 UpAblT5_S04_RealExpLogConv.v#R94-81f43106
 UpAblT5_S05_AlignmentGRPO.v#R67-23f4eb1b
@@ -355,6 +359,7 @@ UpReqCauchy.v#R55-0948afd2
 UpReqCauchyLogBound.v#R23-ec3e7743
 UpReqConcB1.v#R97-92dac90b
 UpReqConcB2.v#R97-e7fe75ff
+UpReqConcFin2.v#R286-c995ca4e
 UpReqConcMixSel.v#R81-28ddfa04
 UpReqConcSoftmax.v#R65-f973a417
 UpReqConstEnvelope.v#R4-7b417e0c
@@ -548,6 +553,7 @@ abl_lipschitz_bridge.v#R11-b8bb04ef
 abl_ln2_assembly.v#R238-849f4acd
 abl_ln2_conv_core.v#R238-a4d7a663
 abl_ln2_conv_mesh.v#R238-a7aafb9a
+abl_ln2_final.v#R286-e0212a3c
 abl_ln2_growth_budget.v#R238-3e5f605c
 abl_ln2_integmachine_bridge.v#R270-cb64cb2b
 abl_ln2_ireal.v#R247-cca9f529
@@ -678,6 +684,7 @@ piu_zz_pnt_window.v#R231-1d495176
 piu_zz_pnt_winsum.v#R250-aaf483c0
 piu_zz_poincare_L1.v#R250-7f4943f8
 piu_zz_poincare_engine.v#R89-8c5282e7
+piu_zz_tau_enclosure.v#R282-ec18803b
 piu_zz_tau_enclosure_bank1.v#R273-5794048d
 piu_zz_tau_enclosure_bank2.v#R283-04c28661
 piu_zz_tau_enclosure_base.v#R251-cd56adcf
@@ -809,6 +816,7 @@ sl4_d5_proportional.v#R279-10a7daff
 sl4_w2_survey_pdivfix.v#R279-d6fa3adc
 tier_A_explicit_rate.v#R98-01d240e8-r2ta007
 tlw1448_rebase.v#R279-c8b57224
+tlw1448_transfer.v#R282-7d05c934
 tlw1463_pade_r29_faces.v#R241-e45a6dd4
 tlw1463_pade_table.v#R97-3f934a10
 tlw1728R2_r2_res1_moment.v#R97-aeed849e
@@ -858,5 +866,3 @@ zz_u5c_extract.v#R232-313a3dd6
 zzm1_gauss.v#R30-1040f668
 zzm1b_linform_bridge.v#R89-6193b42c
 zzm2_qpoly.v#R93-992568b9
-piu_zz_tau_enclosure.v#R282-ec18803b
-tlw1448_transfer.v#R282-7d05c934
