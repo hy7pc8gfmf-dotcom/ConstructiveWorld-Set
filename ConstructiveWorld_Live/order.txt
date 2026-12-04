@@ -910,10 +910,13 @@ u5c_ln2_s4fill.v#R302-0a4bc097
 u5c_ln2_seam4.v#R300-4cdba844
 u5c_ln2_theta_slot.v#R300-6126a26d
 u5c_ln2_witness.v#R300-c79148bd
+u5c_n1_affine_transform.v#R301-50f74463
+u5c_n54_ot_spectrum.v#R301-d730581f
 u5c_pr_bertrand_close.v#R271-e3053c1f
 u5c_pr_lcm_absorb.v#R97-45b98dd0
 u5c_pr_lcm_divide.v#R272-1a7669dd
 u5c_pr_mertens_nat.v#R97-ae36931c
+u5c_quad_demo_sqrt7.v#R301-07851390
 u5c_quad_uniform_escape.v#R300-2178d299
 u5c_sqrt2_closed_measure.v#R300-a03b7212
 u5c_sqrt3_closed_measure.v#R280-78b51d89
@@ -927,6 +930,7 @@ u5c_zeta2_assembly11.v#R300-e0e6b98a
 u5c_zeta2_gapA.v#R262-ee6172b5
 u5c_zeta2_gapB.v#R97-272342c0
 u5c_zeta2_sup.v#R285-1c9a7c80
+u5c_zeta2_sup2.v#R301-6dd9d4bb
 u5c_zeta3_assembly.v#R302-50b9e86d
 u6a_dammroze_quant.v#R30-460685e4
 uabd_supply_S05_Z_align_pos.v#R24-00c40af1

@@ -910,10 +910,13 @@ u5c_ln2_s4fill.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
+u5c_n1_affine_transform.v
+u5c_n54_ot_spectrum.v
 u5c_pr_bertrand_close.v
 u5c_pr_lcm_absorb.v
 u5c_pr_lcm_divide.v
 u5c_pr_mertens_nat.v
+u5c_quad_demo_sqrt7.v
 u5c_quad_uniform_escape.v
 u5c_sqrt2_closed_measure.v
 u5c_sqrt3_closed_measure.v
@@ -927,6 +930,7 @@ u5c_zeta2_assembly11.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v
 u5c_zeta2_sup.v
+u5c_zeta2_sup2.v
 u5c_zeta3_assembly.v
 u6a_dammroze_quant.v
 uabd_supply_S05_Z_align_pos.v
