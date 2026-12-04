@@ -374,6 +374,7 @@ UpReqDyadicLog.v
 UpReqEngineCeiling.v
 UpReqEntropyDeficitTemp.v
 UpReqEntropyMaxTemp.v
+UpReqEntropyMonoSplit.v
 UpReqEnvelopeDual.v
 UpReqEqbComplete.v
 UpReqExpPos.v
@@ -428,6 +429,7 @@ UpReqPinskerCore.v
 UpReqPinskerTransport.v
 UpReqPowMonoBridge.v
 UpReqPropLiftShim.v
+UpReqQArchSite.v
 UpReqQExpTail.v
 UpReqRDF.v
 UpReqRatioTail.v
@@ -490,6 +492,7 @@ abl_Pr_lcmdecomp_04.v
 abl_Pr_recip_sum.v
 abl_Pr_sigma_mul.v
 abl_Pr_val_inj.v
+abl_R2Bishop_unfinished_01.v
 abl_SecondLaw_inst_11.v
 abl_SupplyRemRefuted_07.v
 abl_W9_Afamily_08.v
@@ -564,9 +567,12 @@ abl_ln2_ireal.v
 abl_ln2_numer_int.v
 abl_ln2_qpoly_consume.v
 abl_ln2_qpoly_gen.v
+abl_ln2_qpoly_gen_fix.v
 abl_ln2_reorder.v
+abl_ln2_reorder_assembly.v
 abl_ln2_sharp_weight.v
 abl_ln2_tail_bound.v
+abl_ln2_theta_rehook.v
 abl_ln2_theta_total.v
 abl_ln2_theta_upper.v
 abl_ln2_transfer_limb.v

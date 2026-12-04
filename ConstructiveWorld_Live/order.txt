@@ -374,6 +374,7 @@ UpReqDyadicLog.v#R266-6f66f4eb
 UpReqEngineCeiling.v#R97-adc3ba5d
 UpReqEntropyDeficitTemp.v#R52-dac60ce2
 UpReqEntropyMaxTemp.v#R79-18b3d70a
+UpReqEntropyMonoSplit.v#R294-9a1f4ed7
 UpReqEnvelopeDual.v#R265-c6d8a354
 UpReqEqbComplete.v#R244-ea30a1b9
 UpReqExpPos.v#R80-1523a3cb
@@ -428,6 +429,7 @@ UpReqPinskerCore.v#R245-695fdc63
 UpReqPinskerTransport.v#R227-4ae245b0
 UpReqPowMonoBridge.v#R79-9f0af94f
 UpReqPropLiftShim.v#R7-6159d803
+UpReqQArchSite.v#R294-15e914d8
 UpReqQExpTail.v#R2-89c953ec
 UpReqRDF.v#R81-ca557145
 UpReqRatioTail.v#R97-9a3cbeba
@@ -490,6 +492,7 @@ abl_Pr_lcmdecomp_04.v#R29-4cda9c30
 abl_Pr_recip_sum.v#R30-feb74de5
 abl_Pr_sigma_mul.v#R97-292fab6c
 abl_Pr_val_inj.v#R97-d0ba50a4
+abl_R2Bishop_unfinished_01.v#R294-add4a8bb
 abl_SecondLaw_inst_11.v#R30-792920c0
 abl_SupplyRemRefuted_07.v#R246-0f0df73a
 abl_W9_Afamily_08.v#R27-93af95f0
@@ -564,9 +567,12 @@ abl_ln2_ireal.v#R247-cca9f529
 abl_ln2_numer_int.v#R238-059545c1
 abl_ln2_qpoly_consume.v#R247-b87bc7fc
 abl_ln2_qpoly_gen.v#R287-cba8cd0a
+abl_ln2_qpoly_gen_fix.v#R294-0d644c15
 abl_ln2_reorder.v#R287-0a3300cc
+abl_ln2_reorder_assembly.v#R294-2b38c293
 abl_ln2_sharp_weight.v#R248-b928c5f7
 abl_ln2_tail_bound.v#R238-c559c3d9
+abl_ln2_theta_rehook.v#R294-5b72d918
 abl_ln2_theta_total.v#R238-73f8c31f
 abl_ln2_theta_upper.v#R270-139acc4d
 abl_ln2_transfer_limb.v#R283-d4893b76
