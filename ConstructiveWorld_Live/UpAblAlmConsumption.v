@@ -575,11 +575,11 @@ Proof.
 Defined.
 
 (* Nonemptiness certificate: [true; false] differs from the empty list  *)
-(* (cons-versus-nil head mismatch: same tree-standard index-exclusion   *)
-(* paradigm as abl_s01_supply, in term form -- the identity witness is  *)
-(* applied to eq_refl and the constructor mismatch is excluded by       *)
-(* eq_ind over the computable list index, which extraction compiles to  *)
-(* an unreachable-branch stub instead of a magic escape).               *)
+(* (cons-versus-nil head mismatch: the identity witness is applied to    *)
+(* eq_refl and the constructor mismatch is excluded by a J-style         *)
+(* dependent-return clause over the computable list index -- the same    *)
+(* paradigm as almc_eq_dec above -- whose Set-carrier motive compiles    *)
+(* to an unreachable-branch stub instead of a magic escape).             *)
 Definition almc_vocab_ne : Not (Id almc_vocab nil) :=
   fun H : Id almc_vocab nil =>
     let Hw : forall _ : @eq (list bool) nil nil, Empty_set :=
@@ -588,17 +588,14 @@ Definition almc_vocab_ne : Not (Id almc_vocab nil) :=
       with
       | @id_refl _ _ =>
           fun Hx : @eq (list bool) (true :: false :: nil) nil =>
-            (fun Hy : @eq (list bool) (true :: false :: nil) nil =>
-               let Hf : False :=
-                 @eq_ind (list bool)
-                   (true :: false :: nil)
-                   (fun e : list bool =>
-                      match e return Prop with
-                      | nil => False
-                      | _ :: _ => True
+            match Hx in (_ = y)
+              return (match y with
+                      | nil => Empty_set
+                      | _ :: _ => unit
                       end)
-                   I nil Hy
-               in False_rec Empty_set Hf) Hx
+            with
+            | @eq_refl _ _ => tt
+            end
       end
     in Hw (@eq_refl (list bool) nil).
 
