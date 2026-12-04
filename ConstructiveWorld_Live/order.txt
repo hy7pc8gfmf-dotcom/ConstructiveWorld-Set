@@ -875,6 +875,7 @@ sl3_d3_gf_anchors.v#R278-f2cd9478
 sl3_d3_gf_carrier.v#R231-dc3e1736
 sl4_d4_denom_skeleton.v#R279-5eac4335
 sl4_d5_proportional.v#R279-10a7daff
+sl4_w2_propweld.v#R300-2fd6497c
 sl4_w2_survey_pdivfix.v#R279-d6fa3adc
 tier_A_explicit_rate.v#R98-01d240e8-r2ta007
 tlw1448_rebase.v#R279-c8b57224
@@ -893,6 +894,7 @@ u5c_dm_e_measure_qcore.v#R97-c5b90eb8
 u5c_dm_escape_discharge.v#R97-071acd98
 u5c_dm_escape_to_dist_any.v#R97-2282fd3d
 u5c_dm_escape_window.v#R279-dd2f9532
+u5c_dm_instance_discharge.v#R300-e5fecdde
 u5c_ext.v#R285-1e55791d
 u5c_inst_e.v#R43-e7bf3e3da003
 u5c_inst_sqrt2.v#R97-3d21186c
@@ -901,10 +903,15 @@ u5c_inst_sqrt5.v#R279-136e3d61
 u5c_ln2_assembly.v#R279-91db7bef
 u5c_ln2_gap1_convbinom.v#R97-985d2a3b
 u5c_ln2_gap2_bridge.v#R86-5e4adf94
+u5c_ln2_seam4.v#R300-4cdba844
+u5c_ln2_theta_slot.v#R300-6126a26d
+u5c_ln2_witness.v#R300-c79148bd
 u5c_pr_bertrand_close.v#R271-e3053c1f
 u5c_pr_lcm_absorb.v#R97-45b98dd0
 u5c_pr_lcm_divide.v#R272-1a7669dd
 u5c_pr_mertens_nat.v#R97-ae36931c
+u5c_quad_uniform_escape.v#R300-2178d299
+u5c_sqrt2_closed_measure.v#R300-a03b7212
 u5c_sqrt3_closed_measure.v#R280-78b51d89
 u5c_sqrt5_closed_measure.v#R280-4154e403
 u5c_z3_m2p_ledger.v#R262-022d6da8
@@ -912,6 +919,7 @@ u5c_zeta2_a1_sign.v#R262-c6ec4dfc
 u5c_zeta2_a1_sign11.v#R97-6037dad4
 u5c_zeta2_a2_tail.v#R289-ff626484
 u5c_zeta2_a2_tail11.v#R285-7ad7204e
+u5c_zeta2_assembly11.v#R300-e0e6b98a
 u5c_zeta2_gapA.v#R262-ee6172b5
 u5c_zeta2_gapB.v#R97-272342c0
 u5c_zeta2_sup.v#R285-1c9a7c80

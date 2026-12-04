@@ -875,6 +875,7 @@ sl3_d3_gf_anchors.v
 sl3_d3_gf_carrier.v
 sl4_d4_denom_skeleton.v
 sl4_d5_proportional.v
+sl4_w2_propweld.v
 sl4_w2_survey_pdivfix.v
 tier_A_explicit_rate.v
 tlw1448_rebase.v
@@ -893,6 +894,7 @@ u5c_dm_e_measure_qcore.v
 u5c_dm_escape_discharge.v
 u5c_dm_escape_to_dist_any.v
 u5c_dm_escape_window.v
+u5c_dm_instance_discharge.v
 u5c_ext.v
 u5c_inst_e.v
 u5c_inst_sqrt2.v
@@ -901,10 +903,15 @@ u5c_inst_sqrt5.v
 u5c_ln2_assembly.v
 u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
+u5c_ln2_seam4.v
+u5c_ln2_theta_slot.v
+u5c_ln2_witness.v
 u5c_pr_bertrand_close.v
 u5c_pr_lcm_absorb.v
 u5c_pr_lcm_divide.v
 u5c_pr_mertens_nat.v
+u5c_quad_uniform_escape.v
+u5c_sqrt2_closed_measure.v
 u5c_sqrt3_closed_measure.v
 u5c_sqrt5_closed_measure.v
 u5c_z3_m2p_ledger.v
@@ -912,6 +919,7 @@ u5c_zeta2_a1_sign.v
 u5c_zeta2_a1_sign11.v
 u5c_zeta2_a2_tail.v
 u5c_zeta2_a2_tail11.v
+u5c_zeta2_assembly11.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v
 u5c_zeta2_sup.v
