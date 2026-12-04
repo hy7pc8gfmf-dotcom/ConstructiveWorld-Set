@@ -649,6 +649,7 @@ fib_machine.v
 fib_norm_gap.v
 fib_qdomain.v
 fka_weak_triangle_ref.v
+gcl_cert.v
 gcl_coefficient.v
 gcl_famsym.v
 gcl_isumsym.v
@@ -851,6 +852,7 @@ u5c_sqrt5_closed_measure.v
 u5c_z3_m2p_ledger.v
 u5c_zeta2_a1_sign.v
 u5c_zeta2_a1_sign11.v
+u5c_zeta2_a2_tail.v
 u5c_zeta2_a2_tail11.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v

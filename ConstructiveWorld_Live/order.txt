@@ -649,6 +649,7 @@ fib_machine.v#R17-c711ca33
 fib_norm_gap.v#R25-9945a4ea
 fib_qdomain.v#R25-b82de6d3
 fka_weak_triangle_ref.v#R249-c1ac5125
+gcl_cert.v#R289-e478a40d
 gcl_coefficient.v#R31-c5e91a75
 gcl_famsym.v#R34-f1fb529d
 gcl_isumsym.v#R249-884789f8
@@ -851,6 +852,7 @@ u5c_sqrt5_closed_measure.v#R280-4154e403
 u5c_z3_m2p_ledger.v#R262-022d6da8
 u5c_zeta2_a1_sign.v#R262-c6ec4dfc
 u5c_zeta2_a1_sign11.v#R97-6037dad4
+u5c_zeta2_a2_tail.v#R289-ff626484
 u5c_zeta2_a2_tail11.v#R285-7ad7204e
 u5c_zeta2_gapA.v#R262-ee6172b5
 u5c_zeta2_gapB.v#R97-272342c0
