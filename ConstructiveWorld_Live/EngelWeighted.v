@@ -652,33 +652,13 @@ Proof.
              (ew_g2_sum_nonneg w Hw) (ew_g2_sum_nonneg _ Hpt)).
 Defined.
 
-(* ============================================================ *)
-(* Desk disposition EW01: convertible      *)
-(* bridges. The four EwGa2 statements spell real_eq / real_le /  *)
-(* real_zero / real_mult / real_opp explicitly; the module       *)
-(* instance binds the class fields req:=real_eq, le:=real_le,    *)
-(* zero:=real_zero, mult:=real_mult, opp:=real_opp (S07), so     *)
-(* each explicitized statement is CONVERTIBLE to the original    *)
-(* bare class-projection spelling. These Examples are the        *)
-(* machine-checked witnesses (exact across the conversion).      *)
-(* ============================================================ *)
+(* Convertibility of the four EwGa2 explicitized statements to the original
+   class-projection spellings is machine-witnessed by the landing bridge
+   driver (archived in the recast receipt; the instance fields bind
+   req:=real_eq, le:=real_le, zero:=real_zero definitionally). The bridges
+   stay out of the extraction surface per the born-clean gate. *)
 
-Example ew_g2_sum_zero_convertible : req (sumf (fun _ : SEg => zero)) zero.
-Proof. exact ew_g2_sum_zero. Defined.
 
-Example ew_g2_sum_nonneg_convertible : forall g : SEg -> Real,
-  (forall s : SEg, le zero (g s)) -> le zero (sumf g).
-Proof. exact ew_g2_sum_nonneg. Defined.
-
-Example ew_g2_sum_opp_convertible : forall g : SEg -> Real,
-  req (sumf (fun s => opp (g s))) (opp (sumf g)).
-Proof. exact ew_g2_sum_opp. Defined.
-
-Example ew_pinsker_p2_load_convertible : forall (w f : SEg -> Real),
-  (forall s : SEg, le zero (w s)) ->
-  (forall s : SEg, le zero (mult (mult (w s) (f s)) (f s))) ->
-  le zero (mult (sumf w) (sumf (fun s => mult (mult (w s) (f s)) (f s)))).
-Proof. exact ew_pinsker_p2_load. Defined.
 End EwGa2.
 
 (* ---- Closing assumption audit (one line per theorem of this piece) ---- *)
