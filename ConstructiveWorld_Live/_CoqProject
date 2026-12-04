@@ -737,6 +737,8 @@ planb4_calib_chain_host_n17.v
 planb4_calib_chain_host_n18.v
 planb4_calib_chain_host_n19.v
 planb4_calib_chain_host_n20.v
+planb4_calib_chain_host_n7.v
+planb4_calib_chain_host_n9.v
 planb4_calib_chain_step_n10.v
 planb4_calib_chain_step_n11.v
 planb4_calib_chain_step_n12.v
@@ -800,6 +802,7 @@ planb4_u4c3_freezewin_s4.v
 planb4_u4c3_freezewin_s5.v
 planb4_u5_carrier_align.v
 planb5_p7_hval_table.v
+planb5_p7_mach_assembly.v
 planb5_u5c3_extwin_cert.v
 sharp_const.v
 sl1_phase_faces.v
@@ -825,6 +828,7 @@ u5c_dm_e_measure_qcore.v
 u5c_dm_escape_discharge.v
 u5c_dm_escape_to_dist_any.v
 u5c_dm_escape_window.v
+u5c_ext.v
 u5c_inst_e.v
 u5c_inst_sqrt2.v
 u5c_inst_sqrt3.v
@@ -841,8 +845,10 @@ u5c_sqrt5_closed_measure.v
 u5c_z3_m2p_ledger.v
 u5c_zeta2_a1_sign.v
 u5c_zeta2_a1_sign11.v
+u5c_zeta2_a2_tail11.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v
+u5c_zeta2_sup.v
 u6a_dammroze_quant.v
 uabd_supply_S05_Z_align_pos.v
 uabd_supply_S05_Z_align_pos_unit.v
@@ -854,6 +860,7 @@ uabda_g13_evict_discharge.v
 uacm_pi_strong_sep_combo.v
 vertex_window.v
 window_cos_assembly.v
+zb3j_base15.v
 zz_prrun_ext_lcm.v
 zz_prrun_ext_mert.v
 zz_u5c_extract.v
