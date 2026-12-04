@@ -362,6 +362,7 @@ UpReqBanachLimUniq.v
 UpReqBanachNormOpp.v
 UpReqBanachProd.v
 UpReqBanachProd2.v
+UpReqBishopLedger1.v
 UpReqBranchPos.v
 UpReqCStarDef.v
 UpReqCauchy.v
@@ -564,6 +565,8 @@ abl_hermite_setface.v
 abl_kv_sat_drift.v
 abl_lipschitz_bridge.v
 abl_ln2_assembly.v
+abl_ln2_assembly2.v
+abl_ln2_bsum_cauchy.v
 abl_ln2_conv_core.v
 abl_ln2_conv_mesh.v
 abl_ln2_final.v

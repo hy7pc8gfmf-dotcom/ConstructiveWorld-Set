@@ -362,6 +362,7 @@ UpReqBanachLimUniq.v#R41-d09a37a1
 UpReqBanachNormOpp.v#R5-43b53e8a
 UpReqBanachProd.v#R3-93b80133
 UpReqBanachProd2.v#R3-bd05f30b
+UpReqBishopLedger1.v#R297-d8f294aa
 UpReqBranchPos.v#R56-aaae8f12
 UpReqCStarDef.v#R5-9924dc54
 UpReqCauchy.v#R55-0948afd2
@@ -564,6 +565,8 @@ abl_hermite_setface.v#R97-1281ffea
 abl_kv_sat_drift.v#R247-59bb9811
 abl_lipschitz_bridge.v#R11-b8bb04ef
 abl_ln2_assembly.v#R238-849f4acd
+abl_ln2_assembly2.v#R297-9fa0dec7
+abl_ln2_bsum_cauchy.v#R297-0b8d56cf
 abl_ln2_conv_core.v#R238-a4d7a663
 abl_ln2_conv_mesh.v#R238-a7aafb9a
 abl_ln2_final.v#R286-e0212a3c
