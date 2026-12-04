@@ -11,6 +11,7 @@ Arch_SumEqL_01.v
 Arch_ToyR_03.v
 Arch_ToyR_04.v
 Arch_UpAbl_01.v
+Arch_UpAbl_02.v
 Arch_UpAbl_03.v
 Arch_UpReq_10.v
 Arch_Up_01.v
@@ -264,6 +265,7 @@ UpAblP2T1_Cert.v
 UpAblP2T1_CertC.v
 UpAblP6_ConcMixSelFeed.v
 UpAblP6_EntropyMonoSplit_B.v
+UpAblP6_EntropyMonoSplit_C.v
 UpAblP6_GibbsFamilyExt.v
 UpAblP6_S5SlotWire.v
 UpAblP6_TempDefs.v
@@ -638,6 +640,7 @@ abl_z2_truncfam.v
 abl_z2_valbridge.v
 abl_z2s_ps.v
 abl_z3_decay.v
+abl_z3_hws.v
 abl_z3_itg_carrier.v
 abl_z3_pointwise.v
 abl_z3_tail.v
@@ -677,7 +680,9 @@ fka_weak_triangle_ref.v
 gcl_cert.v
 gcl_coefficient.v
 gcl_famsym.v
+gcl_full.v
 gcl_hent.v
+gcl_hent2.v
 gcl_isumsym.v
 mach_atan_addsub.v
 mach_fold_chain.v
@@ -782,6 +787,7 @@ planb4_calib_chain_host_n22.v
 planb4_calib_chain_host_n23.v
 planb4_calib_chain_host_n24.v
 planb4_calib_chain_host_n25.v
+planb4_calib_chain_host_n26.v
 planb4_calib_chain_host_n27.v
 planb4_calib_chain_host_n28.v
 planb4_calib_chain_host_n29.v
@@ -793,6 +799,8 @@ planb4_calib_chain_host_n34.v
 planb4_calib_chain_host_n35.v
 planb4_calib_chain_host_n36.v
 planb4_calib_chain_host_n37.v
+planb4_calib_chain_host_n39.v
+planb4_calib_chain_host_n40.v
 planb4_calib_chain_host_n7.v
 planb4_calib_chain_host_n9.v
 planb4_calib_chain_step_n10.v
