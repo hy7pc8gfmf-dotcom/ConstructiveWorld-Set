@@ -729,6 +729,14 @@ piu_zz_tau_enclosure_bank2.v
 piu_zz_tau_enclosure_bank3.v
 piu_zz_tau_enclosure_bank4.v
 piu_zz_tau_enclosure_base.v
+piu_zz_tau_enclosure_head.v
+piu_zz_tau_hb_wave1.v
+piu_zz_tau_hb_wave2.v
+piu_zz_tau_hb_wave3a.v
+piu_zz_tau_hb_wave3b.v
+piu_zz_tau_hb_wave3c.v
+piu_zz_tau_hb_wave3d.v
+piu_zz_tau_hb_wave4a.v
 piu_zz_tau_segtree_1024_leaf_a.v
 piu_zz_tau_segtree_1024_leaf_b.v
 piu_zz_tau_segtree_1024_leaf_c.v

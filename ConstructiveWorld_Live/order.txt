@@ -729,6 +729,14 @@ piu_zz_tau_enclosure_bank2.v#R283-04c28661
 piu_zz_tau_enclosure_bank3.v#R297-4560908e
 piu_zz_tau_enclosure_bank4.v#R307-591eeccd
 piu_zz_tau_enclosure_base.v#R251-cd56adcf
+piu_zz_tau_enclosure_head.v#R308-ef700d9b
+piu_zz_tau_hb_wave1.v#R308-316131b4
+piu_zz_tau_hb_wave2.v#R308-e16e6d5b
+piu_zz_tau_hb_wave3a.v#R308-19e164a4
+piu_zz_tau_hb_wave3b.v#R308-7d5c93ff
+piu_zz_tau_hb_wave3c.v#R308-ff4b2922
+piu_zz_tau_hb_wave3d.v#R308-a12e958e
+piu_zz_tau_hb_wave4a.v#R308-4dfb1946
 piu_zz_tau_segtree_1024_leaf_a.v#R281-99661d98
 piu_zz_tau_segtree_1024_leaf_b.v#R281-82a52332
 piu_zz_tau_segtree_1024_leaf_c.v#R281-3efa3f59
