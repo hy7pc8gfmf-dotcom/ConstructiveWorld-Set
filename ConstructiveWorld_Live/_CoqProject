@@ -877,3 +877,6 @@ planb4_calib_chain_build_n8.v
 planb4_g1_calibwin_b5.v
 planb4_calib_chain_host_n25.v
 u5c_ext.v
+UpReqConcFin2.v
+abl_dtb_bridge.v
+EngelWeighted.v
