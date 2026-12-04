@@ -889,6 +889,7 @@ sl4_d4_denom_anchors.v
 sl4_d4_denom_skeleton.v
 sl4_d5_proportional.v
 sl4_w2_growth_anchor.v
+sl4_w2_growth_d4_denom_anchor.v
 sl4_w2_propweld.v
 sl4_w2_survey_pdivfix.v
 tier_A_explicit_rate.v
@@ -920,6 +921,7 @@ u5c_ln2_gap2_bridge.v
 u5c_ln2_s4fill.v
 u5c_ln2_s5c_supply.v
 u5c_ln2_s5d_shape.v
+u5c_ln2_s5e_hbint.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
@@ -949,6 +951,8 @@ u5c_zeta2_sup2.v
 u5c_zeta3_assembly.v
 u5c_zeta3_assembly2.v
 u5c_zeta3_assembly3.v
+u5c_zeta3_assembly4.v
+u5c_zeta3_assembly5.v
 u5c_zeta3_assembly6.v
 u5c_zeta3_assembly7.v
 u6a_dammroze_quant.v
