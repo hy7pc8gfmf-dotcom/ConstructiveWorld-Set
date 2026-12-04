@@ -911,5 +911,5 @@ u5c_zeta2_a2_tail11.v
 u5c_zeta2_sup.v
 zb3j_base15.v
 UpAblT4_RLHFkl.v
-ConstructiveWorld_Live/pn1_top_connector.v
-ConstructiveWorld_Live/_drv_pn1c.v
+pn1_top_connector.v
+_drv_pn1c.v
