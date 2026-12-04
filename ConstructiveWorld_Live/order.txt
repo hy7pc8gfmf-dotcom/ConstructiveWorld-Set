@@ -912,3 +912,4 @@ u5c_zeta2_sup.v#R285-1c9a7c80
 zb3j_base15.v#R285-99e49d3f
 UpAblT4_RLHFkl.v#R288-0d0ef5e5
 pn1_top_connector.v#R290-7806d073
+_drv_pn1c.v#R290-0b6f4d65
