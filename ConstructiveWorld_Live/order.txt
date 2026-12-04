@@ -915,11 +915,13 @@ u5c_ln2_assembly.v#R279-91db7bef
 u5c_ln2_gap1_convbinom.v#R97-985d2a3b
 u5c_ln2_gap2_bridge.v#R86-5e4adf94
 u5c_ln2_s4fill.v#R302-0a4bc097
+u5c_ln2_s5c_supply.v#R303-6f161c0b
 u5c_ln2_seam4.v#R300-4cdba844
 u5c_ln2_theta_slot.v#R300-6126a26d
 u5c_ln2_witness.v#R300-c79148bd
 u5c_n1_affine_transform.v#R301-50f74463
 u5c_n54_ot_spectrum.v#R301-d730581f
+u5c_n54r_pell_tower.v#R303-cbc40218
 u5c_pr_bertrand_close.v#R271-e3053c1f
 u5c_pr_lcm_absorb.v#R97-45b98dd0
 u5c_pr_lcm_divide.v#R272-1a7669dd
@@ -935,11 +937,13 @@ u5c_zeta2_a1_sign11.v#R97-6037dad4
 u5c_zeta2_a2_tail.v#R289-ff626484
 u5c_zeta2_a2_tail11.v#R285-7ad7204e
 u5c_zeta2_assembly11.v#R300-e0e6b98a
+u5c_zeta2_band.v#R303-907018b3
 u5c_zeta2_gapA.v#R262-ee6172b5
 u5c_zeta2_gapB.v#R97-272342c0
 u5c_zeta2_sup.v#R285-1c9a7c80
 u5c_zeta2_sup2.v#R301-6dd9d4bb
 u5c_zeta3_assembly.v#R302-50b9e86d
+u5c_zeta3_assembly2.v#R303-108de775
 u6a_dammroze_quant.v#R30-460685e4
 uabd_supply_S05_Z_align_pos.v#R24-00c40af1
 uabd_supply_S05_Z_align_pos_unit.v#R97-407e3a4a
@@ -954,6 +958,8 @@ uacm_pi_strong_sep_combo.v#R280-069f9801
 vertex_window.v#R98-3c1f4065-r2ta002
 window_cos_assembly.v#R98-6d00ff13-r2ta005
 zb3j_base15.v#R285-99e49d3f
+zb3p_hpw.v#R303-eb0d17b1
+zb3z_base42.v#R303-10423772
 zz_prrun_ext_lcm.v#R232-83125b99
 zz_prrun_ext_mert.v#R232-2267ec4d
 zz_u5c_extract.v#R232-313a3dd6

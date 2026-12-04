@@ -915,11 +915,13 @@ u5c_ln2_assembly.v
 u5c_ln2_gap1_convbinom.v
 u5c_ln2_gap2_bridge.v
 u5c_ln2_s4fill.v
+u5c_ln2_s5c_supply.v
 u5c_ln2_seam4.v
 u5c_ln2_theta_slot.v
 u5c_ln2_witness.v
 u5c_n1_affine_transform.v
 u5c_n54_ot_spectrum.v
+u5c_n54r_pell_tower.v
 u5c_pr_bertrand_close.v
 u5c_pr_lcm_absorb.v
 u5c_pr_lcm_divide.v
@@ -935,11 +937,13 @@ u5c_zeta2_a1_sign11.v
 u5c_zeta2_a2_tail.v
 u5c_zeta2_a2_tail11.v
 u5c_zeta2_assembly11.v
+u5c_zeta2_band.v
 u5c_zeta2_gapA.v
 u5c_zeta2_gapB.v
 u5c_zeta2_sup.v
 u5c_zeta2_sup2.v
 u5c_zeta3_assembly.v
+u5c_zeta3_assembly2.v
 u6a_dammroze_quant.v
 uabd_supply_S05_Z_align_pos.v
 uabd_supply_S05_Z_align_pos_unit.v
@@ -954,6 +958,8 @@ uacm_pi_strong_sep_combo.v
 vertex_window.v
 window_cos_assembly.v
 zb3j_base15.v
+zb3p_hpw.v
+zb3z_base42.v
 zz_prrun_ext_lcm.v
 zz_prrun_ext_mert.v
 zz_u5c_extract.v
