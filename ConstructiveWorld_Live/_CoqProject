@@ -906,6 +906,7 @@ planb4_calib_chain_host_n37.v
 planb4_calib_chain_host_n7.v
 planb4_calib_chain_host_n9.v
 planb5_p7_mach_assembly.v
+pn1_top_connector.v
 u5c_zeta2_a2_tail.v
 u5c_zeta2_a2_tail11.v
 u5c_zeta2_sup.v
