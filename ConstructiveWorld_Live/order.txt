@@ -51,6 +51,7 @@ DeletedLineage643.v#R24-cea33a13
 DenPosGeneral.v#R97-b8bcafa0
 DenPosGeneralClose.v#R227-c38285c0
 EnergyTempMonoB.v#R97-554c477a
+EngelWeighted.v#R288R-e5e68ec9
 EntropyMonoSplitInst.v#R97-5929bb16
 EntropyUnsatMark.v#R25-7cb3be98
 EpiOrFaces.v#R97-07dc01cd
@@ -204,6 +205,7 @@ UpAblAbsFeed.v#R233-c65473bb
 UpAblAbsQFeed.v#R97-221cb860
 UpAblAbsSumLeB.v#R79-e4a02cb6
 UpAblAbsSumLeB2.v#R97-2b5f2228
+UpAblAlmConsumption.v#R288R-62b60b99
 UpAblArchGeomBatch.v#R97-b51a002
 UpAblBYUpperTight.v#R97-07bf8c87
 UpAblD1PPO_UpReqPPOPlain.v#R97-b0843bb7
@@ -285,6 +287,7 @@ UpAblT2b_PredRelax5.v#R240-ba1ae9d1
 UpAblT2b_fa53_lpc_broadcast.v#R233-4f793115
 UpAblT3_UpReqAlign.v#R97-f08ae370
 UpAblT3_UpReqFEPAttn.v#R97-fa050154
+UpAblT4_RLHFkl.v#R288R-0d0ef5e5
 UpAblT4_SumCarrier.v#R232-ee399229
 UpAblT5_S04_RealExpLogConv.v#R94-81f43106
 UpAblT5_S05_AlignmentGRPO.v#R67-23f4eb1b
@@ -356,6 +359,7 @@ UpReqCauchy.v#R55-0948afd2
 UpReqCauchyLogBound.v#R23-ec3e7743
 UpReqConcB1.v#R97-92dac90b
 UpReqConcB2.v#R97-e7fe75ff
+UpReqConcFin2.v#R288R-4be7a4b7
 UpReqConcMixSel.v#R81-28ddfa04
 UpReqConcSoftmax.v#R65-f973a417
 UpReqConstEnvelope.v#R4-7b417e0c
@@ -388,6 +392,7 @@ UpReqLatbMaxList.v#R234-4586a79d
 UpReqLatticeB.v#R97-7844ff48
 UpReqLn2Irrational.v#R19-0839cbc9
 UpReqLogCompD.v#R97-286aed3c
+UpReqLogRDF.v#R288R-5a91264e
 UpReqLpoEquiv.v#R3-bf5681c1
 UpReqMinPAntitone.v#R0-086db04f
 UpReqMinPKLChain.v#R97-16198347
@@ -523,6 +528,7 @@ abl_div_tv_kl_channel.v#R269-417d755c
 abl_dmdnf2_oddlcm.v#R12-205ca7db
 abl_dmw2_pointwise_sharp.v#R25-7737fb08
 abl_dmw2_sharpen_decay.v#R31-c5e43ba4
+abl_dtb_bridge.v#R288R-cdcc025c
 abl_dtd_core1.v#R97-4252d962
 abl_dtd_core2.v#R97-2711cbac
 abl_dtd_core3.v#R97-21749c61
