@@ -32,6 +32,7 @@ From Stdlib Require Import QArith.QArith ZArith.ZArith.
 Require Import zzm1_gauss.
 Require Import planb4_g1_ab_def.
 Require Import planb3_g1_calib.
+Require Import planb4_calib_chain_build_n22.
 Require Import planb4_calib_chain_build_n26.
 
 (* Concrete-carrier bridge: the propositional face of a Q-carrier zzId
