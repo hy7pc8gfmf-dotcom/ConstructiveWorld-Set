@@ -376,19 +376,40 @@ jobs:
           export SET_CHK_JOBS="10"
           pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live_parallel.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
-      # 20261026 跨机信任缓存通道（Windows 侧产物发布·绿后上传）：对侧（macOS）未来
-      # 可经 vo_sync_once.sh 消费 vo-trust-cache-set-windows 实现一侧新增推送、对侧自动
-      # 本地化+认证闭环（Main 仓 run#240 已验证模式）。观察档 job 本波不动（不破坏律）。
+      # 20261026 跨机信任缓存通道（Windows 侧产物发布）：对侧（macOS）可经
+      # vo_sync_once.sh 消费 vo-trust-cache-set-windows 实现一侧新增推送、对侧自动
+      # 本地化+认证闭环（Main 仓 run#240 已验证模式）。
+      # 【20261205 准入裁定（逐件自证与炉级绿解耦）】发布条件 success() -> always()：
+      # SKIP 的合法性从来就是内容寻址的逐件事实（.vo 在场+newer+侧车 own-md5+闭包摘要），
+      # 没有一条读「上炉是否全绿」；coqc rc=0+60bc 头＝逐件内核收讫，侧车只在 rc=0 落盘
+      # ＝侧车在场即 rc=0 证书。树级认证（coqchk/gate2）仍由全绿炉授予，且全绿炉 coqchk
+      # 全树扫描对缓存喂入件追溯授予内核认证——体系自愈，无需单件等待。社区同款正形：
+      # ccache/Bazel/Gradle/Nix/BuildKit 全部「编译成功即缓存」，整条流水裁决与单件缓存
+      # 无关。红炉发布的是部分缓存（manifest 声明逐件指纹事实），收割方走四门准入
+      # （scripts/harvest_vo_cache.sh：own-md5 匹配现树+60bc 头+注册行+侧车在场，
+      # 入树时幽灵/未注册双清册）。三先例教训照带不误：run-67（陈影影子）/#220（注册面
+      # 外 vo 冻结）/E422——收割四门即其对策。
       # 【20261102 换基注记】自本 commit 起本 artifact 为 Rocq 9.3 代 .vo（魔数 …60 bc）；任何消费方
       # （vo_sync_once.sh／Main runner 常驻 vo_sync_watch／Mac 侧）禁将其合流入仍为 9.1 代的树；反向亦然——
       # 9.1 代 vo-trust-cache-set-macos（mac lane 换基前产物）禁入本侧 9.3 树。消费前先验魔数（od -An -tx1 -N8）。
+      - name: Generate vo harvest manifest (per-file fingerprint facts)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          python scripts/gen_vo_harvest_manifest.py \
+            --tree ConstructiveWorld_Live \
+            --order ConstructiveWorld_Live/order.txt \
+            --json vo_harvest_manifest.json
       - name: Upload vo trust cache (cross-machine sync)
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: vo-trust-cache-set-windows
+          if-no-files-found: ignore
           path: |
             ConstructiveWorld_Live/*.vo
+            ConstructiveWorld_Live/*.vobuild.md5
+            vo_harvest_manifest.json
 
       # 闸② Axioms 段哨兵：块状态机解析（禁裸 grep——裸 -i error 假配 84 行／-i axiom
       # 假配 2213 行，E422/AX-MATRIX 实证；状态机段外假匹配结构性不可能）。
