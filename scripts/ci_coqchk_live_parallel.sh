@@ -81,6 +81,7 @@ while IFS= read -r line; do
   f=$(printf '%s' "$line" | sed 's/#.*//' | tr -d '\r' | tr -d ' ')
   case "$f" in *.v) ;; *) continue ;; esac
   m="${f%.v}"
+  case "$m" in _*) continue ;; esac  # serial-era canon: registered _ rows are build-only, outside the certification surface
   if [ ! -f "${m}.vo" ]; then echo "PCHK-COV-NO-VO: order line $f has no .vo (fix the build first)"; covfail=1; continue; fi
   grep -qxF "$m" "$WORK/mods.txt" || { echo "PCHK-COV-EXCLUDED: order line $m not in the certification surface"; covfail=1; }
 done < order.txt
