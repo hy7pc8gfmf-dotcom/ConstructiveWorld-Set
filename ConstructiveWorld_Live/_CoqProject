@@ -1014,3 +1014,10 @@ zzphi_e_leaf06.v
 zzphi_e_leaf07.v
 pn1_top_connector.v
 _drv_pn1c.v
+TempUnimodalMax.v
+UpReqTempDualList.v
+VajdaClose2.v
+abl_audit_base_v9.v
+abl_loeb_d3_spec.v
+piu1886_kbounds.v
+piu_zz_s2_headledger.v
