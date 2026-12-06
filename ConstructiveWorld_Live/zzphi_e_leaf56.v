@@ -11,7 +11,7 @@
 (*   piu_zz_tau_segtree_1024_leaf_e.v; certificate shape follows             *)
 (*   piu_zz_tau_enclosure_literals.v.                                        *)
 (* Constructivity. All conclusions live in Set; proofs are constructive,     *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.      *)
+(*   ending Defined; assumption-free, no classical extensions.               *)
 (* Build. rocq c -native-compiler no -q -Q <Set Live root> "" <stem>.v      *)
 (* ========================================================================= *)
 
