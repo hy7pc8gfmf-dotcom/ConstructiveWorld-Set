@@ -1012,3 +1012,7 @@ zzphi_e_leaf06.v#R310-4bafcc48
 zzphi_e_leaf07.v#R310-ff3b24fd
 pn1_top_connector.v#R290-7806d073
 _drv_pn1c.v#R290-0b6f4d65
+piu_zz_tau_hb_wave6.v#R320-3ba37ad2
+SecondLawQuantified.v#R320-d7063df2
+abl9b_rho_chain_53.v#R320-39100302
+piu_zz_tau_hb_wave8.v#R320-2180407a
