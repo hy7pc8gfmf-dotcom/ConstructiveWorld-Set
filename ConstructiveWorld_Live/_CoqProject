@@ -1180,3 +1180,5 @@ pn_w3_delta.v
 pn_w3_gamma.v
 rl1p_le_w3.v
 transfer_bd_crl1p.v
+pn1_runlength.v
+pn1_witness.v

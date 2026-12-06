@@ -1180,3 +1180,5 @@ pn_w3_delta.v#R327-5fc87e04
 pn_w3_gamma.v#R327-6ed506b4
 rl1p_le_w3.v#R327-cb3ce445
 transfer_bd_crl1p.v#R327-cb8ee83a
+pn1_runlength.v#R327-f18919b6
+pn1_witness.v#R327-40e915b1
