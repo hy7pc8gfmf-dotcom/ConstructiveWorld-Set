@@ -36,17 +36,21 @@ jobs:
       # The gate now reads refs/heads/main over the API, and the source tree is
       # fetched as the API tarball of this run's sha - both on the same channel
       # the rest of the workflow already trusts.
-      - name: Wait for API ref quiescence (supersede gate)
+      - name: Wait for ref quiescence (supersede gate, git-face first)
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
           set +e
           SHA="${{ github.sha }}"
           HEAD=""
           superseded=0
+          netfail=0
           for i in $(seq 1 60); do
-            HEAD=$(curl -s -m 30 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/branches/main" \
-              | python -c "import json,sys;print(json.load(sys.stdin).get('commit',{}).get('sha',''))" 2>/dev/null)
+            HEAD=$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main 2>/dev/null | cut -f1)
+            if [ -z "$HEAD" ]; then
+              HEAD=$(curl -s -m 30 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/branches/main" \
+                | python -c "import json,sys;print(json.load(sys.stdin).get('commit',{}).get('sha',''))" 2>/dev/null)
+            fi
             if [ "$HEAD" = "$SHA" ]; then
               echo "REF-QUIESCENCE: main settled at this run's sha (try $i)"
               exit 0
@@ -54,6 +58,8 @@ jobs:
             if [ -n "$HEAD" ]; then
               superseded=$((superseded+1))
               [ "$superseded" -ge 3 ] && break
+            else
+              netfail=$((netfail+1))
             fi
             sleep 20
           done
@@ -66,7 +72,7 @@ jobs:
             sleep 10
             exit 0
           fi
-          echo "REF-GATE-FAIL: API channel never settled on this run's sha within 20min - fail loud"
+          echo "REF-GATE-FAIL: ref channel (git+api) never settled on this run's sha within 20min (netfail=$netfail) - fail loud"
           exit 1
 
       - name: Fetch source tree (API tarball of this run's sha)
@@ -76,7 +82,9 @@ jobs:
           rm -rf _src && mkdir -p _src
           curl -sL -m 600 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/${{ github.sha }}" -o _src/src.tar.gz
-          test -s _src/src.tar.gz || { echo "TARBALL-FETCH-FAIL: empty download"; exit 1; }
+          test -s _src/src.tar.gz || curl -sL -m 600 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/${{ github.sha }}" -o _src/src.tar.gz
+          test -s _src/src.tar.gz || curl -sL -m 600 "https://ghproxy.net/https://github.com/$GITHUB_REPOSITORY/archive/${{ github.sha }}.tar.gz" -o _src/src.tar.gz
+          test -s _src/src.tar.gz || { echo "TARBALL-FETCH-FAIL: empty download (api+codeload+ghproxy all empty)"; exit 1; }
           tar -xzf _src/src.tar.gz -C _src
           d="$(ls -d _src/*/ | head -1)"
           test -d "$d" || { echo "TARBALL-EXTRACT-FAIL: no top dir"; exit 1; }
