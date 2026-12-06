@@ -9,7 +9,8 @@
 (* Build: coqc -native-compiler no -bytecode-compiler yes -Q <sandbox> "" C0_EquidistNormal.v *)
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
 Require Import C0_SetOrderQ.
-Require Import C0_DigitStream. Open Scope Q_scope.
+Require Import C0_DigitStream.
+Open Scope Q_scope.
 (* Carrier-to-Prop extraction tactics and small proof bundles (proof-local use only). *)
 Ltac hyp_Qle H P := match type of H with | QleS ?x ?y => assert (P : x <= y) by (apply Qle_bool_iff; destruct H; reflexivity) end.
 Ltac hyp_QeqS H P := match type of H with | QeqS ?x ?y => assert (P : x == y) by (apply Qeq_bool_iff; destruct H; reflexivity) end.
