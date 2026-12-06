@@ -1,17 +1,17 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-4 extractable witness scanners: positive binary      *)
+(* Mission.        V-C1-4 extractable witness scanners: positive binary      *)
 (*                 scan kernels for first differing digit and first period   *)
 (*                 break, find wrappers driven by the run cap, and scan      *)
 (*                 mechanic lemmas. Pure N extraction, zero nat explosion.   *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C1_01_SetOrderCore +                     *)
 (*                 C1_02_BaseBExpansion + C1_03_DiophantineRunBounds.        *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-4,     *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-4,     *)
 (*                 section 2.2 C1_04 verbatim carrier signatures).           *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero         *)
 (*                 unsafe extraction; all definitions and proofs Defined.    *)
-(* Build:          coqc C1_04_ExtractableWitness.v                           *)
+(* Build.          coqc C1_04_ExtractableWitness.v                           *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -43,7 +43,7 @@ Definition c1_scan_pbreak_pos (dg : N -> Z) (fuel start p : N) : N :=
   N.peano_rect (fun _ => N) start
     (fun _ acc => if Z.eqb (dg acc) (dg (acc - p)%N) then N.succ acc else acc) fuel.
 
-(* === 2. find wrappers driven by the run cap (spec v1.0 lines 520-524) === *)
+(* === 2. find wrappers driven by the run cap (spec lines 520-524) === *)
 
 Definition c1_find_diff_digit_N (digit : N -> Z) (base E tau Cb N_pos : N)
   (edge : bool) : N :=
@@ -215,7 +215,7 @@ Proof.
     + intros j Hj. apply IH. exact Hj.
 Defined.
 
-(* === 6. sigT packaging intros (spec v1.0 lines 527-544 result types) === *)
+(* === 6. sigT packaging intros (spec lines 527-544 result types) === *)
 
 Definition c1_next_diff_digit_intro (S : C1_BaseBStream)
   (B : C1_DiophantinePowerBound (c1_x_seq S)) (Cb : N)

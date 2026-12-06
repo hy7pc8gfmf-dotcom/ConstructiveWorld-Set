@@ -1,7 +1,7 @@
 (* ========================================================================= *)
 (* F_d3_3_shift_pin.v                                                        *)
-(* Mission:        d3 mirror shape-A3 face: the shift pin {0,1} derived      *)
-(*                 one-way from the R10 sharp-extinction band (C-RV2         *)
+(* Mission.        d3 mirror shape-A3 face: the shift pin {0,1} derived      *)
+(*                 one-way from the sharp-extinction band (C-RV2         *)
 (*                 conclusion side).  With the post-addend window fraction   *)
 (*                 En/Hd bounded by the pre-addend fraction Hn/Hd plus the   *)
 (*                 tail Tn/Td (displacement slot), the sharp extinction      *)
@@ -9,13 +9,19 @@
 (*                 readE - readR into {0,1}: Nat.leb (shiftW W j) 1 = true.  *)
 (* Statement faces: BoolEq/NatLeS over nat, Z slot premises; no Coq.Reals,  *)
 (*                 no bare Prop on statement faces, W kept parametric.      *)
+(* Dependencies.   C0_SetOrderQ, pn0_carrier_toolbox,                     *)
+(*                 F_d3_2_extinction_sharp; Stdlib Bool PeanoNat NArith   *)
+(*                 ZArith QArith Lia; Extraction.                         *)
+(* Constructivity. Set-carried BoolEq/NatLeS faces only; no Coq.Reals;    *)
+(*                 proofs end Defined; kernel-closed (Print Assumptions   *)
+(*                 reads clean).                                          *)
 (* Source routing: d3-mirror-contraction.md A3 (one-way derivation of       *)
-(*                 C-RV2); R10 sharp form = SHARED-20261206.md:40; consumes *)
+(*                 C-RV2); sharp form per the wave shared protocol; consumes *)
 (*                 F_d3_2_extinction_sharp (same wave, DAG edge).           *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes          *)
-(*                 -Q D:/ComplexAnalysis/attn/pinormal-20261204 ""          *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes          *)
+(*                 -Q <sandbox root> ""          *)
 (*                 F_d3_3_shift_pin.v                                       *)
-(* Registration:   wave nmath-exec-20261206 ticket f2 leaf 3; consumes      *)
+(* Registration:   wave nmath-exec ticket f2 leaf 3; consumes      *)
 (*                 C0_SetOrderQ + pn0_carrier_toolbox + F_d3_2_extinction_  *)
 (*                 sharp (green, this wave).                                *)
 (* ========================================================================= *)
@@ -270,7 +276,7 @@ Proof.
 Defined.
 
 (* The C-RV2 pin instance on the concrete witness: shiftW = 1 at W = 3,   *)
-(* j = 6 (the R10 sharp boundary j = 2^(2W-3) - 2).                       *)
+(* j = 6 (the sharp extinction boundary j = 2^(2W-3) - 2).                       *)
 Lemma shift_pin_W3 : BoolEq (Nat.leb (shiftW EnC HnC HdC 3 6) 1%nat) true.
 Proof. vm_compute. reflexivity. Defined.
 

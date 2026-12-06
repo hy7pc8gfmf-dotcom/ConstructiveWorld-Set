@@ -1,16 +1,16 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-1 C1_03 two-sided run bounds on the Z layer: the     *)
+(* Mission.        V-C1-1 C1_03 two-sided run bounds on the Z layer: the     *)
 (*                 zero-run and full-run exact power identities, the edge    *)
 (*                 distance pinch, the exact integer power bound, and the    *)
 (*                 linear run-length cap over c1_run_cap_N.                  *)
-(* Dependencies:   Stdlib (Bool PArith NArith ZArith Ring Lia) plus leaves   *)
+(* Dependencies.   Stdlib (Bool PArith NArith ZArith Ring Lia) plus leaves   *)
 (*                 C0_SetOrderQ, C1_01_SetOrderCore, C1_02_BaseBExpansion,   *) (*                 C1_03_DiophantineRunBounds, C1_03a_QpowToolbox.           *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-2,     *) (*                 lines 476-493); desk adjudication 20261205: Z.pow re-cast. *)
-(* Constructivity: Zero assumptions, zero proof abandonment, zero props     *) (*                 at statement faces; Set carriers ZeqS, ZleS, ZltS, NleS;  *) (*                 transparent Defined; Z-layer witnesses in statement.      *)
-(* Build:          coqc C1_03b_TwoSidedRunBounds.v                           *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-2,     *) (*                 lines 476-493); desk adjudication: Z.pow re-cast. *)
+(* Constructivity. Zero assumptions, zero proof abandonment, zero props     *) (*                 at statement faces; Set carriers ZeqS, ZleS, ZltS, NleS;  *) (*                 transparent Defined; Z-layer witnesses in statement.      *)
+(* Build.          coqc C1_03b_TwoSidedRunBounds.v                           *)
 (* ========================================================================= *)
 
-(* Deviation note (per desk adjudication 20261205): the spec statements at   *) (* lines 476-493 consume Qpower dval atoms and an enclosure field whose      *) (* +-eps slack cannot absorb the pinch window, so both theorems are re-cast  *)
+(* Deviation note (per desk adjudication): the spec statements at   *) (* lines 476-493 consume Qpower dval atoms and an enclosure field whose      *) (* +-eps slack cannot absorb the pinch window, so both theorems are re-cast  *)
 (* on explicit Z.pow premises.  The diophantine premise below is the Z       *)
 (* realization of the spec pow_lb at denominator b^N_pos with the dval       *) (* factor realized by the run-distance numerator Dd:                        *) (*   M_den^(2*tau) <= M_num^tau * Dd^tau * b^(E*N_pos).                      *)
 (* The bare form M_den^tau <= M_num^tau * b^E does not suffice: with the Cb  *) (* relaxation M_num <= M_den * b^Cb it leaves M_den^tau uncancelled, so no   *)
@@ -101,7 +101,7 @@ assert (E1U : (Z.pow b (Z.of_N L) * Dd = (if edge then (c1_prefix_num b d0 dg (N
   + apply c1_zlt_face. exact HPLT.
 Defined.
 
-(* V-C1-2 exact integer power bound (spec v1.0 line 476 shape, Z layer).    *)
+(* V-C1-2 exact integer power bound (spec line 476 shape, Z layer).    *)
 Theorem c1_twosided_run_exact_pow :
   forall (b d0 : Z) (dg : N -> Z) (M_num M_den Dd : Z) (E tau N_pos L : N) (edge : bool),
     ZltS 1 b -> ZleS 1 M_num -> ZleS 1 M_den ->
@@ -146,7 +146,7 @@ with (Z.pow M_num (Z.of_N tau) * Z.pow Dd (Z.of_N tau) * Z.pow b (Z.of_N (E * N_
   exact HK4.
 Defined.
 
-(* V-C1-2 linear run cap (spec v1.0 line 486 shape, Z layer): L <= cap + 1. *)
+(* V-C1-2 linear run cap (spec line 486 shape, Z layer): L <= cap + 1. *)
 Theorem c1_twosided_run_linear_bound :
   forall (b d0 : Z) (dg : N -> Z) (M_num M_den Dd : Z) (E tau Cb N_pos L : N) (edge : bool),
     ZltS 1 b -> ZleS 1 M_num -> ZleS 1 M_den -> NleS 1%N tau ->

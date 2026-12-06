@@ -1,27 +1,27 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-1 C1 Z-layer identity toolbox supporting the Z       *)
+(* Mission.        V-C1-1 C1 Z-layer identity toolbox supporting the Z       *)
 (*                 re-cast of C1_03: geometric sum of powers with a Z        *)
 (*                 witness computation, zero-run and full-run prefix shift   *)
 (*                 skeletons, and Z.pow monotonicity wrappers with positive  *)
 (*                 base.                                                     *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, Lia) +         *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, Lia) +         *)
 (*                 sandbox base leaves C0_SetOrderQ and C1_02_BaseBExpansion *)
 (*                 (read-only .vo consumption, green baseline 60bc).         *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-1,     *)
-(*                 section 2.2); desk adjudication 20261205: the C1_03       *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-1,     *)
+(*                 section 2.2); desk adjudication: the C1_03       *)
 (*                 theorems are re-cast on Z.pow exact identities, with the  *)
 (*                 Qpower and eps walls bypassed.                            *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero unsafe  *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero unsafe  *)
 (*                 extraction; no Q, no Qpower, no eps slack, no QleS;       *)
 (*                 witness computations are Z-layer and Set-carried          *)
 (*                 (ZeqS, ZleS, ZltS); all proofs transparent (Defined).     *)
-(* Build:          coqc C1_03a_QpowToolbox.v                                 *)
+(* Build.          coqc C1_03a_QpowToolbox.v                                 *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith Lia.
 Require Import C0_SetOrderQ C1_02_BaseBExpansion.
 
-(* Deviation note: Z-layer toolbox per desk adjudication 20261205 (walls
+(* Deviation note: Z-layer toolbox per desk adjudication (walls
    bypassed). Part 1 states the geometric-sum identity over Z.pow with the
    Z-recursive sum computation zgeom_sum as the witness entity. Part 2
    forwards the exported C1_02_BaseBExpansion run skeletons (c1_zero_run_
@@ -42,7 +42,7 @@ Defined.
 
 (* zpow_geom_sum: b^(p*k) - 1 = (b^p - 1) * sum_{i<k} b^(p*i), by
    induction on k in Z; the identity is a ring consequence of the
-   induction hypothesis once b^(p*k) is expanded. *)
+   induction premise once b^(p*k) is expanded. *)
 Lemma zpow_geom_sum : forall (b p : Z), (0 < b)%Z -> (0 < p)%Z -> forall k : N,
   (Z.pow b (p * Z.of_N k) - 1
    = (Z.pow b p - 1) * zgeom_sum b p k)%Z.

@@ -1,14 +1,14 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-0 C1 order-core: constructive Q density bridge,       *)
+(* Mission.        V-C1-0 C1 order-core: constructive Q density bridge,       *)
 (*                 pure Z.pow/N.pow monotone elimination, exact              *)
 (*                 ceil_log_b_Z and general Z.log2 cap c1_log2_cap_Z.        *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ.           *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-*,     *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-*,     *)
 (*                 section 2.2 C1_01 carrier signatures).                    *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero         *)
 (*                 unsafe extraction; all definitions and proofs Defined.    *)
-(* Build:          coqc C1_01_SetOrderCore.v                                 *)
+(* Build.          coqc C1_01_SetOrderCore.v                                 *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -141,7 +141,7 @@ Defined.
 Definition ceil_log_b_Z (b q : Z) : N :=
   Z.to_N (Z.div (Z.log2 (q - 1) + Z.log2 b)%Z (Z.log2 b)).
 
-(* spec v1.0 line 401 verbatim *)
+(* spec line 401 verbatim *)
 Definition c1_log2_cap_Z (b M_num M_den : Z) : N :=
   let qM := Z.div (M_num + M_den - 1)%Z M_den in
   Z.to_N (Z.div (Z.log2 qM + Z.log2 b)%Z (Z.log2 b)).
@@ -204,7 +204,7 @@ Proof.
   exfalso. apply Z.leb_gt in E. lia.
 Defined.
 
-(* spec v1.0 lines 405-408 verbatim *)
+(* spec lines 405-408 verbatim *)
 Theorem c1_log2_cap_sound :
   forall b M_num M_den : Z,
     ZleS 2 b -> ZleS 1 M_num -> ZleS 1 M_den ->

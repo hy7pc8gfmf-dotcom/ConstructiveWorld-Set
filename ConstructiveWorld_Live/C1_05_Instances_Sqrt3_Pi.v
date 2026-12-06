@@ -1,21 +1,21 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-5 flagship instances: the unconditional sqrt(3)      *)
+(* Mission.        V-C1-5 flagship instances: the unconditional sqrt(3)      *)
 (*                 runnable C1_DiophantinePowerBound instance (E=1, tau=1,   *)
 (*                 M=4/1, pure-N Newton stream), the pure-Set statement-face *)
 (*                 historical bridge c1_from_piu_mu_criterion isolating the  *)
 (*                 piu_mu consumption (H1: non-runtime, proof-only), and the *)
 (*                 three strict-surplus pi hex carry fuels (H5).             *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa, Qfield) + C0_SetOrderQ +  *)
 (*                 C1_03_DiophantineRunBounds; read-only consumption of the  *)
 (*                 Set repo modules UpReqSqrt3Irrational (is3_no_sqrt3),     *)
 (*                 piu_zz_constants and the isolation bridge                 *)
 (*                 piu_mu_criterion (only inside this leaf, per H1).         *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-5,     *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-5,     *)
 (*                 section 2.2 C1_05 verbatim carriers, verdicts H1/H5).     *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero         *)
 (*                 unsafe extraction; all definitions and proofs Defined.    *)
-(* Build:          coqc -Q ConstructiveWorld_Live "" -Q <sandbox> ""         *)
+(* Build.          coqc -Q ConstructiveWorld_Live "" -Q <sandbox> ""         *)
 (*                 C1_05_Instances_Sqrt3_Pi.v                                *)
 (* ========================================================================= *)
 
@@ -84,7 +84,7 @@ Ltac hyp_NatLeS H P :=
   end.
 
 
-(* === 2. unconditional sqrt(3) flagship instance (spec v1.0 orbit C:      *)
+(* === 2. unconditional sqrt(3) flagship instance (spec orbit C:      *)
 (*     E=1, tau=1, M_num=4, M_den=1). Read-only consumption of the         *)
 (*     Set-repo Newton stream [is3_x] with its decay gauge                *)
 (*     [is3_delta_pow_le] ([ir2_qp n] is the rational 2^n); the witness    *)
@@ -124,7 +124,7 @@ Proof.
 Defined.
 
 (* === 2b. flagship: unconditional sqrt(3) Diophantine power bound        *)
-(*    (spec v1.0 orbit C: E=1, tau=1, M_num=4, M_den=1; decay gauge rides *)
+(*    (spec orbit C: E=1, tau=1, M_num=4, M_den=1; decay gauge rides *)
 (*     is3_delta_pow_le, witness interface pure binary N).                *)
 
 Definition c1_sqrt3_dval (p q : Z) : Q := ((1 # 1) / (4 * inject_Z q))%Q.
@@ -466,7 +466,7 @@ Proof.
 Defined.
 
 (* === 3. pi hex carry fuels: three-tier strict-surplus drivers            *)
-(*    (spec v1.0 verbatim carriers: each fuel M_max(n) dominates the BBP   *)
+(*    (spec verbatim carriers: each fuel M_max(n) dominates the BBP   *)
 (*     near-integer error factor 32*(4n+4M+5) with strict surplus margins  *)
 (*     +0.5960 / +0.6789 / +0.1414 for the zz71032 / zz8 / hcage tiers).   *)
 
@@ -476,7 +476,7 @@ Definition c1_pi_hex_carry_fuel_zz8     (N_pos : N) : N := (8 * (N_pos + 1) + 9)
 
 Definition c1_pi_hex_carry_fuel_hcage   (N_pos : N) : N := (10 * (N_pos + 1) + 9)%N.
 
-(* === 4. historical proof bridge over piu_mu_MuBound (spec v1.0           *)
+(* === 4. historical proof bridge over piu_mu_MuBound (spec           *)
 (*    verbatim signature; pure-Set statement faces throughout; the         *)
 (*    piu_mu consumption stays proof-only, never on the OCaml run path,    *)
 (*    and the produced C1_DiophantinePowerBound witness computes on N).    *)

@@ -34,24 +34,33 @@ jobs:
     # pipe deadlock with zero ceiling. 720min >= cold build + gate7 worst case.
     timeout-minutes: 720
     steps:
-      # Ref quiescence + source fetch via the REST API (20261109 dual-store lesson):
-      # the git smart-HTTP fleet and the REST API served two different object
-      # stores for this repo (fed757f visible only via git, 3657123/022f2e9 only
-      # via API; checkouts of cross-store shas died "upload-pack: not our ref").
-      # The gate now reads refs/heads/main over the API, and the source tree is
-      # fetched as the API tarball of this run's sha - both on the same channel
-      # the rest of the workflow already trusts.
-      - name: Wait for API ref quiescence (supersede gate)
+      # Ref quiescence + source fetch (20261206 channel hardening).  The API
+      # face can serve 200/OK garbage through poisoned resolve pins, which
+      # (a) starved the old API-only quiescence loop into a 20min REF-GATE-FAIL
+      # on a settled sha, and (b) let a 4-byte non-gzip body defeat the
+      # size-only tarball fallback chain.  So: the supersede gate now reads the
+      # git face first (ls-remote, no bridge, no API) and only falls back to
+      # the API; it is a push-lane gate only (a pull_request run's merge sha
+      # never equals main and must not self-cancel).  The fetch prefers a
+      # depth-1 git-face fetch of this run's sha and only falls back to the
+      # tarball chain, where every stage is accepted only after `gzip -t`
+      # validates the body.
+      - name: Wait for ref quiescence (supersede gate, push lanes only, git-face first)
+        if: github.event_name != 'pull_request'
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
           set +e
           SHA="${{ github.sha }}"
           HEAD=""
           superseded=0
+          netfail=0
           for i in $(seq 1 60); do
-            HEAD=$(curl -s -m 30 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
-              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/branches/main" \
-              | python -c "import json,sys;print(json.load(sys.stdin).get('commit',{}).get('sha',''))" 2>/dev/null)
+            HEAD=$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main 2>/dev/null | cut -f1)
+            if [ -z "$HEAD" ]; then
+              HEAD=$(curl -s -m 30 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/branches/main" \
+                | python -c "import json,sys;print(json.load(sys.stdin).get('commit',{}).get('sha',''))" 2>/dev/null)
+            fi
             if [ "$HEAD" = "$SHA" ]; then
               echo "REF-QUIESCENCE: main settled at this run's sha (try $i)"
               exit 0
@@ -59,6 +68,8 @@ jobs:
             if [ -n "$HEAD" ]; then
               superseded=$((superseded+1))
               [ "$superseded" -ge 3 ] && break
+            else
+              netfail=$((netfail+1))
             fi
             sleep 20
           done
@@ -71,26 +82,48 @@ jobs:
             sleep 10
             exit 0
           fi
-          echo "REF-GATE-FAIL: API channel never settled on this run's sha within 20min - fail loud"
+          echo "REF-GATE-FAIL: ref channel (git+api) never settled on this run's sha within 20min (netfail=$netfail) - fail loud"
           exit 1
 
-      - name: Fetch source tree (API tarball of this run's sha)
+      - name: Fetch source tree (git-face primary, gzip-validated tarball fallbacks)
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
           set -e
-          rm -rf _src && mkdir -p _src
-          curl -sL -m 600 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/${{ github.sha }}" -o _src/src.tar.gz
-          test -s _src/src.tar.gz || { echo "TARBALL-FETCH-FAIL: empty download"; exit 1; }
-          tar -xzf _src/src.tar.gz -C _src
-          d="$(ls -d _src/*/ | head -1)"
-          test -d "$d" || { echo "TARBALL-EXTRACT-FAIL: no top dir"; exit 1; }
-          find . -mindepth 1 -maxdepth 1 ! -name '_src' -exec rm -rf {} +
-          mv "$d"* .
-          mv "$d"/.[!.]* . 2>/dev/null || true
-          rm -rf _src
-          test -d ConstructiveWorld_Live || { echo "TARBALL-SHAPE-FAIL: ConstructiveWorld_Live missing"; exit 1; }
-          echo "source tree fetched ($(find ConstructiveWorld_Live -maxdepth 1 -name '*.v' | wc -l) modules)"
+          SHA="${{ github.sha }}"
+          if git init -q _gitsrc && git -C _gitsrc fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$SHA" 2>/dev/null; then
+            git -C _gitsrc checkout -q FETCH_HEAD
+            find . -mindepth 1 -maxdepth 1 ! -name '_gitsrc' -exec rm -rf {} +
+            mv _gitsrc/* .
+            mv _gitsrc/.[!.]* . 2>/dev/null || true
+            rm -rf _gitsrc
+            echo "source fetched via git face at $SHA"
+          else
+            echo "git-face fetch failed; falling back to the validated tarball chain"
+            rm -rf _gitsrc _src && mkdir -p _src
+            ok=0
+            curl -sL -m 600 -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SHA" -o _src/src.tar.gz || true
+            [ -s _src/src.tar.gz ] && gzip -t _src/src.tar.gz 2>/dev/null && ok=1
+            if [ "$ok" -ne 1 ]; then
+              curl -sL -m 600 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$SHA" -o _src/src.tar.gz || true
+              [ -s _src/src.tar.gz ] && gzip -t _src/src.tar.gz 2>/dev/null && ok=1
+            fi
+            if [ "$ok" -ne 1 ]; then
+              curl -sL -m 600 "https://ghproxy.net/https://github.com/$GITHUB_REPOSITORY/archive/$SHA.tar.gz" -o _src/src.tar.gz || true
+              [ -s _src/src.tar.gz ] && gzip -t _src/src.tar.gz 2>/dev/null && ok=1
+            fi
+            [ "$ok" -eq 1 ] || { echo "TARBALL-FETCH-FAIL: api+codeload+ghproxy all empty or not gzip"; exit 1; }
+            tar -xzf _src/src.tar.gz -C _src
+            d="$(ls -d _src/*/ | head -1)"
+            test -d "$d" || { echo "TARBALL-EXTRACT-FAIL: no top dir"; exit 1; }
+            find . -mindepth 1 -maxdepth 1 ! -name '_src' -exec rm -rf {} +
+            mv "$d"* .
+            mv "$d"/.[!.]* . 2>/dev/null || true
+            rm -rf _src
+            echo "source fetched via tarball chain at $SHA"
+          fi
+          test -d ConstructiveWorld_Live || { echo "SOURCE-SHAPE-FAIL: ConstructiveWorld_Live missing"; exit 1; }
+          echo "source tree ready ($(find ConstructiveWorld_Live -maxdepth 1 -name '*.v' | wc -l) modules)"
 
       # ── AX-FORTRESS 防线挂点（20260925 施工单，R131 落树）────────────────────
       # 闸① 毒 token 守卫：pre-build fail-fast，秒级。exit 0 洁净／1 命中／2 树无效——
@@ -272,6 +305,32 @@ jobs:
           export ROCQLIB="$COQLIB"
           pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_build_live_cached.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
+      # 20261206 red-round fingerprint registration (user ruling, sec-20 cache
+      # mechanism): any compile product with a sidecar (rc=0 certificate, the
+      # G4 gate) is ingested back into the local dev trust-cache tree through
+      # the four admission gates, so the NEXT round skips it via the build
+      # fingerprints - including rounds that end red.  Fail-open by design:
+      # a rejected ingest just means an honest rebuild next round.  The
+      # artifact-side half (harvest manifest + vo upload, both always()) stays
+      # as the cross-machine publication face below.
+      - name: Harvest compile products into local dev trust cache (four-gate, always)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          if [ -d ConstructiveWorld_Live ] && ls ConstructiveWorld_Live/*.vo >/dev/null 2>&1; then
+            bash scripts/harvest_vo_cache.sh \
+              --from . \
+              --into /d/ComplexAnalysis/ConstructiveWorld-Set \
+              --source "ci-round-${{ github.run_id }}-attempt${{ github.run_attempt }}" \
+              --ledger harvest_ledger.log \
+              --purge || echo "HARVEST-FAIL-OPEN: ingest rejected by the four gates - next round cold-builds honestly"
+            echo "harvest ledger head:"
+            head -5 harvest_ledger.log 2>/dev/null || true
+          else
+            echo "HARVEST-SKIP: no compile products on disk (upstream red before build)"
+          fi
+
+
       # 闸⑦ 提取执行（gate7·红线律 v2.5 裁决八现役·律四 4a 自动化·泄露最终机械仲裁）。
       # 逐模块单命令 Separate Extraction 全量直提（单命令多名全提律）→ .ml/.mli 双面
       # Obj.magic 分账（=0 目标·增量=红=按 Prop 泄露级处置）＋语句名在卷差分（擦除候选
@@ -451,6 +510,7 @@ jobs:
             gate5_vodep_report.json
             gate6_report.json
             gate7_report.json
+            harvest_ledger.log
 
 
 

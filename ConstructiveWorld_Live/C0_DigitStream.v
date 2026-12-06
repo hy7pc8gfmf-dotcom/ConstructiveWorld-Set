@@ -1,13 +1,13 @@
 (* ========================================================================= *)
-(* Mission:        Constructive zero-LPO non-b-adic witness, O(1) precision  *)
+(* Mission.        Constructive zero-LPO non-b-adic witness, O(1) precision  *)
 (*                 bound, deterministic base-b digit stream, word-orbit      *)
 (*                 equivalence, and irrationality-measure adapter (C0).      *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia) and C0_SetOrderQ.              *)
-(* References:     ConstructiveWorld-Set architecture specification (V-C0-1).*)
-(* Constructivity: Zero axioms, zero Prop declarations or fields, zero       *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C0-1).*)
+(* Constructivity. Zero axioms, zero Prop declarations or fields, zero       *)
 (*                 Obj.magic patterns, all definitions and proofs Defined.   *)
-(* Build:          coqc C0_DigitStream.v                                     *)
+(* Build.          coqc C0_DigitStream.v                                     *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia.

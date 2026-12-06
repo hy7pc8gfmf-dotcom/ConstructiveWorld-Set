@@ -1,21 +1,21 @@
-(* Mission:      V-C1-3 periodic block bounds, part 2 of the secondary      *)
+(* Mission.      V-C1-3 periodic block bounds, part 2 of the secondary      *)
 (*               split: the canonical linear bound theorem                  *)
 (*               c1_periodic_block_linear_bound on the Z layer, derived by  *)
 (*               contradiction from c1_periodic_block_exact_pow under the   *)
 (*               cap M_num <= M_den*b^Cb, closing with strict Z.pow         *)
 (*               exponent domination.                                       *)
-(* Dependencies: Rocq Stdlib (Bool PArith NArith ZArith Lia) +              *)
+(* Dependencies. Rocq Stdlib (Bool PArith NArith ZArith Lia) +              *)
 (*               C0_SetOrderQ + C1_01_SetOrderCore + C1_02_BaseBExpansion   *)
 (*               + C1_03_DiophantineRunBounds + C1_03a_QpowToolbox +        *)
 (*               C1_03c_PeriodicBlockBounds_sub1.                           *)
-(* References:   architecture spec v1.0 V-C1-3 (section 2.2); the deviation *)
+(* References.   architecture specification V-C1-3 (section 2.2); the deviation *)
 (*               note below records the Z-layer re-cast and the quotient    *)
 (*               +1 relaxation.                                             *)
-(* Constructivity: zero axioms, zero Prop statements or fields, zero unsafe *)
+(* Constructivity. zero axioms, zero Prop statements or fields, zero unsafe *)
 (*               extraction; no Q, no Qpower, no eps slack; conclusion      *)
 (*               carried by NleS (BoolEq over N.leb); all proofs            *)
 (*               transparent (Defined).                                     *)
-(* Build:        coqc C1_03c_PeriodicBlockBounds_sub2.v                     *)
+(* Build.        coqc C1_03c_PeriodicBlockBounds_sub2.v                     *)
 
 From Stdlib Require Import Bool PArith NArith ZArith Lia.
 Require Import C0_SetOrderQ C1_01_SetOrderCore C1_02_BaseBExpansion
@@ -24,7 +24,7 @@ Require Import C0_SetOrderQ C1_01_SetOrderCore C1_02_BaseBExpansion
 
 Open Scope Z_scope.
 
-(* Deviation note. Z-layer bypass per the desk adjudication of 20261205:    *)
+(* Deviation note. Z-layer bypass per the desk adjudication:    *)
 (* the spec statement consumes the Qpower-face record field c1_pow_lb (the  *)
 (* documented Qpower wall); the linear bound is re-cast on Z with explicit  *)
 (* Z-power premises HP1 / HP2 and the verbatim spec quotient                *)
@@ -36,7 +36,7 @@ Open Scope Z_scope.
 (* the conclusion unchanged. The exponent accounting keeps one unit of      *)
 (* slack: with Q = E*s + (E+tau)*p + tau*Cb - 1 the contradiction closes    *)
 (* on Q + 1 <= tau*W, the +1 relaxation of the floor division. Secondary    *)
-(* split per desk adjudication 20261206: this leaf carries the linear       *)
+(* split per desk adjudication: this leaf carries the linear       *)
 (* bound; the exact identity and the witness live in the sibling leaf.      *)
 
 (* === 1. power monotonicity helpers ======================================== *)

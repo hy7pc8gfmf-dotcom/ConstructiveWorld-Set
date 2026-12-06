@@ -1,16 +1,16 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-1 C1 base-b expansion spine: prefix integer P_N      *)
+(* Mission.        V-C1-1 C1 base-b expansion spine: prefix integer P_N      *)
 (*                 recursion, block value, C1_BaseBStream carrier with      *)
 (*                 C0.DigitStream adapter, 0-run / (b-1)-run / periodic      *)
 (*                 block finite identities (no infinite series).             *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C1_01_SetOrderCore.                      *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-1,     *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-1,     *)
 (*                 section 2.2 C1_02 verbatim carrier signatures).           *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero         *)
 (*                 unsafe extraction; all definitions and proofs Defined.    *)
-(* Build:          coqc C1_02_BaseBExpansion.v                               *)
+(* Build.          coqc C1_02_BaseBExpansion.v                               *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -311,7 +311,7 @@ Proof. pose proof (nbw_base_ge2 b x W) as Hb2. hyp_NleS Hb2 Hb2N. assert (Hbz : 
     + apply c1_qle_face. lra.
 Defined.
 
-(* Deferral note: the spec's c1_periodic_telescoping_bound (v1.0 lines
+(* Deferral note: the spec's c1_periodic_telescoping_bound (spec lines
    442-466, with the authorized premise-fix NleS 1 j -> NleS 0 j) is
    deferred: its epsilon-absorption step requires nonlinear Q-division
    cancellation that nia/lra cannot certify in this configuration. The

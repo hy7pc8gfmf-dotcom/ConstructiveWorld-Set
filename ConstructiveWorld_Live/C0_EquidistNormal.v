@@ -1,12 +1,12 @@
-(* Mission: Quantitative bridge between base-b digit normality and uniform
+(* Mission. Quantitative bridge between base-b digit normality and uniform
    distribution: QOrbitOk, count_lt / count_lt_acc / count_word, EquidistModulus,
    NormalModulus, grid_to_star_disc, star_disc_to_interval, normal_to_proxy_equidist. *)
-(* Dependencies: Rocq Stdlib (Bool NArith ZArith QArith Qpower Qabs Qround Lia Lqa)
+(* Dependencies. Rocq Stdlib (Bool NArith ZArith QArith Qpower Qabs Qround Lia Lqa)
    plus C0_SetOrderQ and C0_DigitStream. *)
-(* References: Architecture spec v1.0 section 2.1, block V-C0-2. *)
-(* Constructivity: Premise-free; zero Prop statements or fields; monadic BoolEq
+(* References. Architecture specification, section 2.1, block V-C0-2. *)
+(* Constructivity. Premise-free; zero Prop statements or fields; monadic BoolEq
    reflection carriers; every definition and proof is Defined. *)
-(* Build: coqc -native-compiler no -bytecode-compiler yes -Q <sandbox> "" C0_EquidistNormal.v *)
+(* Build. coqc -native-compiler no -bytecode-compiler yes -Q <sandbox> "" C0_EquidistNormal.v *)
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
 Require Import C0_SetOrderQ.
 Require Import C0_DigitStream.

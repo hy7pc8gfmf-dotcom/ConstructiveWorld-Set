@@ -1,17 +1,17 @@
 (* ========================================================================= *)
-(* Mission:        Constructive two-digit witness generator for base-b       *)
+(* Mission.        Constructive two-digit witness generator for base-b       *)
 (*                 digit streams of monomorphic Cauchy reals carrying an     *)
 (*                 irrationality-measure separation witness, with explicit   *)
 (*                 N-level run-length bound and magic-free extraction.       *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia) and C0_SetOrderQ,              *)
 (*                 C0_DigitStream.                                           *)
-(* References:     Bugeaud, Distribution modulo one and Diophantine          *)
+(* References.     Bugeaud, Distribution modulo one and Diophantine          *)
 (*                 Approximation (run-length bounds from mu-bounds);         *)
 (*                 ConstructiveWorld-Set architecture specification.         *)
-(* Constructivity: Zero axioms, zero Prop declarations or fields, zero       *)
+(* Constructivity. Zero axioms, zero Prop declarations or fields, zero       *)
 (*                 Obj.magic patterns, all definitions and proofs Defined.   *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn1_witness.v                           *)
 (* ========================================================================= *)
 
@@ -712,7 +712,7 @@ Proof.
 Defined.
 
 (* ------------------------------------------------------------------------- *)
-(* 8. Axiom Audit                                                            *)
+(* 8. kernel-closed audit                                                            *)
 (* ------------------------------------------------------------------------- *)
 
 Print Assumptions nextDiffDigit.

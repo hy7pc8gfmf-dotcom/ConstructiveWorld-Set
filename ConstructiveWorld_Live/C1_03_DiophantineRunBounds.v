@@ -1,16 +1,16 @@
 (* ========================================================================= *)
-(* Mission:        V-C1-1 C1 diophantine run bounds: pure binary             *)
+(* Mission.        V-C1-1 C1 diophantine run bounds: pure binary             *)
 (*                 C1_DiophantinePowerBound carrier, run cap, Z-power        *)
 (*                 toolkit, and the carry guard separation theorem.          *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C1_01_SetOrderCore +                     *)
 (*                 C1_02_BaseBExpansion.                                     *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C1-2/3,   *)
+(* References.     ConstructiveWorld-Set architecture specification (V-C1-2/3,   *)
 (*                 section 2.2 C1_03 verbatim carrier signatures).           *)
-(* Constructivity: Zero axioms, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero axioms, zero Prop statements or fields, zero         *)
 (*                 unsafe extraction; all definitions and proofs Defined.    *)
-(* Build:          coqc C1_03_DiophantineRunBounds.v                         *)
+(* Build.          coqc C1_03_DiophantineRunBounds.v                         *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -45,7 +45,7 @@ Proof. intros x y H. unfold Qle, inject_Z. cbn [Qnum Qden]. lia. Defined.
 Lemma c1_inj_zlt : forall x y : Z, (x < y)%Z -> inject_Z x < inject_Z y.
 Proof. intros x y H. unfold Qlt, inject_Z. cbn [Qnum Qden]. lia. Defined.
 
-(* === 1. spec v1.0 lines 475-493 verbatim: diophantine power bound === *)
+(* === 1. spec lines 475-493 verbatim: diophantine power bound === *)
 
 Record C1_DiophantinePowerBound (x_seq : N -> Q) : Set := mkC1DPB {
   c1_E       : N;
@@ -67,7 +67,7 @@ Record C1_DiophantinePowerBound (x_seq : N -> Q) : Set := mkC1DPB {
        * inject_Z (Z.pow q (Z.of_N c1_E)))
 }.
 
-(* === 2. run cap (spec v1.0 line 518) === *)
+(* === 2. run cap (spec line 518) === *)
 
 Definition c1_run_cap_N (E tau Cb N_pos : N) : N :=
   (N.div (E * N_pos)%N tau + Cb)%N.

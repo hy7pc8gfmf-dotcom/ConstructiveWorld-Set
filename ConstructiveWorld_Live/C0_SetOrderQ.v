@@ -1,13 +1,13 @@
 (* ========================================================================= *)
-(* Mission:        Pure Set-layer boolean-reflected order carriers, rational *)
+(* Mission.        Pure Set-layer boolean-reflected order carriers, rational *)
 (*                 arithmetic primitives, torus distance, and monomorphic    *)
 (*                 Cauchy reals for the shared C0 spine.                     *)
-(* Dependencies:   Rocq Stdlib only (Bool, PeanoNat, PArith, NArith, ZArith, *)
+(* Dependencies.   Rocq Stdlib only (Bool, PeanoNat, PArith, NArith, ZArith, *)
 (*                 QArith, Qpower, Qabs, Qround, Qminmax, Lia, Lqa).         *)
-(* References:     ConstructiveWorld-Set architecture specification (C0).    *)
-(* Constructivity: Zero axioms, zero Prop declarations or fields, zero       *)
+(* References.     ConstructiveWorld-Set architecture specification (C0).    *)
+(* Constructivity. Zero axioms, zero Prop declarations or fields, zero       *)
 (*                 Obj.magic patterns, all definitions and proofs Defined.   *)
-(* Build:          coqc C0_SetOrderQ.v                                       *)
+(* Build.          coqc C0_SetOrderQ.v                                       *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PeanoNat PArith NArith ZArith QArith Qpower Qabs Qround Qminmax Lia Lqa.
