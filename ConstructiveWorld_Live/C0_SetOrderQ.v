@@ -32,15 +32,19 @@ Definition BoolEq_trans (b1 b2 b3 : bool)
   | booleq_refl _ => H1
   end.
 
-Definition BoolEq_true_false_empty (H : BoolEq true false) : Empty_set :=
-  match H in BoolEq _ b return (if b then unit else Empty_set) with
-  | booleq_refl _ => tt
-  end.
+(* Extraction-clean proof form: the dependent-match return-type trick
+   renders as Obj.magic in extracted OCaml; inversion on the single
+   refl constructor renders as "assert false (* absurd case *)" with
+   zero Obj.magic, keeping the module born-clean for gate7. *)
+Lemma BoolEq_true_false_empty : BoolEq true false -> Empty_set.
+Proof.
+  intros H. inversion H.
+Qed.
 
-Definition BoolEq_false_true_empty (H : BoolEq false true) : Empty_set :=
-  match H in BoolEq _ b return (if b then Empty_set else unit) with
-  | booleq_refl _ => tt
-  end.
+Lemma BoolEq_false_true_empty : BoolEq false true -> Empty_set.
+Proof.
+  intros H. inversion H.
+Qed.
 
 Definition BoolEq_dec (b : bool) : sum (BoolEq b true) (BoolEq b false) :=
   match b with
