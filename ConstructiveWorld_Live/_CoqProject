@@ -1182,3 +1182,10 @@ rl1p_le_w3.v
 transfer_bd_crl1p.v
 pn1_runlength.v
 pn1_witness.v
+abl_dtr_core2.v
+piu_zz_pnt_psi.v
+sl3_d1_sigma_lift.v
+sl1_phi_divides_L.v
+planb4_l2_dv_cast.v
+abl_tbe_invpos.v
+sl3_w2_body_pole_dom.v
