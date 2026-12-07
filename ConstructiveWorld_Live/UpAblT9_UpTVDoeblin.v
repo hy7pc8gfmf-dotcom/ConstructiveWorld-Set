@@ -53,7 +53,7 @@ Theorem uabT9_tvd_ctx_Krow :
 Proof.
   intros states n_pos Ttemp Ttemp_pos z i.
   exact (tvd_K_row states n_pos Ttemp Ttemp_pos z i).
-Qed.
+Defined.
 
 (* Minorization: exact instantiation of the upstream tvd_minorization (UpTVDoeblin.v:1923) at delta* := tvd_dstar, u := tvd_u, K := tvd_K. *)
 Theorem uabT9_tvd_ctx_minorization :
@@ -70,7 +70,7 @@ Theorem uabT9_tvd_ctx_minorization :
 Proof.
   intros states n_pos Ttemp Ttemp_pos gamma z Hlb Hub i j.
   exact (tvd_minorization states n_pos Ttemp Ttemp_pos gamma z Hlb Hub i j).
-Qed.
+Defined.
 
 (* Global-context closure audit: both theorems print assumption-free. *)
 Print Assumptions uabT9_tvd_ctx_Krow.

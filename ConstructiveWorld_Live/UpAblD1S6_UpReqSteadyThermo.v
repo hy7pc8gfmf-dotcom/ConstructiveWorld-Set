@@ -98,7 +98,7 @@ Inductive uabd1s6_rst_pack10 : Type :=
 Theorem uabd1s6_rst_pack10_supplied : uabd1s6_rst_pack10.
 Proof.
   exact (uabd1s6_rst_pack10_intro unit           (fun _ : unit -> Real => real_zero)           (fun (f g : unit -> Real) (_ : forall s : unit, real_eq (f s) (g s)) => real_eq_refl real_zero)           (fun (a : Real) (_ : unit -> Real) => real_eq_sym (real_mult a real_zero) real_zero (real_mult_zero a))           (fun _ : unit => real_zero)           real_one real_lt_zero_one           real_one real_lt_zero_one           (fun _ _ : unit => real_zero)).
-Qed.
+Defined.
 
 (* ============ Assumption-face closure census ============ *)
 Print Assumptions uabd1s6_rst_pack10_supplied.

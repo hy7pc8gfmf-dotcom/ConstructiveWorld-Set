@@ -3,7 +3,7 @@
 (* Mission. Carry verbatim the statement face of the RealEntropyUniqueNeg   *)
 (*   section (nine slots, source lines 177-192: S, real_sum_over_S,         *)
 (*   real_sum_pos_preserved, real_sum_over_S_ext, real_sum_over_S_linear,   *)
-(*   real_sum_over_S_add, T, T_pos, energy) as one carrier-parameterized    *)
+(*   real_sum_over_S_add, T, T_pos, energy) as one carrier-indexed    *)
 (*   record-style inductive bundle (real_sum_over_S a pointwise summation   *)
 (*   functor): positivity of  *)
 (*   the sum under pointwise positivity; extensionality up to pointwise     *)
@@ -73,7 +73,7 @@ Inductive uabd1s7_eun_pack9 (S : Type) : Type :=
 Theorem uabd1s7_eun_pack9_supplied : uabd1s7_eun_pack9 unit.
 Proof.
   exact (uabd1s7_eun_pack9_intro unit           (fun (f : unit -> Real) => f tt)           (fun (f : unit -> Real)              (H : forall s : unit, real_lt real_zero (f s)) => H tt)           (fun (f g : unit -> Real)              (H : forall s : unit, real_eq (f s) (g s)) => H tt)           (fun (a : Real) (f : unit -> Real) => real_eq_refl (real_mult a (f tt)))           (fun (f g : unit -> Real) => real_eq_refl (real_plus (f tt) (g tt)))           real_one real_lt_zero_one           (fun _ : unit => real_zero)).
-Qed.
+Defined.
 
 (* ============ Assumption audit ============ *)
 
