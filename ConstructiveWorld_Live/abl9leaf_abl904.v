@@ -102,19 +102,24 @@ Proof.
                ((u - v) * Qinv (1 + u * v))
                ((u + t - v) * Qinv (1 + (u + t) * v)
                   - (u - v) * Qinv (1 + u * v)) n0
-               Hr0 Hr1 Hq03 Hq131
-               Hu Hut Ht Hv eq_refl eq_refl
-               Hwu
-               (QleT'_to_Qle _ _
-                  (abl9b2_qle_transfer_l
-                     (Qabs ((u - v) * Qinv (1 + u * v)
-                              + ((u + t - v) * Qinv (1 + (u + t) * v)
-                                 - (u - v) * Qinv (1 + u * v))))
-                     (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3)
-                     (Qabs_wd _ _ Hwdeq) Hwut))
-               (Qle_trans (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
-                            - (u - v) * Qinv (1 + u * v)))
-                  (abl9b2_dwb rho t) ((1 # 2) * (1 - (1 # 3))) Hdw Hslot13)) as Hps.
+               (Qle_to_QleT' 0 rho Hr0) (Qlt_to_QltT rho 1 Hr1)
+               (Qle_to_QleT' 0 (1 # 3) Hq03) (Qlt_to_QltT (1 # 3) 1 Hq131)
+               (Qle_to_QleT' (Qabs u) rho Hu) (Qle_to_QleT' (Qabs (u + t)) rho Hut)
+               (Qle_to_QleT' (Qabs t) ((1 # 2) * (1 - rho)) Ht)
+               (Qle_to_QleT' (Qabs v) 1 Hv)
+               eq_refl eq_refl
+               (Qle_to_QleT' (Qabs ((u - v) * Qinv (1 + u * v))) (1 # 3) Hwu)
+               (abl9b2_qle_transfer_l
+                  (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
+                     - (u - v) * Qinv (1 + u * v)))
+                  (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3)
+                  (Qabs_wd _ _ Hwdeq)
+                  (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
+                                 - (u - v) * Qinv (1 + u * v)))
+                     ((1 # 2) * (1 - (1 # 3)))
+                     (Qle_trans (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
+                                  - (u - v) * Qinv (1 + u * v)))
+                        (abl9b2_dwb rho t) ((1 # 2) * (1 - (1 # 3))) Hdw Hslot13)))) as Hps.
   unfold abl9b2_stepbnd.
   apply (Qle_trans
            (Qabs (arctan_partial n0 (u + t) - arctan_partial n0 u
