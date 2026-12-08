@@ -1241,7 +1241,7 @@ Definition Ws (pv qz : Z) (i j s : nat) : Z :=
 
 (* One-step invariant form: the window value and the digit gap move in
    lockstep through the three residue cases. *)
-Definition Hinv_form (pv qz : Z) (i j : nat) : Prop :=
+Definition Hinv_form (pv qz : Z) (i j : nat) :=
   forall s : nat,
   (((Ws pv qz i j s = qz)%Z
      /\ (Z.of_N (dnat (j + s)) - Z.of_N (dnat (i + s)) = 2)%Z)

@@ -46,7 +46,7 @@ Require Import UpReqMixLogB.
 Require Import UpTVDoeblin.
 Require Import UpReqMixingTime.
 
-Definition mixb_mono (test : nat -> bool) : Prop :=
+Definition mixb_mono (test : nat -> bool) :=
   forall j j' : nat, (j <= j')%nat -> test j = true -> test j' = true.
 
 Record rap_alg : Type := mk_rap_alg {
