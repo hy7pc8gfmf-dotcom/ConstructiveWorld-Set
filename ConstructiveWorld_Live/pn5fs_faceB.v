@@ -1,21 +1,21 @@
 (* ========================================================================= *)
-(* Mission:        The truncation-approximation face, definitions and the    *)
+(* Mission.        The truncation-approximation face, definitions and the    *)
 (*                 pure instance: the integer base power, the canonical      *)
 (*                 window-cut value of a truncated rational j * b^(-m), the  *)
 (*                 window agreement predicate, the shared precision bound,   *)
 (*                 the hit record, and the truncation instance in which the  *)
 (*                 matched window word is all zeros.                         *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness, pn5fs_base.   *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_faceB.v                        *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -30,9 +30,9 @@ Require Import pn5fs_base.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* The Truncation-Approximation Structure Face                               *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Integer base power.                                                      *)
 Definition bpow_Z (b : N) (m : N) : Z := (Z.of_N b ^ Z.of_N m)%Z.
@@ -121,8 +121,8 @@ Record FaceBHit (b : N) (x : QReal) (W : NonBadicWitness b x)
                   ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K)%N)
   }.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions faceB_match_truncation_shape.

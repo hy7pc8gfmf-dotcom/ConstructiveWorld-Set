@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Bailey-Crandall conditional normality leaf: explicit      *)
+(* Mission.        Bailey-Crandall conditional normality leaf: explicit      *)
 (*                 rational orbit x_{n+1} = frac(b*x_n + r_n), the Set-level *)
 (*                 HypothesisA record with box_indicator boolean carrier,    *)
 (*                 the UnifFace (forall eps, exists N0, forall N >= N0       *)
@@ -8,10 +8,10 @@
 (*                 explicit function of the orbit displacement), the         *)
 (*                 uniform-to-word-frequency transfer modulus (Theorem 1     *)
 (*                 constructivized), and hypothesisA_bbp_pi__normal16.       *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C0_EquidistNormal.                       *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
+(* References.     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
 (*                 Bailey-Crandall, Experimental Math. 10, 191-206          *)
 (*                 (Hypothesis A, Theorem 1).  IsNormal_base16 is the local  *)
 (*                 minimal normality face: C0_EquidistNormal's NormalModulus *)
@@ -22,9 +22,9 @@
 (*                 their two premises are packaged as bbp16_pending_face     *)
 (*                 and reduced to the conclusion by                         *)
 (*                 bbp16_pending__normal16.                                  *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
 (*                 Obj.magic, all definitions and proofs Defined.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox> "" pn3_bailey_crandall.v                     *)
 (* ========================================================================= *)
 
@@ -33,9 +33,9 @@ Require Import C0_SetOrderQ C0_DigitStream C0_EquidistNormal.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Explicit Rational Orbit                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* The orbit is iterated on a nat mirror: N carries no N.succ constructor    *)
 (* in this Rocq version, so the step recursion lives on nat and the N-facing *)
@@ -80,7 +80,7 @@ Proof.
     + exact (QleS_ltS_trans _ _ _ Hs1 Hb2).
 Defined.
 
-(* --- ln2 binary analogue: r_n/s_n = 1/(n+1) ------------------------------ *)
+(* -- ln2 binary analogue: r_n/s_n = 1/(n+1) -- *)
 
 Definition ln2_r (n : N) : Q := (1 # 1) / inject_Z (Z.of_N (N.succ n)).
 
@@ -97,9 +97,9 @@ Proof.
   exact (QeqS_trans _ _ _ Hs (QeqS_refl _)).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Box Indicator Face (Set boolean carrier over the Q decision layer)     *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition box_indicator (t x : Q) : bool := negb (Qle_bool t x).
 
@@ -114,9 +114,9 @@ Proof.
   rewrite Ec. apply NeqS_refl.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Hypothesis A Carrier and Uniform-Distribution Face                     *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma Qle_to_QleS : forall x y : Q, (x <= y)%Q -> QleS x y.
 Proof. intros x y H. solve_QleS. Defined.
@@ -150,8 +150,8 @@ Proof.
     + exfalso. apply Qle_bool_iff in Hn. rewrite Hn in E. discriminate E.
 Defined.
 
-(* --- Hypothesis A: explicit rational orbit with an explicit discrepancy   *)
-(* --- modulus (constructive face of the Bailey-Crandall hypothesis)        *)
+(* -- Hypothesis A: explicit rational orbit with an explicit discrepancy   *)
+(* -- modulus (constructive face of the Bailey-Crandall statement)         *)
 
 Record HypothesisA (b : N) (x0 : Q) (r : N -> Q) : Set := mkHypothesisA {
   ha_b2      : NleS 2%N b;
@@ -166,8 +166,8 @@ Record HypothesisA (b : N) (x0 : Q) (r : N -> Q) : Set := mkHypothesisA {
                 / inject_Z (Z.of_N Nm) - t)) eps
 }.
 
-(* --- Literal statement face: forall eps, exists N0, forall N >= N0,       *)
-(* --- |Sum_{n<N} box_indicator(t, x_n) / N - t| < eps                      *)
+(* -- Literal statement face: forall eps, exists N0, forall N >= N0,       *)
+(* -- |Sum_{n<N} box_indicator(t, x_n) / N - t| < eps                      *)
 
 Definition UnifBody (u : N -> Q) (eps : Q) (N0 : N) : Set :=
   prod (NleS 1%N N0)
@@ -201,14 +201,14 @@ Proof.
   apply (bc_orbit_bounds b x0 r (ha_x0_lo b x0 r HA) (ha_x0_hi b x0 r HA) n).
 Defined.
 
-(* --- ln2 orbit uniform-distribution statement face ------------------------ *)
+(* -- ln2 orbit uniform-distribution statement face -- *)
 
 Definition hypothesisA_ln2 : Set := UnifFace ln2_orbit.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Digit-Gate Face: base-b words as explicit functions of the orbit       *)
 (*    displacement (constructive core of the BBP digit expression)           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition track_face (b : N) (x : QReal) (W : NonBadicWitness b x) (u : N -> Q) : Set :=
   forall (n L : N), NleS 1%N L ->
@@ -325,9 +325,9 @@ Proof.
   exact (digit_gate_iff b x W u Hbp Htr L k w HL).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Uniform-to-Word-Frequency Transfer Engine (Theorem 1 constructivized)  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma word_at_zero : forall (b : N) (x : QReal) (W : NonBadicWitness b x) (n : N),
   NeqS (word_at b x W n 0%N) 0%N.
@@ -553,9 +553,9 @@ Proof.
     apply Qle_to_QleS. apply Qlt_le_weak. exact Pfin.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. Normality Assembly and Conditional Main Theorems                       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition hypA_normal_modulus :
   forall (b : N) (x : QReal) (W : NonBadicWitness b x) (u : N -> Q)
@@ -588,9 +588,9 @@ Proof. unfold NleS. exact (booleq_refl true). Defined.
 Lemma nle1_16 : NleS 1%N 16%N.
 Proof. unfold NleS. exact (booleq_refl true). Defined.
 
-(* --- Local minimal normality face at base 16: C0_EquidistNormal's          *)
-(* --- NormalModulus record instantiated at base 16; registered pending      *)
-(* --- unification with the pn2 naming.                                      *)
+(* -- Local minimal normality face at base 16: C0_EquidistNormal's          *)
+(* -- NormalModulus record instantiated at base 16; registered pending      *)
+(* -- unification with the pn2 naming.                                      *)
 
 Definition IsNormal_base16 (x : QReal) (W : NonBadicWitness 16%N x) : Set :=
   NormalModulus 16%N x W.
@@ -606,9 +606,9 @@ Proof.
            (hypA_unif 16%N x0 r HA)).
 Defined.
 
-(* --- Open-remainder face: the two premises the BBP formula leaf and the    *)
-(* --- hex extractor leaf owe this theorem (orbit equidistribution and       *)
-(* --- gate alignment), packaged as one Set face; nothing here asserts them. *)
+(* -- Open-remainder face: the two premises the BBP formula leaf and the    *)
+(* -- hex extractor leaf owe this theorem (orbit equidistribution and       *)
+(* -- gate alignment), packaged as one Set face; nothing here asserts them. *)
 
 Definition bbp16_pending_face (pi : QReal) (Wpi : NonBadicWitness 16%N pi) : Set :=
   { u : N -> Q & prod (UnifFace u) (track_face 16%N pi Wpi u) }.
@@ -621,7 +621,7 @@ Proof.
   exact (hypA_normal_modulus 16%N pi Wpi u nle1_16 Htr HAu).
 Defined.
 
-(* --- ln2 binary analogue --------------------------------------------------- *)
+(* -- ln2 binary analogue -- *)
 
 Theorem hypothesisA_ln2__normal2 :
   forall (x : QReal) (W : NonBadicWitness 2%N x) (u : N -> Q),

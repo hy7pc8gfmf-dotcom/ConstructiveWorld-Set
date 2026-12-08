@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Reference instance of the certified digit extractor:      *)
+(* Mission.        Reference instance of the certified digit extractor:      *)
 (*                 the record HexQSource of rationals in [0,1), the floor    *)
 (*                 sequence hexFloorZ, the raw and clamped hex digits        *)
 (*                 hexDigitRaw and hexDigitQ, the reconstruction brackets    *)
@@ -10,17 +10,17 @@
 (*                 uniqueness win_index_unique with its value-path face and  *)
 (*                 index uniqueness, and the digit-path agreement            *)
 (*                 win_verdict_agree.                                        *)
-(* Dependencies:   pn5cs_counts (blockVal); pn5cs_base (powers of sixteen,   *)
+(* Dependencies.   pn5cs_counts (blockVal); pn5cs_base (powers of sixteen,   *)
 (*                 division uniqueness); C0_SetOrderQ; Stdlib Bool,          *)
 (*                 PeanoNat, NArith, ZArith, QArith, Qabs, Qminmax, Lia,     *)
 (*                 Lqa, List.                                                *)
-(* References:     Bailey-Borwein-Plouffe hex digit extraction, Math.        *)
+(* References.     Bailey-Borwein-Plouffe hex digit extraction, Math.        *)
 (*                 Comp. 66, 903-913; Bailey-Crandall, Exp. Math. 10.        *)
-(* Constructivity: Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
+(* Constructivity. Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
 (*                 The digit source stays abstract: downstream certified     *)
 (*                 extractors plug in through StreamCert.  All proofs end    *)
 (*                 in Defined.                                               *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <project root> "" pn5cs_extractor.v                  *)
 (* ========================================================================= *)
 
@@ -29,7 +29,7 @@ Require Import C0_SetOrderQ pn5cs_base pn5cs_counts.
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section G.  Certified rational digit extractor and window faces   *)
 (*                                                                   *)
 (* The engine is parameterized over the abstract interface digitAt   *)
@@ -38,7 +38,7 @@ Open Scope Q_scope.
 (* rational source, the unique window lemma through reconstruction   *)
 (* brackets, and the fixed-precision window verdict uniqueness.      *)
 (* A downstream certified extractor plugs in through StreamCert.     *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Record HexQSource : Set := mkHexQSource {
   hqs_num : Z;

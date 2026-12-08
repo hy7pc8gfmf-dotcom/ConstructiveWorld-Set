@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        BBP live-vote anti-freeze core, first level of the        *)
+(* Mission.        BBP live-vote anti-freeze core, first level of the        *)
 (*                 live-vote picture.  In the Bailey-Borwein-Plouffe vote    *)
 (*                 picture the k-th vote of pi = sum_k 16^(-k) * a_k         *)
 (*                 carries the four fractions 4/(8k+1), 2/(8k+4), 1/(8k+5),  *)
@@ -12,12 +12,12 @@
 (*                 branch theorems into one boolean statement.  The          *)
 (*                 head-vote denominator face and the Stoneham comparison    *)
 (*                 face belong to upstream leaves and are out of scope.      *)
-(* Dependencies:   Rocq standard library only (PeanoNat); no leaf of this    *)
+(* Dependencies.   Rocq standard library only (PeanoNat); no leaf of this    *)
 (*                 sandbox is required.                                      *)
-(* References:     Bailey, Borwein, Plouffe, On the rapid computation of     *)
+(* References.     Bailey, Borwein, Plouffe, On the rapid computation of     *)
 (*                 various polylogarithmic constants, Math. Comp. 66         *)
 (*                 (1997) 903-913.                                           *)
-(* Constructivity: All six certified statement faces are boolean equations   *)
+(* Constructivity. All six certified statement faces are boolean equations   *)
 (*                 on nat with explicit universal arithmetic premises;       *)
 (*                 proofs combine a parity induction on powers of two,       *)
 (*                 explicit divisibility transfer lemmas and the gcd         *)
@@ -25,7 +25,7 @@
 (*                 principle and no solver closes any theorem; support       *)
 (*                 lemmas carry witness faces for divisibility; every        *)
 (*                 proof ends in Defined.                                    *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" pn9_live_votes.v                     *)
 (* ========================================================================= *)
 
@@ -33,9 +33,9 @@ From Stdlib Require Import Bool PeanoNat.
 
 Local Open Scope nat_scope.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Elementary cancellation and order facts used by the vote chain.     *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 (* A product equals one only when the right factor is one. *)
 Lemma mul_eq_1_left :
@@ -104,9 +104,9 @@ Proof.
     exact Hfin.
 Defined.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Parity of the four BBP vote denominators and their odd parts.       *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 (* An even scale times a free index plus an odd summand stays odd. *)
 Lemma odd_even_scale_plus_odd :
@@ -142,9 +142,9 @@ Proof.
   intros k. apply (odd_even_scale_plus_odd 4 k 3); reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Denominator decompositions and the power-of-two face of 16^ell.     *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma denom_8k4_eq :
   forall k : nat, 8 * k + 4 = 4 * (2 * k + 1).
@@ -180,10 +180,10 @@ Proof.
   reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Divisibility bookkeeping: transitivity, zero remainder, and the     *)
 (* transfer of a factor two across an odd divisor.                     *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma divide_chain :
   forall (a b c : nat), Nat.divide a b -> Nat.divide b c -> Nat.divide a c.
@@ -242,9 +242,9 @@ Proof.
   exists z1. exact Hz1.
 Defined.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* The parity engine: an odd divisor of a power of two equals one.     *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma odd_div_pow2_eq1 :
   forall (s d z : nat), Nat.odd d = true -> Nat.pow 2 s = z * d -> d = 1.
@@ -256,11 +256,11 @@ Proof.
     exact (IH d z1 Hod Hz1).
 Defined.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Certified faces.  The general lemma rules out any odd denominator   *)
 (* above one dividing a power of two; the four branch theorems carry   *)
 (* each vote; the conjunctive face combines them.                      *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Theorem odd_gt_one_not_dvd_pow2 :
   forall (m s : nat), 1 < m -> Nat.odd m = true ->

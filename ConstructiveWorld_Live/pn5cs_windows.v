@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Window certificates and the master soundness theorem:     *)
+(* Mission.        Window certificates and the master soundness theorem:     *)
 (*                 geometric closeness of two sources whose first w hex      *)
 (*                 digits agree (window_geo_close), the mu-window            *)
 (*                 denominator bound under a separation premise              *)
@@ -8,17 +8,17 @@
 (*                 StatFace record collecting every engine interval, and     *)
 (*                 certified_stats_sound: under a StreamCert every engine    *)
 (*                 statistic lies in its explicit Q interval.                *)
-(* Dependencies:   pn5cs_extractor (HexQSource, StreamCert, window faces);   *)
+(* Dependencies.   pn5cs_extractor (HexQSource, StreamCert, window faces);   *)
 (*                 pn5cs_intervals (bounds and remainders); pn5cs_counts     *)
 (*                 (counters, statistics, faces); pn5cs_base (carrier        *)
 (*                 bridges, powers of sixteen); C0_SetOrderQ; Stdlib Bool,   *)
 (*                 PeanoNat, NArith, ZArith, QArith, Qabs, Qminmax, Lia,     *)
 (*                 Lqa, List.                                                *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
+(* References.     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
 (*                 Bailey-Crandall, Exp. Math. 10; star discrepancy.         *)
-(* Constructivity: Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
+(* Constructivity. Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
 (*                 All proofs end in Defined.                                *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <project root> "" pn5cs_windows.v                    *)
 (* ========================================================================= *)
 
@@ -27,7 +27,7 @@ Require Import C0_SetOrderQ pn5cs_base pn5cs_counts pn5cs_intervals pn5cs_extrac
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section H.  Geometric tail face and mu upper bound face           *)
 (*                                                                   *)
 (* One explicit Q certificate with two parts: agreement of the first *)
@@ -36,7 +36,7 @@ Open Scope Q_scope.
 (* irrationality-window premise c <= |val_s - p/q| * q^mu the        *)
 (* agreeing rational has denominator bounded by the mu window:       *)
 (* c * 16^w < q^mu.                                                  *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Theorem window_geo_close : forall (s t : HexQSource) (w : nat),
   (forall n : nat, (n < w)%nat -> ZeqS (hexDigitRaw s n) (hexDigitRaw t n)) ->
@@ -190,14 +190,14 @@ Definition demo_src : HexQSource :=
       (ltac:(unfold Qle; simpl; lia)))
     (qltS_intro (Qmake 1%Z 7%positive) 1 (ltac:(unfold Qlt; simpl; lia))).
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section I.  Master interval theorem                               *)
 (*                                                                   *)
 (* Every statistic the engine outputs lies in an explicit Q interval: *)
 (* single-digit and block frequencies in [0, 1], both deviation      *)
 (* families in [0, 1 - 16^(-L)] and [0, 1], and the K-cutoff         *)
 (* remainder face of any frequency inside remBound.                  *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Record StatFace (dAt : nat -> nat) (K L : nat) : Set := mkStatFace {
   sf_cnt_digit : forall d : nat,

@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Digit and block frequency counters over an abstract       *)
+(* Mission.        Digit and block frequency counters over an abstract       *)
 (*                 digit stream digitAt : nat -> nat (countDigit, blockVal,  *)
 (*                 countBlock, cntLtWin, with the generic counter cntGen and *)
 (*                 list counter cntL), the Q statistics they feed            *)
@@ -10,14 +10,14 @@
 (*                 monotonicity, shift bounds, fold faces over seq and       *)
 (*                 segments, and the qmax2 maximum auxiliaries with their    *)
 (*                 bound, nonnegativity, and entry lemmas.                   *)
-(* Dependencies:   pn5cs_base (carrier bridges, powers of sixteen);          *)
+(* Dependencies.   pn5cs_base (carrier bridges, powers of sixteen);          *)
 (*                 C0_SetOrderQ; Stdlib Bool, PeanoNat, NArith, ZArith,      *)
 (*                 QArith, Qabs, Qminmax, Lia, Lqa, List.                    *)
-(* References:     Star discrepancy of uniform grids; equidistribution       *)
+(* References.     Star discrepancy of uniform grids; equidistribution       *)
 (*                 statistics of digit streams.                              *)
-(* Constructivity: Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
+(* Constructivity. Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
 (*                 All proofs end in Defined.                                *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <project root> "" pn5cs_counts.v                     *)
 (* ========================================================================= *)
 
@@ -26,9 +26,9 @@ Require Import C0_SetOrderQ pn5cs_base.
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  Frequency counters over an abstract digit stream      *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint cntGen (g : nat -> bool) (K : nat) : nat :=
   match K with
@@ -239,9 +239,9 @@ Proof.
   exact (booleq_refl _).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  Q statistics: frequencies, deviations, folds          *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition freqDigit (dAt : nat -> nat) (K d : nat) : Q :=
   Qmake (Z.of_nat (countDigit dAt K d)) (Pos.of_nat K).
@@ -279,9 +279,9 @@ Definition fullDev (dAt : nat -> nat) (K L : nat) : Q :=
 Definition remBound (K1 K2 : nat) : Q :=
   Qmake (Z.of_nat (K2 - K1) * (Z.of_nat K1 + 1)) (Pos.mul (Pos.of_nat K1) (Pos.of_nat K2)).
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  Count faces and fold faces                            *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma countDigit_le : forall (dAt : nat -> nat) (K d : nat),
   NatLeS (countDigit dAt K d) K.

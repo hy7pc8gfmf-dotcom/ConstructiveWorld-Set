@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Uniform abstract interface for rational perturbation      *)
+(* Mission.        Uniform abstract interface for rational perturbation      *)
 (*                 orbits x_{n+1} = frac(b * x_n + t_n), with sparsity       *)
 (*                 carried by two parameters: the reduced-denominator        *)
 (*                 growth function g and the per-term base-b digit weight    *)
@@ -14,17 +14,17 @@
 (*                 density refuting the geometric premise for every          *)
 (*                 lambda >= 2 at an explicit counterexample position.  The  *)
 (*                 break point is methodological, not a claim on pi.         *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia), C0_SetOrderQ,                 *)
 (*                 C0_DigitStream, C0_EquidistNormal.                        *)
-(* References:     Stoneham, Acta Arith., alpha_{b,c} = sum 1/(c^k b^(c^k)); *)
+(* References.     Stoneham, Acta Arith., alpha_{b,c} = sum 1/(c^k b^(c^k)); *)
 (*                 Bailey, Borwein, Plouffe, Math. Comp. 66, 903-913;        *)
 (*                 Bailey, Crandall, Experimental Math. 10, 191-206;         *)
 (*                 Bailey, Borwein, Crandall studies on alpha_{2,3}.         *)
-(* Constructivity: Zero assumption imports, zero Prop declarations or fields, zero       *)
+(* Constructivity. Zero assumption imports, zero Prop declarations or fields, zero       *)
 (*                 Obj.magic patterns; explicit N/Z/Q witnesses and          *)
 (*                 moduli; all theorems Defined.                             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox> "" pn4_uniform_interface.v                   *)
 (* ========================================================================= *)
 
@@ -33,9 +33,9 @@ Require Import C0_SetOrderQ C0_DigitStream C0_EquidistNormal.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Abstract Carrier: Perturbation Family, Orbit, Partial Sums, Interface  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Record PerturbFamily : Set := mkPerturbFamily {
   pf_base   : N;              (* orbit base b *)
@@ -101,9 +101,9 @@ Record GapInterface (f : PerturbFamily) (lambda : N) : Set := mkGapInterface {
                    NltS (pf_growth f k) (N.pow (pf_base f) (N.succ (pf_weight f k)))
 }.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Local Tactic and Bridge Helpers                                        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Ltac goal_NleS_from H :=
   unfold NleS;
@@ -275,9 +275,9 @@ Proof.
   reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. N-Level Growth Engines                                                 *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ndiv_pos_of_pos : forall a d : N,
   NleS 1%N d -> NleS d a -> NleS 1%N (N.div a d).
@@ -420,9 +420,9 @@ Proof.
       goal_NleS_from H.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Positive Lemma: Gap Criterion Cauchy (Explicit Modulus 2/g(K0))        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma gap_tail_bound : forall (t : N -> Q) (g : N -> N) (lambda : N),
   NleS 2%N lambda ->
@@ -698,9 +698,9 @@ Proof.
       goal_NleS_from Hfinal.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Positive Instantiation: Stoneham alpha_{2,3}                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Stoneham alpha_{2,3}: t_k = 1/(3^k * 2^(3^k)) in base 2. *)
 Definition stoneham_growth (k : N) : N := (N.pow 3 k * N.pow 2 (N.pow 3 k))%N.
@@ -883,9 +883,9 @@ Proof.
   - exact Hmod.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. Negative Lemma: Linear Density Refutes the Geometric Premise           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Bounded scan: walk k, k+1, ... and stop at the first counterexample
    position where g(k+1) < lambda * g(k); the fuel bounds the walk. *)
@@ -1045,9 +1045,9 @@ Proof.
   exfalso. lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Negative Instantiation: BBP(pi) Per-Branch Family                      *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* BBP branch increment in orbit form: t_k = 16^k * c / (8k+j) with integer
    coefficient c and branch offset j.  Denominator analysis is blind to the
@@ -1272,9 +1272,9 @@ Proof.
            Hlam Hdpos (fun k => bbp_den_linear j k Hj) Hgrow).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. Assumption Audit                                                       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions gap_criterion_cauchy.
 Print Assumptions gap_criterion_partial_cauchy.

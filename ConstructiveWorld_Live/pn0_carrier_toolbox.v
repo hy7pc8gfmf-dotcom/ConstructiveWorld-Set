@@ -1,16 +1,16 @@
 (* ========================================================================= *)
-(* Mission:        Carrier conversion toolbox for the Set-layer order and    *)
+(* Mission.        Carrier conversion toolbox for the Set-layer order and    *)
 (*                 equality carriers.  Six families: (1) NleS/NltS/NeqS      *)
 (*                 bridges; (2) the N-to-Q injection injN with injectivity,  *)
 (*                 monotonicity and arithmetic; (3) QleS/QeqS/QltS bridges   *)
 (*                 to the standard faces; (4) inverse and product           *)
 (*                 elimination for Q; (5) the rational power Qpow_N;        *)
 (*                 (6) the base power bpw and the BoolEq reflection.         *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Lia), C0_SetOrderQ.                               *)
-(* References:     Boolean-reflection methodology; stdlib carrier           *)
+(* References.     Boolean-reflection methodology; stdlib carrier           *)
 (*                 definitions (Qle_bool, Qeq_bool, inject_Z, Qle, Qeq).    *)
-(* Constructivity: Zero assumption imports, zero proof abandonment, all carriers        *)
+(* Constructivity. Zero assumption imports, zero proof abandonment, all carriers        *)
 (*                 Set-held.  The                                           *)
 (*                 stdlib iff lemmas Qle_bool_iff and Qeq_bool_iff are not  *)
 (*                 used anywhere: every transfer closes from the unfolded   *)
@@ -23,7 +23,7 @@
 (*                 definition bodies of the insertion-stability leaf by     *)
 (*                 design, so that leaf can migrate to this toolbox with a  *)
 (*                 pure Require swap.                                       *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q . "" pn0_carrier_toolbox.v                             *)
 (* ========================================================================= *)
 
@@ -32,14 +32,14 @@ Require Import C0_SetOrderQ.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Boolean-Criteria Primitives (Qle_bool / Qeq_bool Cross Products)      *)
 (*                                                                           *)
 (* Qle_bool x y unfolds to Z.leb (Qnum x * QDen y) (Qnum y * QDen x) and     *)
 (* Qeq_bool x y to the Z.eqb twin; Qle and Qeq are the same cross products  *)
 (* without the boolean wrapper.  These four primitives are the only route   *)
 (* between the standard faces and the boolean criteria in this file.        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_Qle_eqb : forall x y : Q, (x <= y)%Q -> Qle_bool x y = true.
 Proof.
@@ -61,9 +61,9 @@ Proof.
   intros x y H. unfold Qeq_bool in H. apply Z.eqb_eq in H. exact H.
 Qed. (* Qed: pure Prop-direction bridge; proof only, erased at extraction. *)
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. QleS / QeqS / QltS Carrier Intro-Elim (both directions per face)      *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_qles_intro : forall x y : Q, (x <= y)%Q -> QleS x y.
 Proof.
@@ -161,9 +161,9 @@ Proof.
   intros x y H. apply ctb_qeqs_intro. unfold Qeq. exact H.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. NleS / NltS / NeqS Family: Prop Faces, Boolean Criteria, Reflection   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_nles_intro : forall x y : N, (x <= y)%N -> NleS x y.
 Proof.
@@ -261,9 +261,9 @@ Proof.
   intros x. apply ctb_neq_intro. reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. BoolEq Reflection Family                                              *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_booleq_to_eq : forall b1 b2 : bool, BoolEq b1 b2 -> b1 = b2.
 Proof.
@@ -275,12 +275,12 @@ Proof.
   intros b1 b2 H. rewrite H. exact (booleq_refl b2).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. QneS Carrier and Q Inverse / Product Elimination                      *)
 (*                                                                           *)
 (* QneS x y is the Set carrier of the rational disequality ~ x == y,        *)
 (* mirroring ZneS of C0_SetOrderQ.                                          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition QneS (x y : Q) : Set := BoolEq (negb (Qeq_bool x y)) true.
 
@@ -396,9 +396,9 @@ Proof.
   exact (ctb_qinv_rinv (x * y) (ctb_qmul_nz x y Hx Hy)).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. injN Family: Injection, Monotonicity, Pins, Arithmetic                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition injN (n : N) : Q := inject_Z (Z.of_N n).
 
@@ -522,9 +522,9 @@ Proof.
   apply ctb_qeqs_intro. rewrite Hp. ring.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Qpow_N Family: Exponent Addition, Monotonicity, N.pow/injN Compat     *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_Qpow_N_add :
   forall (q : Q) (k1 k2 : N), QneS q 0 ->
@@ -598,9 +598,9 @@ Proof.
   exact (QeqS_trans _ _ _ (QeqS_sym _ _ (ctb_bpw_Qpow_N b n)) (ctb_bpw_eq_injN_pow b n)).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. bpw Family: Positivity, Monotonicity, Exponent Arithmetic             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ctb_bpw_ge1 : forall b n : N, NleS 2%N b -> QleS 1 (bpw b n).
 Proof.
@@ -658,9 +658,9 @@ Proof.
   rewrite Hp, (N.mul_comm b (N.pow b n)), N2Z.inj_mul, inject_Z_mult. reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 9. Assumption Audit: Every Delivered Lemma                               *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions ctb_Qle_eqb.
 Print Assumptions ctb_eqb_Qle.

@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Glass-ceiling witness leaf: an explicit irrational number *)
+(* Mission.        Glass-ceiling witness leaf: an explicit irrational number *)
 (*                 x_C built from the Thue-Morse digit stream over {0,2}    *)
 (*                 in base 3.  Six faces: (a1) structural binary-digit       *)
 (*                 recursion dispatched over N, values in {0,1}; (a2) the    *)
@@ -11,20 +11,20 @@
 (*                 truncations of x_C within the tail radius; (a6) an        *)
 (*                 extractable next-digit witness, always in {0,2}.  All     *)
 (*                 carriers are pure Set with boolean-reflected orders.      *)
-(* Dependencies:   Rocq Stdlib (Bool, PeanoNat, PArith, NArith, ZArith,      *)
+(* Dependencies.   Rocq Stdlib (Bool, PeanoNat, PArith, NArith, ZArith,      *)
 (*                 QArith, Qabs, List, Lia) and the C0_SetOrderQ spine for   *)
 (*                 BoolEq/QleS/NleS/QeqS and the QReal Cauchy record.        *)
-(* References:     Thue (1906) and Morse (1921) on the Thue-Morse sequence;  *)
+(* References.     Thue (1906) and Morse (1921) on the Thue-Morse sequence;  *)
 (*                 Cantor digit structure in base 3; Bugeaud, Distribution  *)
 (*                 Modulo One and Diophantine Approximation, for the         *)
 (*                 eventual-periodicity characterization of rational base-b *)
 (*                 digit streams.                                            *)
-(* Constructivity: Zero assumption imports, zero Prop-carried named statements (every   *)
+(* Constructivity. Zero assumption imports, zero Prop-carried named statements (every   *)
 (*                 named face is Set-carried via BoolEq/prod/sum/sigT),      *)
 (*                 no proof abandonment, all proofs transparent (Defined),   *)
 (*                 decidable boolean tests throughout, Lia/ring only as      *)
 (*                 proof-internal bookkeeping.                               *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q . "" pn8_glass_ceiling.v                               *)
 (* ========================================================================= *)
 
@@ -34,9 +34,9 @@ Require Import C0_SetOrderQ.
 Import ListNotations.
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. The Thue-Morse stream and its defining recursion (face a1)             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* t(0)=0, t(2m)=t(m), t(2m+1)=1-t(m): structural recursion on the      *)
 (* binary digits, dispatched over N.                                    *)
@@ -164,9 +164,9 @@ Proof.
   exact (stream_succ_double (N.of_nat k)).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. The digit alphabet {0,2} and the missing-digit face (a2)               *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition digit02_face (n : N) : Set :=
   BoolEq (orb (N.eqb (d n) 0) (N.eqb (d n) 2)) true.
@@ -235,9 +235,9 @@ Proof.
     destruct (BoolEq_false_true_empty H).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Frequency of the digit 1 and the non-simple-normality face (a3)        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint count1 (k : nat) : nat :=
   match k with
@@ -302,9 +302,9 @@ Proof.
   pose proof (BoolEq_trans _ _ _ Hraw Hz) as Hbf.
   destruct Hbf. simpl. exact (booleq_refl true).
 Defined.
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Orbit avoidance of the open middle third (face a4)                     *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint p3n (k : nat) : positive :=
   match k with
@@ -616,9 +616,9 @@ Proof.
   - rewrite ?E0, ?E2 in H.
     destruct (BoolEq_false_true_empty H).
 Defined.
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. The Q-Cauchy truncation carrier of x_C                                 *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint p2n (k : nat) : positive :=
   match k with
@@ -918,9 +918,9 @@ Proof.
 Defined.
 
 Definition xC_QReal : QReal := mkQReal xC_approx xC_QReal_cauchy.
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. No eventual period in the stream (face a5, first half)                 *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Transport a boolean equation into the Set-carried BoolEq carrier. *)
 Definition boolEq_of_eq (b : bool) (Hb : b = true) : BoolEq b true :=
@@ -1072,9 +1072,9 @@ Proof.
   exact (False_rect Empty_set
            (tm_no_period_aux p N0 p (Nat.le_refl p) Hp Hper)).
 Defined.
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. No rational tracks the truncations (face a5, second half)              *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Scan below the anchor a: Some x certifies x < j and r x = r a. *)
 Fixpoint fscan (r : nat -> Z) (j a fuel : nat) {struct fuel} : option nat :=
@@ -1686,9 +1686,9 @@ Proof.
   destruct Hz.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. The extractable missing-digit witness (face a6)                        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition missingDigitWitness (start : N) : N := d (N.succ start).
 

@@ -1,22 +1,22 @@
 (* ========================================================================= *)
-(* Mission:        Two-digit occurrence with an explicit gap bound: the      *)
+(* Mission.        Two-digit occurrence with an explicit gap bound: the      *)
 (*                 digit stream of a number with a finite irrationality      *)
 (*                 measure cannot be constant from a position on, so some    *)
 (*                 position after N0 carries a digit different from the one  *)
 (*                 at N0, within the explicit gap imw_bound_fn x IM N0.      *)
 (*                 Honest boundary: this forces digit change, not the        *)
 (*                 occurrence of every fixed digit.                          *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness                *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_twodigit.v                     *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -30,9 +30,9 @@ Require Import pn1_witness.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Two-Digit Occurrence with an Explicit Gap Bound                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Honest mathematical boundary: the bound below forces digit CHANGE, not   *)
 (* the occurrence of every digit.  A permanent absence of one fixed digit   *)
@@ -78,8 +78,8 @@ Proof.
   - exact (booleq_refl false).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions two_digit_gap_exists.

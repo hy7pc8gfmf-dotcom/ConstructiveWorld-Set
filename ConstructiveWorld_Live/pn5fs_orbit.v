@@ -1,21 +1,21 @@
 (* ========================================================================= *)
-(* Mission:        Contracted-target orbit avoidance: for a rational of      *)
+(* Mission.        Contracted-target orbit avoidance: for a rational of      *)
 (*                 denominator at most b^n the approximation error at any    *)
 (*                 precision is at least c0^d * b^(-(mu-1)*n*d) in exact     *)
 (*                 d-th-power form, and the scaled orbit point b^n * x       *)
 (*                 avoids the same target family with the contracted radius  *)
 (*                 read in the orbit coordinate.                             *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness, pn5fs_base.   *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_orbit.v                        *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -30,9 +30,9 @@ Require Import pn5fs_base.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Contracted-Target Orbit Avoidance                                         *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* The orbit avoids every contracted target neighborhood: for a rational    *)
 (* of denominator at most b^n, the approximation error at any precision is  *)
@@ -241,9 +241,9 @@ Proof.
   goal_QleS_from Hle.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions mu_orbit_avoidance_contracted.
 Print Assumptions mu_orbit_grid_avoidance.

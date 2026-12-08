@@ -1,20 +1,20 @@
 (* ========================================================================= *)
-(* Mission:        Base-b representation length and concatenation mass for   *)
+(* Mission.        Base-b representation length and concatenation mass for   *)
 (*                 the Champernowne constant C_b: the cn_len/cn_len_aux      *)
 (*                 digit-length characterization, the segment total          *)
 (*                 cn_total with tier accounting (cn_total_tier,             *)
 (*                 cn_total_lower_tier), geometric sum helpers ending in     *)
 (*                 sum2_le, and the band-growth equality cn_total_band_eq    *)
 (*                 used by the counting and sandwich leaves.                 *)
-(* Dependencies:   pn2ch_base (tactic kit, Nsum/Ncnt engine) + Rocq Stdlib   *)
+(* Dependencies.   pn2ch_base (tactic kit, Nsum/Ncnt engine) + Rocq Stdlib   *)
 (*                 (Bool, PArith, NArith, ZArith, QArith, Qpower, Qabs,      *)
 (*                 Qround, Qfield, Lia, Lqa) + C0_SetOrderQ +                *)
 (*                 C0_EquidistNormal (NltS_succ_diag).                       *)
-(* References:     Champernowne 1933 (C_b normal); constructive concat       *)
+(* References.     Champernowne 1933 (C_b normal); constructive concat       *)
 (*                 argument; ConstructiveWorld-Set specification.            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, zero Admitted; all proofs Defined.             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, zero Postulated; all proofs Defined.             *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn2ch_len.v                             *)
 (* ========================================================================= *)
 
@@ -25,9 +25,9 @@ Require Import pn2ch_base.
 Open Scope Q_scope.
 Open Scope N_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Base-b Representation Length                                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition cn_len_aux (b n fuel : N) : N :=
   N.peano_rect (fun _ => N) 1%N
@@ -298,9 +298,9 @@ Proof.
     lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Total Length of the Concatenation of 1..m and Tier Accounting          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition cn_total (b m : N) : N := Nsum 0%N m (fun k => cn_len b (N.succ k)).
 
@@ -401,9 +401,9 @@ Proof.
   rewrite Et. unfold tier_digits. goalNle2.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Geometric Sum Helpers                                                  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition geo_sum (b k : N) : N := Nsum 0%N k (fun j => (b - 1)%N * N.pow b j).
 

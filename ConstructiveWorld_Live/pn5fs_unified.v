@@ -1,21 +1,21 @@
 (* ========================================================================= *)
-(* Mission:        The unified forbidden-structure theorem: if the           *)
+(* Mission.        The unified forbidden-structure theorem: if the           *)
 (*                 approximation orbit of x lands within radius rho of a     *)
 (*                 rational of denominator at most b^s while rho is at most  *)
 (*                 rc * b^(-t), then the size t obeys t*(nu) <= s*(nu-1) +   *)
 (*                 const, in exact N-form. The three structure faces are     *)
 (*                 derived from the main theorem in sibling leaves.          *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness, pn5fs_base.   *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_unified.v                      *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -267,8 +267,8 @@ Proof.
   goal_NleS_from Hgoal.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions mu_forbidden_structures.

@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* pn10_window_localize_face.v                                               *)
-(* Mission:        The pn10 window-localize faces W1-W3 (the pinned          *)
+(* Mission.        The pn10 window-localize faces W1-W3 (the pinned          *)
 (*                 statement set of pn10_COMMON_DATA.md section 2,           *)
 (*                 PA target >= 4): the pinned window scale W :=             *)
 (*                 N.log2 n / 2 (log4 discretization), its monotonicity      *)
@@ -17,22 +17,15 @@
 (*                     for NleS 2 n;                                         *)
 (*                  W2  NltS (2 ^ (2 * win_width n - 3)) n for NleS 8 n;     *)
 (*                  W3  NleS (2 ^ (2 * win_width n)) n for NleS 2 n.         *)
+(* Dependencies.   C0_SetOrderQ, pn0_carrier_toolbox, pn3_atan_series;      *)
+(*   Stdlib Bool, NArith, Lia, List.                                        *)
 (* Source routing: pn10_COMMON_DATA.md section 1 pins the window scale       *)
-(*   W := N.log2 n / 2 (log4 discretization, same log4 critical family       *)
-(*   as the C-RV-prime domain boundary floor(log4(2N))).  The sharp          *)
-(*   extinction threshold 2^(2W-3) with slot j* = 2^(2W-3) - 2 is the        *)
-(*   certified band face of F_d3_2_extinction_sharp (the f2 family); the     *)
-(*   coincidence registered here is the N-level placement of that            *)
-(*   threshold inside the window domain, so the certified band leaf and      *)
-(*   the pinned window scale meet on one domain boundary.                    *)
-(* References:     pn10_COMMON_DATA.md section 2; the anchor-periodization   *)
-(*   and recent-window synthesis documents of 12-06; F_d3_2        *)
-(*   (C_RV2_extinction_band family) for the threshold meaning.               *)
-(* Constructivity: Zero assumption imports, Set-carried statement faces only, proofs    *)
-(*   end Defined, no classical machinery.                                    *)
-(* Build:          python gate_recipe.py pn10_window_localize_face          *)
-(*   to1assembly  (coqc -native-compiler no -bytecode-compiler yes -q        *)
-(*   -Q sandbox "").                                                         *)
+(*   W := N.log2 n / 2 (log4 discretization); the sharp extinction threshold *)
+(*   2^(2W-3) with slot j* = 2^(2W-3) - 2 is the certified band face of      *)
+(*   F_d3_2_extinction_sharp; this leaf registers the N-level placement of that threshold inside the window domain, so the certified band leaf and the pinned window scale meet on one domain boundary. *)
+(* References.  pn10_COMMON_DATA.md section 2; F_d3_2_extinction_sharp (C_RV2_extinction_band family) for the threshold meaning. *)
+(* Constructivity. Zero assumption imports, Set-carried statement faces only, proofs end Defined, no classical machinery. *)
+(* Build.  python gate_recipe.py pn10_window_localize_face to1assembly (coqc -native-compiler no -bytecode-compiler yes -q -Q sandbox ""). *)
 (* ========================================================================= *)
 
 Require Import C0_SetOrderQ pn0_carrier_toolbox pn3_atan_series.
@@ -40,16 +33,16 @@ From Stdlib Require Import Bool NArith Lia List.
 
 Open Scope N_scope.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  The pinned window scale                                *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 (* W := N.log2 n / 2 (pn10_COMMON_DATA.md:19, log4 discretization).      *)
 Definition win_width (n : N) : N := N.log2 n / 2.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  W1: monotonicity and logarithmic growth                *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Theorem W1_window_monotone : forall n m : N, NleS n m ->
   NleS (win_width n) (win_width m).
@@ -76,9 +69,9 @@ Proof.
     lia.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  W3: log-closedness (2^(2W) <= n)                       *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Theorem W3_window_inside : forall n : N, NleS 2%N n ->
   NleS (2 ^ (2 * win_width n)) n.
@@ -104,10 +97,10 @@ Proof.
   - exact Hlo.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  W2: C-RV-prime boundary coincidence (the sharp         *)
 (* extinction threshold 2^(2W-3) sits strictly below n)               *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Theorem W2_threshold_below : forall n : N, NleS 8%N n ->
   NltS (2 ^ (2 * win_width n - 3)) n.
@@ -142,9 +135,9 @@ Proof.
     lia.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  Witness computation rows (o1 closer recast, additive)  *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 (* The rows carry the recast witness computation face required by the   *)
 (* value gate: the pinned window scale evaluated on the log4 powers of  *)

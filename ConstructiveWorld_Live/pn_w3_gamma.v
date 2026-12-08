@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        The square-decay nail for the BBP tail layer in pure Q.   *)
+(* Mission.        The square-decay nail for the BBP tail layer in pure Q.   *)
 (*                 The window weight c(k) = 4/(8k+1) - 2/(8k+4)             *)
 (*                 - 1/(8k+5) - 1/(8k+6) stays below 121/(512*k*k) on the   *)
 (*                 whole positive range (T3_1); the truncated tail          *)
@@ -12,23 +12,20 @@
 (*                 (T3_4) through the elementary telescoping route:         *)
 (*                 1/n^2 <= 1/(n*(n-1)) from n = 6 onward, with the split   *)
 (*                 constant 5989/3600 = 1 + 1/4 + 1/9 + 1/16 + 1/25 + 1/5.  *)
-(* Dependencies:   C0_SetOrderQ; pn0_carrier_toolbox (the QleS/QeqS/QltS    *)
+(* Dependencies.   C0_SetOrderQ; pn0_carrier_toolbox (the QleS/QeqS/QltS    *)
 (*                 carrier bridges); pn3_atan_series (natQ toolkit, the     *)
 (*                 Set-face intro-elim bridges, qle_mul_cancel_r,           *)
 (*                 qle_mult_l_le, qlt_neq0, qpow_nat_mul); pn3_bbp_formula  *)
-(*                 (the geometric chain q16, g16, g16_bound, q16_inv_pos,   *)
-(*                 reused here by direct registration); Stdlib Bool,        *)
+(*                 (q16, g16, g16_bound, q16_inv_pos); Stdlib Bool,         *)
 (*                 PeanoNat, Arith, NArith, ZArith, QArith, Lia.            *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913    *)
-(*                 (the base-16 spigot series for pi); Section G registers  *)
-(*                 the three-way cross-check of the decay constant.         *)
-(* Constructivity: Zero assumption imports; every statement face is Set-carried         *)
-(*                 (QleS/QeqS/QltS over Q); explicit nat premises are pure  *)
-(*                 mathematical implications.  Closures are by lia, ring    *)
-(*                 and vm_compute on small indices only; no classical or    *)
-(*                 axiomatic machinery is imported anywhere.  All proofs    *)
-(*                 end in Defined.                                         *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes          *)
+(* References.     Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913;   *)
+(*                 the base-16 spigot series for pi.                        *)
+(* Constructivity. Zero assumption imports; every statement face is         *)
+(*                 Set-carried (QleS/QeqS/QltS over Q).  Closures are by    *)
+(*                 lia, ring and vm_compute on small indices only; no       *)
+(*                 classical or axiomatic machinery.  All proofs end        *)
+(*                 in Defined.                                              *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes          *)
 (*                 -Q <sandbox root> "" pn_tail_decay.v                     *)
 (* ========================================================================= *)
 
@@ -63,9 +60,9 @@ Proof.
   lia.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  The geometric layer sum and the tail bound T3_2        *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint gsum (L : nat) : Q :=
   match L return Q with
@@ -202,9 +199,9 @@ Proof.
                 (qeqS_sym _ _ tld_q15) (gsum_bd L))).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  The true-tail remainder and its bound T3_3             *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint eps_rest (n L M : nat) : Q :=
   match M return Q with
@@ -282,6 +279,6 @@ Proof.
     exact (qle_mult_r_le _ _ _ Hw (qleS_imp _ _ (c_shift_bd n (S L) Hn))).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  The N-truncated sum of eps_bd and its bound T3_4       *)
-(* ---------------------------------------------------------------- *)
+(* -- *)

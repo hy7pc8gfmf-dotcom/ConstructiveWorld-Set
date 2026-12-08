@@ -2,19 +2,21 @@
 (* Leaf:           pn5cs_base.v  -- layer 1 of 5 of the certified            *)
 (* discrepancy statistics engine (leaf decomposition of                      *)
 (* pn5_certified_stats.v, monolith kept read-only).                          *)
-(* Mission:        Shared counting carrier: Set-level intro/elim bridges for the Q, Z, nat  *)
+(* Mission.        Shared counting carrier: Set-level intro/elim bridges for the Q, Z, nat  *)
 (*                 order and equality carriers (QleS QeqS ZleS ZeqS NatLeS NatEqS NatLtS),  *)
 (*                 Qle/Qlt transfer across Qeq premises, powers of sixteen in Z/positive/  *)
 (*                 nat/Q faces, the nat frequency counters over an abstract digit stream  *)
 (*                 (cntGen cntL countDigit blockVal countBlock cntLtWin), the Q arithmetic  *)
 (*                 count functions (freqDigit freqBlock remBound), and the count faces  *)
 (*                 (le/mono/shift for every counter).                        *)
-(*                 Deps: Stdlib Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa  *)
+(* Dependencies.   Stdlib Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa  *)
 (*                 List; C0_SetOrderQ C0_DigitStream C0_EquidistNormal. Root leaf: no  *)
 (*                 pn5cs_* dependency. Monolith lines 34-42, 44-634, 636-644, 673-674, 676-756.  *)
 (* Source:         Verbatim transfer; monolith line ranges are               *)
 (* recorded in the Mission and Dependencies lines above.                     *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Every audited statement is expected to print verdict      *)
+(*                 Closed under the global context.                          *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (* -q -Q <sandbox root> "" pn5cs_base.v                                      *)
 (* Status:         Monolith never compiled; this leaf's first gate           *)
 (* records rc and the first error verbatim; proof bodies are                 *)
@@ -31,9 +33,9 @@ Ltac qcross :=
 Ltac qcrossh H :=
   unfold Qle, Qlt, Qeq, Qnum, Qden, Qplus, Qminus, Qopp, Qmult, Qabs, inject_Z in H; simpl in H.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  Set-level bridges for the order and equality carriers *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition NatEqS (x y : nat) : Set := BoolEq (Nat.eqb x y) true.
 Definition NatLtS (x y : nat) : Set := BoolEq (Nat.ltb x y) true.
@@ -240,9 +242,9 @@ Proof.
   apply qltS_intro. exact (qlt_transfer x y z Exy Pzx).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  Powers of 16 in Z, positive, nat, and Q faces         *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint zpow16 (k : nat) : Z :=
   match k with
@@ -410,9 +412,9 @@ Defined.
 Lemma zpos_pos : forall d : positive, (0 < Z.pos d)%Z.
 Proof. intro d. apply Pos2Z.is_pos. Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  Frequency counters over an abstract digit stream      *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint cntGen (g : nat -> bool) (K : nat) : nat :=
   match K with
@@ -623,9 +625,9 @@ Proof.
   exact (booleq_refl _).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  Q statistics: frequencies, deviations, folds          *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition freqDigit (dAt : nat -> nat) (K d : nat) : Q :=
   Qmake (Z.of_nat (countDigit dAt K d)) (Pos.of_nat K).
@@ -636,9 +638,9 @@ Definition freqBlock (dAt : nat -> nat) (K L w : nat) : Q :=
 Definition remBound (K1 K2 : nat) : Q :=
   Qmake (Z.of_nat (K2 - K1) * (Z.of_nat K1 + 1)) (Pos.mul (Pos.of_nat K1) (Pos.of_nat K2)).
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  Count faces and fold faces                            *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma countDigit_le : forall (dAt : nat -> nat) (K d : nat),
   NatLeS (countDigit dAt K d) K.

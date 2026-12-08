@@ -37,7 +37,7 @@ Require Import planb4_calib_chain_build_n26.
 (* Concrete-carrier bridge: the propositional face of a Q-carrier zzId
    certificate, assembled by matching the single constructor zzIdR.
    Explicit type annotations; consumed only inside proof bodies. *)
-(* World-side repair (20261206): upstream host_n26 references pb4cwin_idB_true
+(* World-side repair (): upstream host_n26 references pb4cwin_idB_true
    while the upstream build_n26 no longer exports it; the two-line helper is
    restored verbatim from the build_n24 form (flagged for the upstream queue). *)
 Definition pb4cwin_idB_true (b : bool) (H : b = true) : zzId b true :=

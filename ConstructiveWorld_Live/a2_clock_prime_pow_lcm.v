@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Clock-order leaf 1 (f1, ticket NMATH-EXEC-20261206, d1    *)
+(* Mission.        Clock-order leaf 1 (f1, ticket NMATH-EXEC-, d1    *)
 (*                 recipe): the corrected prime-power lcm law in the          *)
 (*                 coprime-decomposition form.  For odd, coprime a and b the  *)
 (*                 multiplicative order of 16 modulo a*b equals the lcm of    *)
@@ -16,16 +16,16 @@
 (*                 d1 L6 risk note flagged.  Mathematical content unchanged. *)
 (*                 Registered deviation from d1 draft face shapes (fuel-free *)
 (*                 canonical statements).                                    *)
-(* Dependencies:   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Lia, List),  *)
+(* Dependencies.   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Lia, List),  *)
 (*                 C0_SetOrderQ (BoolEq carrier).                            *)
-(* References:     d1-clock-structure.md SS1.3 steps 0-2 and SS3 draft;      *)
+(* References.     d1-clock-structure.md SS1.3 steps 0-2 and SS3 draft;      *)
 (*                 pn10 SS1 pinned notation; pn6 fuel/search discipline.     *)
-(* Constructivity: Zero assumption imports, zero Admitted, zero Coq.Reals.  Canonical    *)
+(* Constructivity. Zero assumption imports, zero Postulated, zero Coq.Reals.  Canonical    *)
 (*                 statement faces are Set-carried BoolEq and end Defined.   *)
 (*                 Supporting divisibility/gcd lemmas are Prop-face proof    *)
 (*                 bridges (extraction-erased) and end Qed with this inline  *)
 (*                 registration, mirroring the pn0 toolbox convention.       *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" a2_clock_prime_pow_lcm.v             *)
 (* ========================================================================= *)
 
@@ -38,9 +38,9 @@ Require Import C0_SetOrderQ.
 (* precedent).                                                              *)
 Close Scope Q_scope.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 0.  The bounded-search order and its hit predicate          *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Definition hit16 (m t : nat) : bool :=
   Nat.eqb (Nat.pow 16 t mod m) 1.
@@ -53,10 +53,10 @@ Fixpoint go16 (m t fuel : nat) : nat :=
 
 Definition ord16b (m : nat) : nat := go16 m 1 m.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 1.  Elementary nat helpers (Prop-face proof bridges, Qed     *)
 (* with inline registration per the pn0 convention)                    *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma mul_pos : forall x y : nat, 0 < x -> 0 < y -> 0 < x * y.
 Proof. intros [|x] [|y]; simpl; lia. Qed.
@@ -242,9 +242,9 @@ Proof.
   apply (mod_one_of_add d (Nat.pow 16 t) z Hd2). lia.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 2.  Existence of a hit: pigeonhole over residues            *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 (* Duplicate extraction from a non-NoDup image of a stream prefix. *)
 Lemma no_dup_seq_map_dup : forall (f : nat -> nat) (N : nat),
@@ -326,9 +326,9 @@ Proof.
   lia.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 3.  The bounded-search order: hit, minimality, character    *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 (* If a hit exists inside the search window the search does not give up. *)
 Lemma go16_no_giveup : forall m fuel t : nat,
@@ -429,9 +429,9 @@ Proof.
     rewrite Hhitr in Hfr. discriminate.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 4.  The canonical face: coprime-decomposition lcm law       *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Theorem a2_clock_prime_pow_lcm : forall a b : nat,
   Nat.odd a = true -> Nat.odd b = true -> 2 <= a -> 2 <= b ->

@@ -2,16 +2,18 @@
 (* Leaf:           pn5cs_sound.v  -- layer 4 of 5 of the certified           *)
 (* discrepancy statistics engine (leaf decomposition of                      *)
 (* pn5_certified_stats.v, monolith kept read-only).                          *)
-(* Mission:        Master soundness theorem: the StatFace record collecting every engine  *)
+(* Mission.        Master soundness theorem: the StatFace record collecting every engine  *)
 (*                 interval (count, digit/block frequency, block/star/grid deviation,  *)
 (*                 full-period deviation, K-cutoff remainder) and certified_stats_sound:  *)
 (*                 under a StreamCert and 0 < K, 0 < L every engine statistic lies in an  *)
 (*                 explicit Q interval.                                      *)
-(*                 Deps: pn5cs_base pn5cs_discrepancy pn5cs_certificates (one-way).  *)
+(* Dependencies.   pn5cs_base pn5cs_discrepancy pn5cs_certificates (one-way). *)
 (*                 Monolith lines 1885-1936.                                 *)
 (* Source:         Verbatim transfer; monolith line ranges are               *)
 (* recorded in the Mission and Dependencies lines above.                     *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Every audited statement is expected to print verdict      *)
+(*                 Closed under the global context.                          *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (* -q -Q <sandbox root> "" pn5cs_sound.v                                     *)
 (* Status:         Monolith never compiled; this leaf's first gate           *)
 (* records rc and the first error verbatim; proof bodies are                 *)
@@ -30,14 +32,14 @@ Ltac qcrossh H :=
 Require Import pn5cs_base pn5cs_discrepancy pn5cs_certificates.
 
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section I.  Master interval theorem                               *)
 (*                                                                   *)
 (* Every statistic the engine outputs lies in an explicit Q interval: *)
 (* single-digit and block frequencies in [0, 1], both deviation      *)
 (* families in [0, 1 - 16^(-L)] and [0, 1], and the K-cutoff         *)
 (* remainder face of any frequency inside remBound.                  *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Record StatFace (dAt : nat -> nat) (K L : nat) : Set := mkStatFace {
   sf_cnt_digit : forall d : nat,

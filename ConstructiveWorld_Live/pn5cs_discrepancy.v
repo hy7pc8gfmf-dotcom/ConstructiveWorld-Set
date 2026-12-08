@@ -2,7 +2,7 @@
 (* Leaf:           pn5cs_discrepancy.v  -- layer 2 of 5 of the certified     *)
 (* discrepancy statistics engine (leaf decomposition of                      *)
 (* pn5_certified_stats.v, monolith kept read-only).                          *)
-(* Mission:        Star discrepancy definition layer: deviation and fold definitions  *)
+(* Mission.        Star discrepancy definition layer: deviation and fold definitions  *)
 (*                 (devBlock devGrid qmax2 devMaxAux starDev gridMaxAux fullDev), fold  *)
 (*                 faces (bound/nonneg/entry for both max families), and the Q interval  *)
 (*                 algebra: unit and 1-16^(-L) bounds, generic num/den remainder lemma  *)
@@ -10,9 +10,14 @@
 (*                 frequencies, shift faces devBlock_shift devGrid_shift starDev_remainder  *)
 (*                 fullDev_remainder.                                        *)
 (*                 Deps: pn5cs_base (one-way). Monolith lines 646-671, 758-877, 879-1326.  *)
+(* Dependencies.   C0_SetOrderQ, C0_DigitStream, C0_EquidistNormal,          *)
+(*                 pn5cs_base (one-way); Stdlib Bool PeanoNat NArith         *)
+(*                 ZArith QArith Qabs Qminmax Lia Lqa List.                  *)
+(* Constructivity. Every audited statement is expected to print verdict     *)
+(*                 Closed under the global context.                         *)
 (* Source:         Verbatim transfer; monolith line ranges are               *)
 (* recorded in the Mission and Dependencies lines above.                     *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (* -q -Q <sandbox root> "" pn5cs_discrepancy.v                               *)
 (* Status:         Monolith never compiled; this leaf's first gate           *)
 (* records rc and the first error verbatim; proof bodies are                 *)
@@ -179,9 +184,9 @@ Proof.
       * apply qmax2_ge_r.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  Q interval algebra for frequencies and remainders     *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma freqDigit_bounds : forall (dAt : nat -> nat) (K d : nat),
   (0 < K)%nat ->

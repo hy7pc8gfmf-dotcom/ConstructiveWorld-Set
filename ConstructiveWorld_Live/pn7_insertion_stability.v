@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Insertion stability of finite base-b digit truncation     *)
+(* Mission.        Insertion stability of finite base-b digit truncation     *)
 (*                 values, as unconditional Q-level theorems.  If two digit  *)
 (*                 streams agree on a prefix of length s then all their      *)
 (*                 truncation values differ by at most b^-s * b/(b-1);       *)
@@ -17,14 +17,14 @@
 (*                 digit instance for any concrete constant is presumed;     *)
 (*                 cluster insertion on a concrete stream requires its own   *)
 (*                 digit-read function and digit-range premise.              *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa), C0_SetOrderQ.            *)
-(* References:     Geometric-series tail bounds for positional numeral       *)
+(* References.     Geometric-series tail bounds for positional numeral       *)
 (*                 systems (standard base-b truncation error estimates).     *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/NleS/NltS/NeqS), all       *)
 (*                 proofs and definitions Defined.                           *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q . "" pn7_insertion_stability.v                         *)
 (* ========================================================================= *)
 
@@ -33,9 +33,9 @@ Require Import C0_SetOrderQ.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Local Set-Carrier Bridge Tactics (Internal Only)                       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Ltac pn7_hyp_Qlt H P :=
   match type of H with
@@ -119,9 +119,9 @@ Proof.
   - exfalso. apply N.ltb_lt in H. rewrite H in E. discriminate E.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Rational Carriers: Injection, Base Powers, Tail Weights                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition injN (n : N) : Q := inject_Z (Z.of_N n).
 
@@ -228,9 +228,9 @@ Proof.
   exact Pz.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Q Division Calculus                                                    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma div_mul_one : forall x y : Q, x / y == x * (1 / y).
 Proof.
@@ -446,9 +446,9 @@ Proof.
     pn7_goal_Qle P.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Base-Power, Weight, and Ratio Lemmas                                   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma bpw_add : forall (b n m : N), QeqS (bpw b (n + m)%N) (bpw b n * bpw b m).
 Proof.
@@ -630,9 +630,9 @@ Proof.
   exact (qinv_anti (bpw b M) (bpw b s) Hp (bpw_mono b M s Hb HM)).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Digit Truncation Values                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition truncVal (b : N) (d : N -> N) (K : N) : Q :=
   N.peano_rect (fun _ => Q) 0%Q
@@ -673,9 +673,9 @@ Proof.
     pn7_goal_Qeq P.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. Geometric Tail Sums                                                    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition geomSum (b s K : N) : Q :=
   N.peano_rect (fun _ => Q) 0%Q
@@ -798,9 +798,9 @@ Proof.
   pn7_goal_Qle P.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Master Tail Difference Bound                                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma tdiff_tail_bound :
   forall (b : N) (d1 d2 : N -> N) (s J : N),
@@ -900,9 +900,9 @@ Proof.
     pn7_goal_Qle Pf.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. Block Insertion (Read-Function Form)                                   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition insertAt (d w : N -> N) (s m : N) : N -> N :=
   fun n => if N.leb n s then d n
@@ -979,9 +979,9 @@ Proof.
   apply NeqS_refl.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 9. Main Theorems: Prefix Agreement, Insertion, Run Blocks, Epsilon Form   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma ratio_mul_cancel :
   forall b : N, NleS 2%N b -> injN (b - 1)%N * (injN b / injN (b - 1)%N) == injN b.

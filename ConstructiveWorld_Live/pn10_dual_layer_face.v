@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* pn10_dual_layer_face.v                                                    *)
-(* Mission:        The pn10 dual-layer decomposition faces D1-D4 (the        *)
+(* Mission.        The pn10 dual-layer decomposition faces D1-D4 (the        *)
 (*                 pinned statement set of pn10_COMMON_DATA.md section 2,    *)
 (*                 PA target >= 6): the tail split identity D1, the          *)
 (*                 transfer bound D2 in the adopted C-RL1-prime form, the    *)
@@ -15,28 +15,18 @@
 (*                  D3  QeqS (I_rec (S n) + eps_trunc (S n) L)              *)
 (*                     (q16 1 * (I_rec n + eps_trunc n (S L)))              *)
 (*                  D4  QleS (rem_bd n (S L) * q16 1) (rem_bd n L), n >= 1  *)
-(* Source routing: Certified inputs consumed as [certified input]:          *)
-(*   transfer_bd_crl1p (the C-RL1-prime bound, f3 leaf), rl1p_le_w3 (the    *)
-(*   dominance bridge, f3 leaf), pn_w3_beta (the BBP window weight c),      *)
-(*   pn_w3_gamma (eps_trunc), pn_w3_delta (eps_bd, the W3 reference form),  *)
-(*   pn3_bbp_formula (q16), pn3_atan_series (natQ, the Set-face bridges).   *)
-(*   pn10_COMMON_DATA.md section 1 pins the notation; the closed form       *)
-(*   a_k = P(k)/D(k) with P(k) = 120k^2+151k+47 and                         *)
-(*   D(k) = (8k+1)(2k+1)(8k+5)(4k+3) equals the machine carrier c k at the  *)
-(*   data level (run-3 witness X-A, the nmath-operate-20261207 two-layer    *)
-(*   gate check script); the   *)
-(*   pins a0_pin and a1_pin lock the k = 0 and k = 1 values (the k = 0      *)
-(*   term is part of the carrier: omitting it desyncs the digit gate).      *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913;   *)
-(*   pn10_COMMON_DATA.md; c1-transfer-refine.md section 2.4 (the two        *)
-(*   constants coexist and are never mixed in one derivation chain: the     *)
-(*   adopted C-RL1-prime form 1/(64*(n+1)^2) is quoted here, the W3 form    *)
-(*   121/(7680*n^2) stays the certified reference face, and the flip        *)
-(*   safety is carried by the dominance bridge D2').                       *)
-(* Constructivity: Zero assumption imports, Set-carried statement faces only            *)
-(*   (QeqS/QleS over Q), proofs end Defined, no classical machinery.        *)
-(* Build:          python gate_recipe.py pn10_dual_layer_face to1assembly   *)
-(*   (coqc -native-compiler no -bytecode-compiler yes -q -Q sandbox "").    *)
+(* Dependencies.   C0_SetOrderQ, pn0_carrier_toolbox, pn3_atan_series,      *)
+(*   pn3_bbp_formula, pn_w3_alpha, pn_w3_beta, pn_w3_gamma, pn_w3_delta,    *)
+(*   transfer_bd_crl1p, rl1p_le_w3; Stdlib Bool, PeanoNat, Arith, NArith,   *)
+(*   ZArith, QArith, Lia, List.                                             *)
+(* Source routing: certified inputs = transfer_bd_crl1p (the C-RL1-prime    *)
+(*   bound), rl1p_le_w3 (the dominance bridge), pn_w3_beta (the BBP window  *)
+(*   weight c), pn_w3_gamma (eps_trunc), pn_w3_delta (eps_bd, the W3        *)
+(*   reference form), pn3_bbp_formula (q16), pn3_atan_series (natQ, the     *)
+(*   Set-face bridges); pn10_COMMON_DATA.md section 1 pins the notation and the a0/a1 pins (the k = 0 term is part of the carrier). *)
+(* References.  Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913; pn10_COMMON_DATA.md; c1-transfer-refine.md section 2.4 (the two constant forms coexist and are never mixed in one derivation chain). *)
+(* Constructivity. Zero assumption imports, Set-carried statement faces only (QeqS/QleS over Q), proofs end Defined, no classical machinery. *)
+(* Build.  python gate_recipe.py pn10_dual_layer_face to1assembly (coqc -native-compiler no -bytecode-compiler yes -q -Q sandbox ""). *)
 (* ========================================================================= *)
 
 Require Import C0_SetOrderQ pn0_carrier_toolbox pn3_atan_series pn3_bbp_formula pn_w3_alpha pn_w3_beta pn_w3_gamma pn_w3_delta transfer_bd_crl1p rl1p_le_w3.
@@ -44,9 +34,9 @@ From Stdlib Require Import Bool PeanoNat Arith NArith ZArith QArith Lia List.
 
 Open Scope Q_scope.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  q16 helper bridges (positivity, nonzero, succ law)     *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Lemma q16_pos : forall K : nat, QltS 0 (q16 K).
 Proof.
@@ -78,9 +68,9 @@ Proof.
   intro K. apply qeqS_intro. reflexivity.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  The rational layer carrier with the k = 0 term         *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 (* I_0 = a_0 (the BBP k = 0 term is carried), I_{n+1} = 16*I_n + a_{n+1} *)
 (* (pn10_COMMON_DATA.md:13; run-3 lesson E3: the k = 0 seed is a_0 and   *)
@@ -104,10 +94,10 @@ Proof. vm_compute. reflexivity. Defined.
 Lemma a1_pin : QeqS (c 1) (318 # 2457).
 Proof. vm_compute. reflexivity. Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  D1: the tail split identity (eps_{n+1} = 16 eps_n -    *)
 (* a_{n+1} in machine form on the certified truncated tail)           *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 (* Division-transfer bridge: multiplying a q16 (S K) denominator by 16  *)
 (* drops the divisor one level.  Rewrites only, no ring over inverses.  *)
@@ -165,10 +155,10 @@ Proof.
     unfold Qminus. ring.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  D2: the transfer bound in the adopted C-RL1-prime      *)
 (* form, consumed from the certified f3 leaf [certified input]        *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Definition eps_bd_crl1p (n L : nat) : Q := eps_trunc n L + rem_bd n L.
 
@@ -186,9 +176,9 @@ Proof.
   intros n Hn. exact (rl1p_le_w3 n Hn).
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  D3: recurrence duality of the extended coordinate pair *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Theorem D3_recurrence_duality : forall (n L : nat),
   QeqS (I_rec (S n) + eps_trunc (S n) L)
@@ -201,10 +191,10 @@ Proof.
   unfold Qminus. ring.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  D4: the certified gap die-off (the remainder bound     *)
 (* dies geometrically in the truncation depth)                        *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 Theorem D4_gap_dieoff : forall (n L : nat), (1 <= n)%nat ->
   QleS (rem_bd n (S L) * q16 1) (rem_bd n L).
@@ -240,9 +230,9 @@ Proof.
         -- lia.
 Defined.
 
-(* ----------------------------------------------------------------- *)
+(* -- *)
 (* Section G.  Witness computation rows (o1 closer recast, additive)  *)
-(* ----------------------------------------------------------------- *)
+(* -- *)
 
 (* The rows below carry the recast witness computation face required by *)
 (* the value gate: concrete first values of the rational layer and of   *)

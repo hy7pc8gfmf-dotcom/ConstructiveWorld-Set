@@ -2,7 +2,7 @@
 (* Leaf:           pn5cs_certificates.v  -- layer 3 of 5 of the certified    *)
 (* discrepancy statistics engine (leaf decomposition of                      *)
 (* pn5_certified_stats.v, monolith kept read-only).                          *)
-(* Mission:        Error certificate trio: certified rational reference extractor  *)
+(* Mission.        Error certificate trio: certified rational reference extractor  *)
 (*                 (HexQSource hexFloorZ hexDigitRaw hexDigitQ srcStream), reconstruction  *)
 (*                 brackets (hexFloorZ_zbracket _window _bracket _succ_split  *)
 (*                 _agree_of_digits), fixed-precision window-verdict uniqueness  *)
@@ -11,10 +11,12 @@
 (*                 win_verdict_agree StreamCert srcStream_cert), geometric tail plus mu  *)
 (*                 bound in one explicit Q statement (window_geo_close window_mu_bound  *)
 (*                 window_geo_mu_twoinone demo_src).                         *)
-(*                 Deps: pn5cs_base (one-way). Monolith lines 1328-1721, 1723-1883.  *)
+(* Dependencies.   pn5cs_base (one-way). Monolith lines 1328-1721, 1723-1883.  *)
 (* Source:         Verbatim transfer; monolith line ranges are               *)
 (* recorded in the Mission and Dependencies lines above.                     *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Every audited statement is expected to print verdict      *)
+(*                 Closed under the global context.                          *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (* -q -Q <sandbox root> "" pn5cs_certificates.v                              *)
 (* Status:         Monolith never compiled; this leaf's first gate           *)
 (* records rc and the first error verbatim; proof bodies are                 *)
@@ -33,7 +35,7 @@ Ltac qcrossh H :=
 Require Import pn5cs_base.
 
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section G.  Local minimal certified extractor and window faces    *)
 (*                                                                   *)
 (* pn3_hex_extractor.v is absent from this sandbox; the engine is     *)
@@ -43,7 +45,7 @@ Require Import pn5cs_base.
 (* rational source, with the unique window lemma (reconstruction     *)
 (* brackets) and the fixed-precision window verdict uniqueness.       *)
 (* A downstream certified extractor plugs in through StreamCert.      *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Record HexQSource : Set := mkHexQSource {
   hqs_num : Z;
@@ -428,7 +430,7 @@ Proof.
     apply nateqS_intro. lia.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section H.  Geometric tail face and mu upper bound face           *)
 (*                                                                   *)
 (* Two-in-one explicit Q certificate: agreement of the first w hex    *)
@@ -436,7 +438,7 @@ Defined.
 (* |val_s - val_t| * 16^w < 1), and under the irrationality-window    *)
 (* premise c <= |val_s - p/q| * q^mu the agreeing rational must have  *)
 (* denominator bounded by the mu window: c * 16^w < q^mu.             *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Theorem window_geo_close : forall (s t : HexQSource) (w : nat),
   (forall n : nat, (n < w)%nat -> ZeqS (hexDigitRaw s n) (hexDigitRaw t n)) ->

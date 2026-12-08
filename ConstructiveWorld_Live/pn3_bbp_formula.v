@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        The BBP series face for the third layer, in pure Q: the   *)
+(* Mission.        The BBP series face for the third layer, in pure Q: the   *)
 (*                 residue series S_j = sum_k 16^(-k)/(8k+j) for j = 1, 4,   *)
 (*                 5, 6; the combination B = 4*S1 - 2*S4 - S5 - S6 with      *)
 (*                 explicit Q brackets of width converging to zero           *)
@@ -11,12 +11,12 @@
 (*                 conditional interface bbp_pi4_conditional_agreement       *)
 (*                 transferring the eps-N agreement with the Machin face     *)
 (*                 of pn3_atan_series under its stated numerical premise.    *)
-(* Dependencies:   C0_SetOrderQ; pn3_atan_series (atan_part, sgn, qpow_nat,  *)
+(* Dependencies.   C0_SetOrderQ; pn3_atan_series (atan_part, sgn, qpow_nat,  *)
 (*                 natQ and Qabs toolkits); Stdlib Bool, PeanoNat, NArith,   *)
 (*                 ZArith, QArith, Qabs, Qminmax, Lia, Lqa.                  *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913     *)
+(* References.     Bailey-Borwein-Plouffe, Math. Comp. 66 (1997) 903-913     *)
 (*                 (the base-16 spigot series for pi).                       *)
-(* Constructivity: Zero assumption imports; statement faces are QleS/QltS/QeqS and       *)
+(* Constructivity. Zero assumption imports; statement faces are QleS/QltS/QeqS and       *)
 (*                 QleS/QltS/QeqS and prod over Set; symbolic induction      *)
 (*                 over nat-indexed Q recursions; closed numeric segments    *)
 (*                 discharged by vm_compute on small indices only.  The      *)
@@ -25,7 +25,7 @@
 (*                 the explicit numerical premise of                         *)
 (*                 bbp_pi4_conditional_agreement, so the theorem set         *)
 (*                 remains unconditional and premise-free.  All proofs Defined.*)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox root> "" pn3_bbp_formula.v                  *)
 (* ========================================================================= *)
 
@@ -34,9 +34,9 @@ From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia L
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  Powers of 16, natQ scaling, constant premises          *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition q16 (K : nat) : Q := qpow_nat (16#1) K.
 
@@ -181,9 +181,9 @@ Proof.
   lra.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  The residue series S_j and its tail bounds             *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint bbp_S (j K : nat) : Q :=
   match K return Q with
@@ -352,10 +352,10 @@ Proof.
     + exact (bbp_seg_le j K (J - K) Hj).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  Integer harmonic sum and the mixed geometric-times-    *)
 (*   harmonic tail bound                                              *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint harm_sum (K : nat) : Q :=
   match K return Q with
@@ -641,9 +641,9 @@ Proof.
                     (qleS_imp _ _ Hhseg))).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  The combination B and the main eps-N theorem           *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition bbp_B (K : nat) : Q :=
   4 * bbp_S 1 K - 2 * bbp_S 4 K - bbp_S 5 K - bbp_S 6 K.
@@ -779,9 +779,9 @@ Proof.
       pose proof (qleS_imp _ _ IH) as E. lra.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  The combination B and the main eps-N theorem           *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma bbp_B_tail : forall (K J : nat), (K <= J)%nat ->
   QleS (Qabs (bbp_B J - bbp_B K)) (bbp_width K).
@@ -836,9 +836,9 @@ Proof.
       * exact (bbp_width_posS K).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  The 16-adic coefficient face for the atan(1/2) series  *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint bbp_half_face (K : nat) : Q :=
   match K return Q with
@@ -936,9 +936,9 @@ Proof.
     ring.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section G.  The conditional eps-N agreement with the Machin face    *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 (* Explicit transfer interface.  The numerical premise                    *)
 (* |B_K0 - pi4_part K0| small together with the width premise is the      *)
@@ -974,9 +974,9 @@ Proof.
     lra.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section H.  Closed numeric instances (small indices only)           *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma bbp_S_1_2_val : QeqS (bbp_S 1 2) (39449#39168).
 Proof. apply qeqS_intro. vm_compute. reflexivity. Defined.

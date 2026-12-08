@@ -1,17 +1,17 @@
 (* ========================================================================= *)
-(* Mission:        V-C0-2 uniform star-discrepancy modulus EquidistModulus,  *)
+(* Mission.        V-C0-2 uniform star-discrepancy modulus EquidistModulus,  *)
 (*                 digit-frequency modulus NormalModulus, binary counting    *)
 (*                 count_lt/count_lt_acc/count_word, QOrbitOk carrier,       *)
 (*                 grid-to-star and star-to-interval conversions, and the    *)
 (*                 normality-to-equidistribution proxy bridge.               *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream.                                           *)
-(* References:     ConstructiveWorld-Set architecture spec v1.0 (V-C0-2,     *)
+(* References.     ConstructiveWorld-Set architecture spec (V-C0-2,          *)
 (*                 section 2.1 verbatim carrier signatures).                 *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
 (*                 Obj.magic, all definitions and proofs Defined.            *)
-(* Build:          coqc C0_EquidistNormal.v                                  *)
+(* Build.          coqc C0_EquidistNormal.v                                  *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -189,7 +189,7 @@ Proof.
   - exfalso. rewrite Hz in E. rewrite Qeq_bool_refl in E. discriminate E.
 Defined.
 
-(* --- Binary counting: canonical face, tail-recursive face, word face --- *)
+(* -- Binary counting: canonical face, tail-recursive face, word face -- *)
 
 Definition count_lt (u : N -> Q) (N0 : N) (t : Q) : N :=
   N.peano_rect (fun _ => N) 0%N
@@ -372,7 +372,7 @@ Lemma count_word_sum_succ : forall b x W N0 L f,
        ((count_word_sum b x W N0 L f + count_word b x W N0 L f)%N).
 Proof. intros b x W N0 L f. apply peano_count_split. Defined.
 
-(* --- Verbatim spec 2.1 carriers: QOrbitOk / EquidistModulus / NormalModulus --- *)
+(* -- Verbatim spec 2.1 carriers: QOrbitOk / EquidistModulus / NormalModulus -- *)
 
 Record QOrbitOk (u : N -> Q) : Set := mkQOrbitOk {
   qo_ge0 : forall n : N, QleS 0 (u n);
@@ -414,7 +414,7 @@ Proof.
     goal_NeqS_eq P.
 Defined.
 
-(* --- Cumulative word-frequency discrepancy: |Sum_{w<f}(freq - 1/b^L)| <= f*eps --- *)
+(* -- Cumulative word-frequency discrepancy: |Sum_{w<f}(freq - 1/b^L)| <= f*eps -- *)
 
 Lemma count_word_sum_disc : forall (b : N) (x : QReal)
   (W : NonBadicWitness b x) (NM : NormalModulus b x W) (N0 L f : N) (eps : Q),
@@ -512,7 +512,7 @@ Proof.
       apply Qle_bool_iff in Hc. rewrite Hc in Eqg. discriminate Eqg.
 Defined.
 
-(* --- Tracking bridge: count_lt on grid points equals cumulative word sums --- *)
+(* -- Tracking bridge: count_lt on grid points equals cumulative word sums -- *)
 
 Lemma track_word_lt : forall (b : N) (x : QReal) (W : NonBadicWitness b x)
   (u : N -> Q)

@@ -1,7 +1,7 @@
 (* ========================================================================= *)
 (* F_d3_2_extinction_sharp.v                                                 *)
-(* Mission:        d3 mirror shape-A2 face: the SHARP window-extinction      *)
-(*                 index per the R10 ruling.  For a tail sequence T_n        *)
+(* Mission.        d3 mirror shape-A2 face: the SHARP window-extinction      *)
+(*                 index per the sharp ruling.  For a tail sequence T_n      *)
 (*                 satisfying the C-RL1' consumption slot                    *)
 (*                 T_n * 64*(n+1)^2 < Td_n, the window read                  *)
 (*                 Ewin W j = floor(16^W * T_(j+1)) vanishes whenever        *)
@@ -10,16 +10,20 @@
 (*                 identity 16^W = 64 * 2^(4W-6) = 64 * (2^(2W-3))^2.       *)
 (*                 The old "first zero 511" datum is forbidden; the first    *)
 (*                 zero is 510 at W = 6 (machine-pinned).                    *)
+(* Dependencies.   C0_SetOrderQ, pn0_carrier_toolbox; Stdlib Bool,          *)
+(*                 PeanoNat, NArith, ZArith, QArith, Lia, Extraction.       *)
 (* Statement faces: NeqS/BoolEq over N, NatLeS guards, Z slot premises; no  *)
 (*                 Coq.Reals, no bare Prop on statement faces, W kept       *)
 (*                 parametric (no giant numeric literals in statements).    *)
-(* Source routing: R10 sharp form = SHARED-20261206.md:40; slot form =      *)
+(* Source routing: sharp form = SHARED.md:40; slot form =                   *)
 (*                 d3-mirror-contraction.md:47-51 (A2 sharpness witness     *)
 (*                 machine checks); Z-window pattern = pn3_hex_extractor.   *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes          *)
-(*                 -Q D:/ComplexAnalysis/attn/pinormal-20261204 ""          *)
+(* Constructivity. Every audited statement is expected to print verdict     *)
+(*                 Closed under the global context.                         *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes          *)
+(*                 -Q D:/ComplexAnalysis/attn/pinormal- ""          *)
 (*                 F_d3_2_extinction_sharp.v                                *)
-(* Registration:   wave nmath-exec-20261206 ticket f2 leaf 2; consumes      *)
+(* Registration:   wave nmath-exec- ticket f2 leaf 2; consumes      *)
 (*                 C0_SetOrderQ + pn0_carrier_toolbox (green, FRESH).       *)
 (* ========================================================================= *)
 
@@ -215,7 +219,7 @@ Defined.
 Lemma TnC_nonneg : forall n : nat, (0 <= TnC n)%Z.
 Proof. intro n. unfold TnC. lia. Defined.
 
-(* R10 first-zero witness: extinction exactly at j = 2^(2W-3) - 2 = 510    *)
+(* Sharp first-zero witness: extinction exactly at j = 2^(2W-3) - 2 = 510      *)
 (* for W = 6 (machine-computed on the concrete slot-consistent tail).     *)
 Lemma first_zero_W6 : NeqS (EwinC 6 510) 0%N.
 Proof. vm_compute. reflexivity. Defined.

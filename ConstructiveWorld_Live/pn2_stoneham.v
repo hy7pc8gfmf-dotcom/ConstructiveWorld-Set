@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Stoneham constant alpha_{2,3} = sum_{k>=1} 1/(3^k 2^(3^k)) *)
+(* Mission.        Stoneham constant alpha_{2,3} = sum_{k>=1} 1/(3^k 2^(3^k)) *)
 (*                 dynamical-system engine leaf.  Part 1: partial-sum        *)
 (*                 carrier s : nat -> Q built from N.pow powers, with the    *)
 (*                 double-exponential gap (denominator multiplier 2^(2*3^k)) *)
@@ -11,21 +11,21 @@
 (*                 proven equidistribution-to-normality key bridge, and the  *)
 (*                 deep Stoneham normality core registered as an explicit    *)
 (*                 uninhabited open-goal type (never claimed closed).        *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C0_EquidistNormal.                       *)
-(* References:     Stoneham, Acta Arith.: alpha_{b,c} = sum 1/(c^k b^(c^k)); *)
+(* References.     Stoneham, Acta Arith.: alpha_{b,c} = sum 1/(c^k b^(c^k)); *)
 (*                 Bailey, Borwein, Crandall: "Normal numbers" line (Math.   *)
 (*                 Comp. / Experimental Math.): base-2 normality of         *)
 (*                 alpha_{2,3} via orbit equidistribution; Bailey, Crandall: *)
 (*                 Experimental Math. 10, 191-206 (dynamical normality       *)
 (*                 reduction).  The open goal below is exactly their deep    *)
 (*                 analytic core and is registered, not discharged.          *)
-(* Constructivity: Zero assumption imports, zero Admitted/Abort, zero Prop statement     *)
+(* Constructivity. Zero assumption imports, zero Postulated/Abort, zero Prop statement     *)
 (*                 faces, zero Obj.magic; all proofs and definitions         *)
 (*                 Defined.; the open goal is a Set type with no inhabitant  *)
 (*                 provided, documented as open.                             *)
-(* Build:          coqc -Q <sandbox root> "" pn2_stoneham.v                  *)
+(* Build.          coqc -Q <sandbox root> "" pn2_stoneham.v                  *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
@@ -36,9 +36,9 @@ Require Import pn0_carrier_toolbox.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 0. Local verdict-unpacking helpers (same style as the C0 leaves)          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Ltac hyp_Zeq H P :=
   match type of H with
@@ -261,9 +261,9 @@ Proof.
   goal_QleS_from P.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Series carrier: terms, partial sums, geometric gap, explicit tail      *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Z-side building blocks: 3^k and 2^(3^k), both via N.pow. *)
 Definition sP3 (k : N) : Z := Z.of_N (N.pow 3 k).
@@ -882,10 +882,10 @@ Defined.
 Definition stoneham_alpha : QReal :=
   mkQReal stoneham_sumN stoneham_alpha_cauchy.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Orbit mechanics: x_{n+1} = (2*x_n + r/s) mod 1 on Q, and the           *)
 (*    Stoneham BBP-type shift identity                                       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Generic Bailey-Crandall-form step with a rational injection r/s. *)
 Definition bc_kick (r s : N -> Q) (n : N) : Q := r n / s n.
@@ -1027,10 +1027,10 @@ Proof.
     exact (QeqS_trans _ _ _ H5 H6).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Statement face: IsNormalWithModulus, the equidistribution bridge,      *)
 (*    and the open-goal registration                                         *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Cylinder counter: n < N0 with lo <= u(n) < hi, in C0 counting style. *)
 Definition cyl_count (u : N -> Q) (N0 : N) (lo hi : Q) : N :=
@@ -1253,9 +1253,9 @@ Proof.
     goal_QleS_from Pfin.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Open-goal registration face                                            *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Carrier predicate pinning u to the Stoneham doubling orbit: for every
    shift n and every truncation depth K the torus distance from u(n) to the

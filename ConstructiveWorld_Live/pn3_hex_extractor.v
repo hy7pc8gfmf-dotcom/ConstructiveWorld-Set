@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* pn3_hex_extractor.v                                                       *)
-(* Mission:        Mint the extractable hexadecimal digit-extractor leaf     *)
+(* Mission.        Mint the extractable hexadecimal digit-extractor leaf     *)
 (*                 for the BBP series face.  hexDigitAt computes the n-th    *)
 (*                 hexadecimal digit of the BBP value in Z and nat           *)
 (*                 arithmetic only: every BBP term is carried through a      *)
@@ -8,12 +8,12 @@
 (*                 bounded discarded tail, with the residual window margin   *)
 (*                 certifying that the digit decision inside the window is   *)
 (*                 unique, with no Q division ambiguity in the code path.    *)
-(* Dependencies:   C0_SetOrderQ, pn3_atan_series (arctan-series face),       *)
+(* Dependencies.   C0_SetOrderQ, pn3_atan_series (arctan-series face),       *)
 (*                 pn3_bbp_formula (BBP series face); Stdlib ZArith,         *)
 (*                 QArith, Lia, Lqa.                                         *)
-(* References:     Bailey, Borwein, Plouffe, Math. Comp. 66 (1997),          *)
+(* References.     Bailey, Borwein, Plouffe, Math. Comp. 66 (1997),          *)
 (*                 903-913; Machin (1706).                                   *)
-(* Constructivity: The extraction code path of hexDigitAt is built from      *)
+(* Constructivity. The extraction code path of hexDigitAt is built from      *)
 (*                 structural fixpoints on nat over Z and nat only: powers   *)
 (*                 of sixteen, the per-index window weight, the running      *)
 (*                 window numerator and denominator, and one final Z.div     *)
@@ -22,7 +22,7 @@
 (*                 the build step.  Window nonnegativity and the unique      *)
 (*                 decision window are proved as theorems; the first         *)
 (*                 twelve digits are pinned by closed vm_compute decisions.  *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox root> "" pn3_hex_extractor.v                *)
 (*                 Separate Extraction hexDigitAt.                           *)
 (*                 Scan the produced .ml for Obj.magic; expected count zero. *)
@@ -32,7 +32,7 @@ Require Import C0_SetOrderQ pn3_atan_series pn3_bbp_formula.
 From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa.
 From Stdlib Require Import Extraction.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  The Z-scaled window arithmetic                        *)
 (*                                                                    *)
 (*   Every quantity of the extraction lives in Z.  pow16z k is        *)
@@ -44,7 +44,7 @@ From Stdlib Require Import Extraction.
 (*   16^j * D j.  denBz K is the running product of the first K term   *)
 (*   denominators; numBz K m is the numerator of 16^m times the        *)
 (*   K-term BBP window sum over the common denominator denBz K.        *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint pow16z (k : nat) : Z :=
   match k return Z with
@@ -128,7 +128,7 @@ Proof.
     lia.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  The extractor and its unique decision window           *)
 (*                                                                    *)
 (*   hexDividend n and hexDivisor n are the Z numerator and           *)
@@ -141,7 +141,7 @@ Defined.
 (*   the digit window 0 .. 15, and any natural decision d with        *)
 (*   16 * d <= dividend < 16 * (d + 1) must equal the extracted       *)
 (*   quotient, so the window decides the digit uniquely.              *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition hexDividend (n : nat) : Z := numBz (n + 15) (n - 1).
 
@@ -213,14 +213,14 @@ Proof.
 Defined.
 
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  The first twelve digits of the BBP face                *)
 (*                                                                    *)
 (*   pi = 3.243F6A8885A3... : the pinned decisions below compute      *)
 (*   hexDigitAt 1 through hexDigitAt 12 by vm_compute and close by    *)
 (*   reflexivity; the unique-window theorem above certifies that      *)
 (*   each computed value is the unique decision inside its window.    *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma hexDigitAt_1 : hexDigitAt 1 = 3%nat.
 Proof. vm_compute. reflexivity. Defined.
@@ -258,7 +258,7 @@ Proof. vm_compute. reflexivity. Defined.
 Lemma hexDigitAt_12 : hexDigitAt 12 = 10%nat.
 Proof. vm_compute. reflexivity. Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  The extraction verdict                                 *)
 (*                                                                    *)
 (*   Separate Extraction below materializes the OCaml code path of    *)
@@ -266,7 +266,7 @@ Proof. vm_compute. reflexivity. Defined.
 (*   Obj.magic; the expected count is zero, certifying that the       *)
 (*   extracted digit decision runs on the plain Z and nat code path   *)
 (*   of the window arithmetic above.                                  *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Separate Extraction hexDigitAt.
 

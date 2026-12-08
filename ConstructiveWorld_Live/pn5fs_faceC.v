@@ -1,22 +1,22 @@
 (* ========================================================================= *)
-(* Mission:        The periodic-repetition structure face: if the window     *)
+(* Mission.        The periodic-repetition structure face: if the window     *)
 (*                 word w repeats at every position N + i*L for i < K, the   *)
 (*                 orbit hits the rational with denominator b^N * (b^L - 1)  *)
 (*                 and numerator built from w, within radius 2 / b^(N+K*L),  *)
 (*                 so the repetition span obeys a linear size bound in       *)
 (*                 exact N-form.                                             *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness,               *)
 (*                 pn5fs_base, pn5fs_unified.                                *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_faceC.v                        *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -32,9 +32,9 @@ Require Import pn5fs_unified.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* The Periodic-Repetition Structure Face                                    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition faceC_repeat (b : N) (x : QReal) (W : NonBadicWitness b x)
          (N0 L K w : N) : Set :=
@@ -739,9 +739,9 @@ Proof.
   exact Hres.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions faceC_repeat_struct_hit.
 Print Assumptions faceC_forbidden.

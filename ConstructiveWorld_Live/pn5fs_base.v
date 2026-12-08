@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Shared foundation of the forbidden digit-structure        *)
+(* Mission.        Shared foundation of the forbidden digit-structure        *)
 (*                 package in leaf form: the hit criterion struct_hit, the   *)
 (*                 denominator-growth lemma qpow_base_bound, the             *)
 (*                 depth-to-precision conversion qpow2_neg_lt_inv_bpow, the  *)
@@ -7,17 +7,17 @@
 (*                 decomposition lemma word_window, numeral injection        *)
 (*                 bridges, and auxiliary reciprocal-cancellation lemmas.    *)
 (*                 Every other pn5fs leaf builds on this one.                *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness                *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_base.v                         *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -43,9 +43,9 @@ Ltac goal_NleS_from H :=
       | exfalso; apply N.leb_le in H; rewrite H in Eqg; discriminate Eqg]
   end.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Numeral Injection Bridges and Local Reflexivity                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma inject_one_Q : QeqS (inject_Z (Z.of_N 1%N)) 1%Q.
 Proof. exact (booleq_refl true). Defined.
@@ -53,9 +53,9 @@ Proof. exact (booleq_refl true). Defined.
 Lemma inject_two_Q : QeqS (inject_Z (Z.of_N 2%N)) (2 # 1)%Q.
 Proof. exact (booleq_refl true). Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* The Hit Criterion and Denominator Growth                                  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* The hit criterion: at precision k the rational p/q approximates x to     *)
 (* within radius rho, in the same error shape that DiophSep bounds from     *)
@@ -207,9 +207,9 @@ Proof.
   goal_QltS_from Hprop.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* The Shared Window Lemma                                                   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* The shifted-orbit defect: b^n * x_k minus the scaled floor at depth n.    *)
 Definition orbit_shift (b : N) (x : QReal) (W : NonBadicWitness b x) (k n : N) : Q :=
@@ -372,9 +372,9 @@ Proof.
   reflexivity.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions qpow_base_bound.
 Print Assumptions qpow2_neg_lt_inv_bpow.

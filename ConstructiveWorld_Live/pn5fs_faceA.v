@@ -1,22 +1,22 @@
 (* ========================================================================= *)
-(* Mission:        The long-run structure face: a constant word of length L  *)
+(* Mission.        The long-run structure face: a constant word of length L  *)
 (*                 at start M pins the orbit to a rational target of         *)
 (*                 denominator b^M, so runs of zeros and runs of maximal     *)
 (*                 digits b-1 are forbidden by a finite irrationality        *)
 (*                 measure, in both the linear first-layer form and the      *)
 (*                 sharper end-form bounds.                                  *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness,               *)
 (*                 pn5fs_base, pn5fs_unified.                                *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_faceA.v                        *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -32,9 +32,9 @@ Require Import pn5fs_unified.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* The Long-Run Structure Face (Bridge to the First-Layer Theorems)          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* A constant word of length L at start M pins x to the rational p/b^M       *)
 (* within 1/b^(M+L); this is exactly the hit criterion.                      *)
@@ -192,9 +192,9 @@ Proof.
   exact (run_of_maxdigits_bound b x W nu c0 N_end L Hb Hnu Hc0 Hsep HL Hrun).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions faceA_run_struct_hit.
 Print Assumptions faceA_zeros_forbidden.

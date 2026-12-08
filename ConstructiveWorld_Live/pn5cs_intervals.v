@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Q interval algebra for the engine statistics: explicit    *)
+(* Mission.        Q interval algebra for the engine statistics: explicit    *)
 (*                 [0,1] bounds for frequencies, the deviation bound         *)
 (*                 1 - 16^(-L) for block deviations and the star             *)
 (*                 discrepancy, the unit bound for grid deviations, the      *)
@@ -8,15 +8,15 @@
 (*                 remainder faces of digit, block, and grid frequencies,    *)
 (*                 and the triangle-shift faces devBlock_shift,              *)
 (*                 devGrid_shift, starDev_remainder, fullDev_remainder.      *)
-(* Dependencies:   pn5cs_counts (counters, statistics, count faces);         *)
+(* Dependencies.   pn5cs_counts (counters, statistics, count faces);         *)
 (*                 pn5cs_base (carrier bridges, powers of sixteen);          *)
 (*                 C0_SetOrderQ; Stdlib Bool, PeanoNat, NArith, ZArith,      *)
 (*                 QArith, Qabs, Qminmax, Lia, Lqa, List.                    *)
-(* References:     Geometric-series remainder estimates for frequency       *)
+(* References.     Geometric-series remainder estimates for frequency       *)
 (*                 drift; triangle inequality for absolute value.            *)
-(* Constructivity: Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
+(* Constructivity. Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
 (*                 All proofs end in Defined.                                *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <project root> "" pn5cs_intervals.v                  *)
 (* ========================================================================= *)
 
@@ -25,9 +25,9 @@ Require Import C0_SetOrderQ pn5cs_base pn5cs_counts.
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  Q interval algebra for frequencies and remainders     *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma freqDigit_bounds : forall (dAt : nat -> nat) (K d : nat),
   (0 < K)%nat ->

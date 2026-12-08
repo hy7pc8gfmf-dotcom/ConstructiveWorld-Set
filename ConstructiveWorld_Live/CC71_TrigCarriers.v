@@ -1,6 +1,6 @@
 (* ========================================================================= *)
-(* Ticket:         J-wave POST-20261208, seat ps2-cast-trig, cast item cc7-1. *)
-(* Mission:        Single-leaf carrier cast for the three keyed carriers      *)
+(* Ticket:         J-wave POST-, seat ps2-cast-trig, cast item cc7-1. *)
+(* Mission.        Single-leaf carrier cast for the three keyed carriers      *)
 (*                 M2SQ / MuInfSq / ProdM2 of the PCLS-v2 check face, riding  *)
 (*                 a 2^96 fixed-point sin/cos scale and the pure-loop phase   *)
 (*                 canon n_k = (P/g) * 16^(-k) mod M (R-1 reduced form), with *)
@@ -10,16 +10,16 @@
 (*                 square-grade carriers M2SQ / MuInfSq / ProdM2; the three   *)
 (*                 byte-anchor driver theorems; extraction and assumption     *)
 (*                 audit faces.                                               *)
-(* Source routing: carrier form template C0_SetOrderQ.v (pinormal-20261204);  *)
+(* Source routing: carrier form template C0_SetOrderQ.v (pinormal-);  *)
 (*                 frozen kernel tt_core.py (md5 0b40b0648facd1ab6bcdb0a0aa00 *)
 (*                 e47e, measured values in ps2_cast_trig_anchor_out.json);   *)
-(*                 SHARED-POST-20261208.md section 0 (phase canon, R-1) and   *)
+(*                 SHARED-POST-.md section 0 (phase canon, R-1) and   *)
 (*                 section 2 seat row cc7-1; cc7-pclsv2.md GAP-[SCHED]-1.     *)
-(* Dependencies:   Rocq Stdlib only (Bool, PeanoNat, PArith, NArith, ZArith,  *)
+(* Dependencies.   Rocq Stdlib only (Bool, PeanoNat, PArith, NArith, ZArith,  *)
 (*                 QArith, Qpower, Qabs, Qround, Qminmax, Lia, Lqa).          *)
-(* Constructivity: Zero assumption imports, zero Prop statements, zero Reals, zero        *)
+(* Constructivity. Zero assumption imports, zero Prop statements, zero Reals, zero        *)
 (*                 vm casts, all definitions and proofs Defined.              *)
-(* Build:          coqc CC71_TrigCarriers.v (thermal-wrapped, one process).   *)
+(* Build.          coqc CC71_TrigCarriers.v (thermal-wrapped, one process).   *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PeanoNat PArith NArith ZArith QArith Qpower Qabs Qround Qminmax Lia Lqa.
@@ -27,9 +27,9 @@ From Stdlib Require Import Extraction.
 
 Open Scope Z_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 1. Monomorphic boolean reflection carrier (C0 form, lines 21-49). *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Inductive BoolEq (x : bool) : bool -> Set :=
 | booleq_refl : BoolEq x x.
@@ -40,11 +40,11 @@ Definition BoolEq_dec (b : bool) : sum (BoolEq b true) (BoolEq b false) :=
   | false => inr (booleq_refl false)
   end.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 2. The 2^96 fixed-point scale. The decimal literal is the value   *)
 (* measured from the frozen kernel (ps2_cast_trig_anchor_out.json); the      *)
 (* equality with 2^96 is closed inside the kernel by computation.            *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition SCz : Z := 79228162514264337593543950336.
 Definition SCzPow : Z := (2 ^ 96)%Z.
@@ -58,13 +58,13 @@ Proof. exact (booleq_refl true). Defined.
 Theorem SCz_pos : ZleS 0 SCz.
 Proof. exact (booleq_refl true). Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 3. Quart-turn sin/cos carriers on the fixed-point scale. The      *)
 (* domain of the driver face is the non-negative quart grid num = 0,1,2      *)
 (* (turns e(0), e(1/4), e(1/2)); larger domains are a downstream ticket.     *)
 (* The values at grid points are exact integers (sin and cos at quarter-turn *)
 (* multiples are 0 or plus/minus one), carried on the SCz scale.             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition QuartSin (num : Z) : Z :=
   if Z.eqb (Z.modulo num 2) 0
@@ -76,11 +76,11 @@ Definition QuartCos (num : Z) : Z :=
   then (if Z.eqb (Z.modulo num 4) 0 then SCz else (- SCz)%Z)
   else 0.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 4. Byte-anchor driver face: the three known points measured on    *)
 (* the frozen kernel sin_cos_turns are (0, SCz), (SCz, 0), (0, -SCz); the    *)
 (* carrier values at the same points are closed equal by computation.        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Theorem Anchor_e0 :
   prod (BoolEq (Z.eqb (QuartSin 0) 0) true)
@@ -109,14 +109,14 @@ Proof.
   - exact (booleq_refl true).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 5. Pure-loop phase canon faces (R-1 reduced form n_k = (P/g) *    *)
 (* 16^(-k) mod M, g = gcd(P, D) reduced before folding). The forward 16-step *)
 (* chain PhChain16 and the inverse-step face PhNeg16 are definitional        *)
 (* carriers; the window identity (16^T = 1 mod M turning the window shift    *)
 (* into the inverse step) is an idea-grade note registered as a gap, and     *)
 (* only the clock-0 instance values are closed here (M = 15, T_0 = 1).       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition PhRed (x M : Z) : Z := Z.modulo x M.
 
@@ -152,7 +152,7 @@ Proof.
   - exact (booleq_refl true).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 6. Square-grade carriers of the PCLS-v2 check face (cc7-pclsv2    *)
 (* verdict one: the square-grade face is the exact carrier face on Q).       *)
 (* M2SQ is the squared-modulus face |mean|^2 = re^2 + im^2; ProdM2 is the    *)
@@ -160,7 +160,7 @@ Defined.
 (* squared-modulus face, carried as the explicit square-grade alias of       *)
 (* ProdM2 (the E2 product-tower identity in square grade). The fixed-point   *)
 (* scale enters through NormQ, the normalization face v / SCz.               *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Open Scope Q_scope.
 
@@ -212,17 +212,17 @@ Proof. exact (booleq_refl true). Defined.
 Theorem MuInfSq_alias_anchor : QeqS (MuInfSq AnchorM2List) (ProdM2 AnchorM2List).
 Proof. exact (booleq_refl true). Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 7. Extraction face (the .ml/.mli pair must carry zero Obj.magic). *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Extraction "CC71_TrigCarriers.ml"
   QuartSin QuartCos PhRed PhStep16 PhChain16 PhNeg16 NormQ M2SQ ProdM2 MuInfSq.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Section 8. Assumption audit face: every theorem above must report Closed  *)
 (* under the global context (counted by the gate runner).                    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions SCz_scale_ok.
 Print Assumptions SCz_pos.

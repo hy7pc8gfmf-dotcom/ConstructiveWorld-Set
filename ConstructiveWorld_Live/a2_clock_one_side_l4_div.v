@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Clock-order leaf 2 (f1, ticket NMATH-EXEC-20261206, d1    *)
+(* Mission.        Clock-order leaf 2 (f1, ticket NMATH-EXEC-, d1    *)
 (*                 recipe): the unconditional one-sided law for the clock of *)
 (*                 the rational head layer.  For every k >= 1 the lcm of the *)
 (*                 four factor orders divides the order of 16 modulo D(k):   *)
@@ -12,15 +12,15 @@
 (*                 ordD | lcm4; the law (d1 SS1.3 step 4, SHARED SS4 name    *)
 (*                 "one-sided L4 | ord_D") is lcm4 | ordD, so the canonical  *)
 (*                 face here uses ordD mod lcm4 = 0.                         *)
-(* Dependencies:   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Lia, List),  *)
+(* Dependencies.   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Lia, List),  *)
 (*                 C0_SetOrderQ (BoolEq carrier), leaf 1 (ord16b machinery). *)
-(* References:     d1-clock-structure.md SS1.3 step 4 and SS3 draft; SHARED  *)
+(* References.     d1-clock-structure.md SS1.3 step 4 and SS3 draft; SHARED  *)
 (*                 SS4 canonical name a2_clock_one_side_l4_div.              *)
-(* Constructivity: Zero assumption imports, zero Admitted, zero Coq.Reals.  Canonical    *)
+(* Constructivity. Zero assumption imports, zero Postulated, zero Coq.Reals.  Canonical    *)
 (*                 statement faces are Set-carried BoolEq and end Defined.   *)
 (*                 Supporting lemmas are Prop-face proof bridges and end Qed *)
 (*                 with this inline registration (pn0 convention).           *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" a2_clock_one_side_l4_div.v           *)
 (* ========================================================================= *)
 
@@ -30,9 +30,9 @@ Require Import a2_clock_prime_pow_lcm.
 
 Close Scope Q_scope.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 1.  Pinned numerator/denominator and the four-factor lcm    *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Definition a1P (k : nat) : nat := 120 * (k * k) + 151 * k + 47.
 Definition a1D (k : nat) : nat :=
@@ -41,9 +41,9 @@ Definition a1D (k : nat) : nat :=
 Definition lcm4 (a b c d : nat) : nat :=
   Nat.lcm (Nat.lcm (Nat.lcm a b) c) d.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 2.  Positivity, oddness, and size of D(k) (Prop bridges)    *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma mul_pos : forall x y : nat, 0 < x -> 0 < y -> 0 < x * y.
 Proof. intros [|x] [|y]; simpl; lia. Qed.
@@ -115,9 +115,9 @@ Proof.
   intros k Hk. pose proof (a1D_big k Hk) as Hb. unfold a1D in *. lia.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 3.  Each factor divides D(k) (Prop bridge)                  *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma factor_divides : forall k : nat,
   Nat.divide (8 * k + 1) (a1D k) /\
@@ -135,9 +135,9 @@ Proof.
   { exists ((8 * k + 1) * (2 * k + 1) * (8 * k + 5)). ring. }
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 4.  The canonical face: lcm4 | ord16b (a1D k)               *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Theorem a2_clock_one_side_l4_div : forall k : nat, 1 <= k ->
   BoolEq (Nat.eqb (ord16b (a1D k)

@@ -1,22 +1,22 @@
 (* ========================================================================= *)
-(* Mission:        The truncation face main theorem: when the stream window  *)
+(* Mission.        The truncation face main theorem: when the stream window  *)
 (*                 word agrees digit-by-digit with the window cut of the     *)
 (*                 rational j * b^(-m), the orbit hits the rational target   *)
 (*                 built from the scaled floor and the remainder within      *)
 (*                 radius 2 / b^(N+K), so the window position obeys a        *)
 (*                 linear size bound in exact N-form.                        *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Setoid), C0_SetOrderQ,         *)
 (*                 C0_DigitStream, pn1_runlength, pn1_witness,               *)
 (*                 pn5fs_base, pn5fs_faceB, pn5fs_unified.                   *)
-(* References:     Bugeaud, Distribution Modulo One and Diophantine          *)
+(* References.     Bugeaud, Distribution Modulo One and Diophantine          *)
 (*                 Approximation; the first-layer run-length theorems of     *)
 (*                 pn1_runlength and pn1_witness.                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, pure Set     *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
 (*                 order carriers (QleS/QltS/QeqS/ZleS/ZeqS/NleS/NltS/       *)
 (*                 NeqS), all proofs Defined.  Content is carried over       *)
 (*                 unchanged from the former single-file package.            *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes -q        *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes -q        *)
 (*                 -Q <sandbox root> "" pn5fs_faceBhit.v                     *)
 (* Comment audit:  comments all English; project slang absent; inflated      *)
 (*                 AI-flavored phrasing absent.                              *)
@@ -478,9 +478,9 @@ Proof.
   exact Hres.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* Axiom-Freedom Verification                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions faceB_match_struct_hit.
 Print Assumptions faceB_forbidden.

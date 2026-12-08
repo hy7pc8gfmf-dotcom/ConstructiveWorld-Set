@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        First-segment empirical pin over the base-16              *)
+(* Mission.        First-segment empirical pin over the base-16              *)
 (*                 Champernowne prefix: the prefix builder cnBuild with hex  *)
 (*                 length and value fuels, the pin numerator and denominator *)
 (*                 pinNum and pinDen over the power table pows16, the        *)
@@ -9,17 +9,17 @@
 (*                 the consolidated batch evaluation, the certified pin      *)
 (*                 faces, the assumption audit, and the separate extraction  *)
 (*                 of the statistics functions.                              *)
-(* Dependencies:   pn5cs_windows (certified_stats_sound, StatFace);          *)
+(* Dependencies.   pn5cs_windows (certified_stats_sound, StatFace);          *)
 (*                 pn5cs_intervals (audited remainder faces);                *)
 (*                 pn5cs_extractor (StreamCert, clamp_range);                *)
 (*                 pn5cs_counts (counters, statistics); pn5cs_base;          *)
 (*                 C0_SetOrderQ; Stdlib Bool, PeanoNat, NArith, ZArith,      *)
 (*                 QArith, Qabs, Qminmax, Lia, Lqa, List.                    *)
-(* References:     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
+(* References.     Bailey-Borwein-Plouffe, Math. Comp. 66, 903-913;          *)
 (*                 Champernowne prefix of the base-16 stream.                *)
-(* Constructivity: Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
+(* Constructivity. Zero assumption imports, zero Prop statement faces, zero Obj.magic.   *)
 (*                 All proofs end in Defined.                                *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <project root> "" pn5cs_pin.v                        *)
 (* ========================================================================= *)
 
@@ -28,7 +28,7 @@ Require Import C0_SetOrderQ pn5cs_base pn5cs_counts pn5cs_intervals pn5cs_extrac
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section J.  First-segment empirical pin                           *)
 (*                                                                   *)
 (* Data source: the base-16 Champernowne prefix.  The numbers 0, 1,   *)
@@ -39,7 +39,7 @@ Open Scope Q_scope.
 (* computed segment by segment (64 positions per segment) and the    *)
 (* interval certificates are unconditional instances of              *)
 (* certified_stats_sound.                                            *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint hexLenF (fuel k : nat) : nat :=
   match fuel with
@@ -218,7 +218,7 @@ Definition pin_stats : StatFace pinAt (64 * 64) 1%nat :=
     (ltac:(lia))
     (ltac:(lia)).
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section K.  Consolidated batch computation and count print        *)
 (*                                                                   *)
 (* One vm_compute evaluates all 64 certified segments once (let-bound*)
@@ -228,7 +228,7 @@ Definition pin_stats : StatFace pinAt (64 * 64) 1%nat :=
 (* from that single shared computation.  All totals are certified    *)
 (* equal to the engine statistics by pinDigitTotal_eq and            *)
 (* pinLtTotal_eq.                                                    *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Eval vm_compute in (snd cnPair).
 
@@ -246,7 +246,7 @@ Eval vm_compute in
      0%Q (seq 0 17)).
 
 (* Section L.  Certified pin faces and assumption audit               *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma pinDigitTotal_le : forall d : nat, NatLeS (pinDigitTotal d) (64 * 64).
 Proof.
@@ -306,9 +306,9 @@ Print Assumptions srcStream_cert.
 Print Assumptions pin_table_sound.
 Print Assumptions pin_stats.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section M.  Separate extraction of the statistics functions        *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Separate Extraction
   zpow16 npow16 pospow16 q16n q16inv qpowQ

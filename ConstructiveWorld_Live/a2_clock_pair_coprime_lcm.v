@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Clock-order leaf 3 (f1, ticket NMATH-EXEC-20261206, d1    *)
+(* Mission.        Clock-order leaf 3 (f1, ticket NMATH-EXEC-, d1    *)
 (*                 recipe): the pairwise-coprime sufficient half of the      *)
 (*                 corrected four-factor law.  When k carries no shared      *)
 (*                 prime (k not congruent 1 mod 3 and not congruent 3 mod 5  *)
@@ -10,17 +10,17 @@
 (*                 closure: four of the six pairs are coprime for every k    *)
 (*                 (linear-combination gcd route), and the two shared-prime  *)
 (*                 residue classes are exactly the coprime4B side condition. *)
-(* Dependencies:   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Arith, Lia,  *)
+(* Dependencies.   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, Arith, Lia,  *)
 (*                 List), C0_SetOrderQ (BoolEq carrier), leaf 1 (ord16b +    *)
 (*                 multiplicativity face), leaf 2 (a1D/lcm4 definitions).    *)
-(* References:     d1-clock-structure.md SS1.3 steps 3-4 and SS3 draft       *)
+(* References.     d1-clock-structure.md SS1.3 steps 3-4 and SS3 draft       *)
 (*                 (a2_coprime_pair_bounds, a2_clock_ord_lcm_four); SHARED   *)
 (*                 SS4 canonical name a2_clock_pair_coprime_lcm.             *)
-(* Constructivity: Zero assumption imports, zero Admitted, zero Coq.Reals.  Canonical    *)
+(* Constructivity. Zero assumption imports, zero Postulated, zero Coq.Reals.  Canonical    *)
 (*                 statement faces are Set-carried BoolEq and end Defined.   *)
 (*                 Supporting lemmas are Prop-face proof bridges and end Qed *)
 (*                 with this inline registration (pn0 convention).           *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" a2_clock_pair_coprime_lcm.v          *)
 (* ========================================================================= *)
 
@@ -32,9 +32,9 @@ Require Import a2_clock_one_side_l4_div.
 
 Close Scope Q_scope.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 1.  The always-coprime pair bounds (Prop bridges)           *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 (* Common divisor d of m and n with n - m = c: d divides c (n >= m). *)
 Lemma divides_sub_shift : forall d m n c : nat,
@@ -117,9 +117,9 @@ Proof.
   apply Nat.divide_1_r. exact Hd1.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 2.  The coprime4B side condition (definition face)          *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Definition coprime4B (k : nat) : bool :=
   andb (Nat.eqb (Nat.gcd (8 * k + 1) (2 * k + 1)) 1)
@@ -135,9 +135,9 @@ Proof.
   - apply Nat.eqb_eq. exact H2.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 3.  The canonical face: pairwise coprimality gives equality *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Theorem a2_clock_pair_coprime_lcm : forall k : nat, 1 <= k -> coprime4B k = true ->
   BoolEq (Nat.eqb (ord16b (a1D k))

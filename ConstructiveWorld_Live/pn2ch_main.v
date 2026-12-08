@@ -1,20 +1,20 @@
 (* ========================================================================= *)
-(* Mission:        Rational face and crown of the Champernowne development:  *)
+(* Mission.        Rational face and crown of the Champernowne development:  *)
 (*                 the N-sandwich for every digit, the explicit error term   *)
 (*                 cn_err and modulus cn_modulus, the frequency bound        *)
 (*                 cn_freq_bound, the unconditional normality theorem with   *)
 (*                 modulus champernowne_normal_with_modulus, the modulus     *)
 (*                 convergence theorem with explicit threshold, and the      *)
 (*                 certified b=2 / b=10 instances.                           *)
-(* Dependencies:   pn2ch_base + pn2ch_len + pn2ch_count + Rocq Stdlib        *)
+(* Dependencies.   pn2ch_base + pn2ch_len + pn2ch_count + Rocq Stdlib        *)
 (*                 (Bool, PArith, NArith, ZArith, QArith, Qpower, Qabs,      *)
 (*                 Qround, Qfield, Lia, Lqa) + C0_SetOrderQ +                *)
 (*                 C0_EquidistNormal (inj_div_le_S, Nle_le_NleS).            *)
-(* References:     Champernowne 1933 (C_b normal); constructive concat       *)
+(* References.     Champernowne 1933 (C_b normal); constructive concat       *)
 (*                 argument; ConstructiveWorld-Set specification.            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, zero Admitted; all proofs Defined.             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, zero Postulated; all proofs Defined.             *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn2ch_main.v                            *)
 (* ========================================================================= *)
 
@@ -501,9 +501,9 @@ Proof.
   - exact Hqi.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. Local Minimal Modulus-Normality Record                                 *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* The record is stated locally in a minimal Set form because the            *)
 (* dedicated modulus-normality leaf is not on disk yet; the QleS carrier     *)
@@ -709,9 +709,9 @@ Proof.
   - exact HZc.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 9. Base Instances (b = 2, b = 10) and Assumption Certification            *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Example cn_stream_b2_p0 : NeqS (cn_stream 2%N 0%N) 1%N.
 Proof. vm_compute. reflexivity. Defined.

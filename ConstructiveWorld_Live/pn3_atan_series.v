@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        The pure-Q arctan series face for the third layer.        *)
+(* Mission.        The pure-Q arctan series face for the third layer.        *)
 (*                 Partial sums atan_part as explicit alternating rational   *)
 (*                 sums with instances x = 1/2, 1/5, 1/239; the alternating  *)
 (*                 remainder lemma with bound x^(2K+3)/(2K+3) * 1/(1-x^2)    *)
@@ -11,12 +11,12 @@
 (*                 face and the merged geometric-segment face) proved        *)
 (*                 coefficient-wise equal at every cutoff by an explicit     *)
 (*                 recurrence induction over the merged derivative series.   *)
-(* Dependencies:   C0_SetOrderQ (QleS/QltS/QeqS carriers, QReal spine);      *)
+(* Dependencies.   C0_SetOrderQ (QleS/QltS/QeqS carriers, QReal spine);      *)
 (*                 Stdlib Bool, PeanoNat, NArith, ZArith, QArith, Qabs,      *)
 (*                 Qminmax, Lia, Lqa.                                        *)
-(* References:     J. Machin (1706); alternating-series remainder estimates; *)
+(* References.     J. Machin (1706); alternating-series remainder estimates; *)
 (*                 C0_SetOrderQ for the Set-carried order dialect.           *)
-(* Constructivity: Zero assumption imports; no Reals imports.  Main theorem statements   *)
+(* Constructivity. Zero assumption imports; no Reals imports.  Main theorem statements   *)
 (*                 are carried by QleS/QltS/QeqS and prod over Set; helper   *)
 (*                 lemmas may state Prop-side Q facts (the carrier bridges   *)
 (*                 to Qle/Qlt/Qeq and toolkit checks), and sgn_cases is the  *)
@@ -25,7 +25,7 @@
 (*                 deliberately left implicit: statements quantify over      *)
 (*                 partial sums only, so every theorem is a finite           *)
 (*                 rational identity or inequality.  All proofs Defined.     *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox root> "" pn3_atan_series.v                  *)
 (* ========================================================================= *)
 
@@ -34,9 +34,9 @@ From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia L
 
 Open Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section A.  Carrier bridges between QleS/QltS/QeqS and Qle/Qlt/Qeq *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma qeqS_imp : forall x y : Q, QeqS x y -> x == y.
 Proof.
@@ -101,9 +101,9 @@ Proof.
   rewrite Hzz in H'. exact (Qlt_irrefl 0 H').
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section B.  Q arithmetic helpers                                   *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma qopp_invol : forall x : Q, Qeq (- (- x)) x.
 Proof.
@@ -194,9 +194,9 @@ Proof.
   exact (qle_mul_cancel_r (Qinv b) (Qinv a) (a * b) (qltS_of_lt 0 (a * b) HP) (qleS_intro (Qinv b * (a * b)) (Qinv a * (a * b)) Hkey)).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section C.  natQ: nat-indexed rational constants                   *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition natQ (n : nat) : Q := inject_Z (Z.of_nat n).
 
@@ -285,9 +285,9 @@ Proof.
   apply qltS_imp. apply natQ_pos. exact Hn.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section D.  Qabs case analysis and triangle toolkit                *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma Qeq_le_helper : forall x y : Q, Qeq x y -> (x <= y)%Q.
 Proof.
@@ -481,9 +481,9 @@ Proof.
     lra.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section E.  qpow_nat: nat-exponent rational powers                 *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint qpow_nat (x : Q) (k : nat) : Q :=
   match k return Q with
@@ -537,9 +537,9 @@ Proof.
   simpl [qpow_nat]. ring.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section F.  sgn: the alternating sign sequence                     *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint sgn (k : nat) : Q :=
   match k return Q with
@@ -590,9 +590,9 @@ Proof.
     apply qeqS_intro. rewrite E. exact E2.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section G.  The arctan series: terms and partial sums              *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint atan_term (x : Q) (k : nat) : Q :=
   match k return Q with
@@ -945,9 +945,9 @@ Proof.
       rewrite <- Egroup. apply Qle_refl.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section H.  The alternating remainder lemma (pure-Q Cauchy form)   *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma qleS_comp_r : forall a b c : Q, QeqS a b -> QleS b c -> QleS a c.
 Proof.
@@ -994,9 +994,9 @@ Proof.
   - exact (atan_seg_bound x K (J - K) Hx0 Hx1).
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section I.  Closed instances x = 1/2, 1/5, 1/239                   *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma atan_part_half_3 : QeqS (atan_part (1#2) 3) (6229#13440).
 Proof. vm_compute. reflexivity. Defined.
@@ -1019,9 +1019,9 @@ Proof. apply qleS_intro. unfold Qle. simpl. lia. Defined.
 Lemma qlt_1_239 : QltS (1#239) 1.
 Proof. apply qltS_of_lt. unfold Qlt. simpl. lia. Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section J.  The Machin faces and the explicit Q brackets for pi    *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition mach_err (x : Q) (K : nat) : Q :=
   qpow_nat x (2*K+3) * Qinv (natQ (2*K+3)) * Qinv (1 - x*x).
@@ -1123,12 +1123,12 @@ Proof. apply qeqS_intro. vm_compute. reflexivity. Defined.
 Lemma mach_chain_add : QeqS (((5#12) + (1183#2873)) * Qinv (1 - (5#12) * (1183#2873))) 1.
 Proof. apply qeqS_intro. vm_compute. reflexivity. Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section K.  The formal-power-series rearrangement face:            *)
 (*   merged coefficients via the geometric-segment recurrence,        *)
 (*   coefficient equality by symbolic induction, and the integrated   *)
 (*   equality of partial sums at every cutoff.                        *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint mcpair (a b : Q) (m : nat) {struct m} : prod Q Q :=
   match m return prod Q Q with

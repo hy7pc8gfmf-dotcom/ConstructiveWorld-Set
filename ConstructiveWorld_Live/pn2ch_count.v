@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        The Champernowne stream as data: owner/offset decoding,   *)
+(* Mission.        The Champernowne stream as data: owner/offset decoding,   *)
 (*                 the digit stream cn_stream, per-number and cumulative     *)
 (*                 digit counts (rep_cnt, cn_cnt_le, digit_count), the       *)
 (*                 tier-counting sandwich pieces, and the tail-sum bound     *)
@@ -7,14 +7,14 @@
 (*                 Known defect carried verbatim: the Hc1j step inside       *)
 (*                 cn_tail_tsum_bound (monolith L1975-1976) is expected to   *)
 (*                 be this leaf's first failure.                             *)
-(* Dependencies:   pn2ch_base + pn2ch_len + pn2ch_band + Rocq Stdlib         *)
+(* Dependencies.   pn2ch_base + pn2ch_len + pn2ch_band + Rocq Stdlib         *)
 (*                 (Bool, PArith, NArith, ZArith, QArith, Qpower, Qabs,      *)
 (*                 Qround, Qfield, Lia, Lqa) + C0_SetOrderQ.                 *)
-(* References:     Champernowne 1933 (C_b normal); constructive concat       *)
+(* References.     Champernowne 1933 (C_b normal); constructive concat       *)
 (*                 argument; ConstructiveWorld-Set specification.            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, zero Admitted; all proofs Defined.             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, zero Postulated; all proofs Defined.             *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn2ch_count.v                           *)
 (* ========================================================================= *)
 
@@ -25,9 +25,9 @@ Require Import pn2ch_base pn2ch_len pn2ch_band.
 Open Scope Q_scope.
 Open Scope N_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Owner, Offset, and the Champernowne Stream                             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition cn_owner_aux (b p fuel : N) : N :=
   N.peano_rect (fun _ => N) 1%N
@@ -302,9 +302,9 @@ Proof.
   rewrite Es. goalNle2.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Tier Counting: Full Grid Sandwich by Segment                           *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma cn_cnt_le_split : forall (b x y a : N),
   NeqS (cn_cnt_le b (x + y)%N a)

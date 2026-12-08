@@ -1,17 +1,17 @@
 (* ========================================================================= *)
-(* Mission:        Band counting inside base-b digit positions: the block    *)
+(* Mission.        Band counting inside base-b digit positions: the block    *)
 (*                 q*(b*c') <= n < (q+1)*(b*c') carries exactly one          *)
 (*                 representative of each residue digit, giving the exact    *)
 (*                 per-block count band_full and the clamped global bound    *)
 (*                 band_clamped consumed by the Champernowne tail estimate.  *)
-(* Dependencies:   pn2ch_base (tactic kit, Nsum/Ncnt engine) + Rocq Stdlib   *)
+(* Dependencies.   pn2ch_base (tactic kit, Nsum/Ncnt engine) + Rocq Stdlib   *)
 (*                 (Bool, PArith, NArith, ZArith, QArith, Qpower, Qabs,      *)
 (*                 Qround, Qfield, Lia, Lqa) + C0_SetOrderQ.                 *)
-(* References:     Constructive digit-band counting; ConstructiveWorld-Set   *)
+(* References.     Constructive digit-band counting; ConstructiveWorld-Set   *)
 (*                 specification.                                            *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, zero Admitted; all proofs Defined.             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, zero Postulated; all proofs Defined.             *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn2ch_band.v                            *)
 (* ========================================================================= *)
 
@@ -22,9 +22,9 @@ Require Import pn2ch_base.
 Open Scope Q_scope.
 Open Scope N_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. Band Counting inside Base-b Digit Positions                            *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition nmin (x y : N) : N := if N.leb x y then x else y.
 

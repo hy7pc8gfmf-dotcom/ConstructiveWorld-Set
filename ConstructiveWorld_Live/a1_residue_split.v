@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Clock leaf 4 (f1, ticket NMATH-EXEC-20261206, d1          *)
+(* Mission.        Clock leaf 4 (f1, ticket NMATH-EXEC-, d1          *)
 (*                 recipe): the residue split of the rational head layer.    *)
 (*                 I_n reads as its residue sum modulo one:                  *)
 (*                 QeqS (Qfrac (In16 n)) (Qfrac (headQ n)) where headQ n is  *)
@@ -7,19 +7,19 @@
 (*                 rho(k,n) = (16^(n-k) * P(k)) mod D(k).  The rho form is   *)
 (*                 the recommended multiply-half-step no-mod-inverse form    *)
 (*                 (d1 SS1.2 step 6): no modular inverse appears anywhere.   *)
-(* Dependencies:   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, QArith,      *)
+(* Dependencies.   Rocq Stdlib (Bool, PeanoNat, NArith, ZArith, QArith,      *)
 (*                 Qround, Lia, List), C0_SetOrderQ (Qfrac, Qfrac_add_int,   *)
 (*                 QeqS carrier), pn0_carrier_toolbox (ctb bridges).         *)
-(* References:     d1-clock-structure.md SS1.2 steps 2-3 and step 6, SS3     *)
+(* References.     d1-clock-structure.md SS1.2 steps 2-3 and step 6, SS3     *)
 (*                 draft (a1_residue_split, a1_term_split); pn10 SS1 pinned  *)
 (*                 notation P(k) = 120k^2+151k+47, D(k) the four odd factors;*)
 (*                 SHARED SS4 canonical name a1_residue_split.               *)
-(* Constructivity: Zero assumption imports, zero Admitted, zero Coq.Reals.  Canonical    *)
+(* Constructivity. Zero assumption imports, zero Postulated, zero Coq.Reals.  Canonical    *)
 (*                 statement faces are Set-carried QeqS and end Defined.     *)
 (*                 Supporting lemmas are Qeq-level congruences or Prop-face  *)
 (*                 bridges and end Qed with this inline registration (pn0    *)
 (*                 convention).                                              *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" a1_residue_split.v                   *)
 (* ========================================================================= *)
 
@@ -29,9 +29,9 @@ Require Import pn0_carrier_toolbox.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 1.  Pinned arithmetic and the two Q sums                    *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Definition a1P (k : nat) : nat := (120 * (k * k) + 151 * k + 47)%nat.
 Definition a1D (k : nat) : nat :=
@@ -78,9 +78,9 @@ Proof.
     rewrite Pos2Z.inj_succ. rewrite IH. reflexivity.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 2.  Sum machinery (Qed bridges: Qeq-level congruences)      *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma qsumr_app : forall l1 l2 : list Q,
   (qsumr ((l1 ++ l2)%list) == qsumr l1 + qsumr l2)%Q.
@@ -154,9 +154,9 @@ Proof.
   reflexivity.
 Qed.
 
-(* ------------------------------------------------------------------ *)
+(* -- *)
 (* Section 3.  The term split and the canonical face                   *)
-(* ------------------------------------------------------------------ *)
+(* -- *)
 
 Lemma term_split : forall n k : nat,
   (termQ n k == quotQ n k + headTQ n k)%Q.

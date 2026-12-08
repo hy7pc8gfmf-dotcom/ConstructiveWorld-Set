@@ -1,5 +1,5 @@
 (* =========================================================================
-   Mission: pn7_vacuum_map, the unified mu-hit structure theorem and the
+   Mission. pn7_vacuum_map, the unified mu-hit structure theorem and the
    vacuum-band map face for base-b digit structures.  A small-target hit
    (a rational P/Q with Q <= b^M and |x - P/Q| <= b^-(M+L) * K_tail,
    carried in positive b-powers) is turned, under the separation premise
@@ -16,16 +16,16 @@
    band between the two lines is the current cognition vacuum: this leaf
    casts only the prohibition line as a theorem, the prediction line is
    an annotation and carries no theorem.
-   Dependencies: Rocq Stdlib only (QArith, Qring, ZArith, Arith, Lia,
+   Dependencies. Rocq Stdlib only (QArith, Qring, ZArith, Arith, Lia,
    Lqa, Qpower).
-   References: tau-power discretization discipline of the certified
+   References. tau-power discretization discipline of the certified
    linear-form criterion for irrationality measures; Bugeaud,
    Distribution Modulo One and Diophantine Approximation.
-   Constructivity: zero axioms and zero declaration faces; every premise
+   Constructivity. zero axioms and zero declaration faces; every premise
    is an explicit forall argument; statements are Set-carried through
    the local QleT/QltT/ZltT inductive carriers; exponents are integer
    throughout; all proofs are Defined.
-   Build: coqc -native-compiler no -bytecode-compiler yes
+   Build. coqc -native-compiler no -bytecode-compiler yes
           -Q . "" pn7_vacuum_map.v
    ========================================================================= *)
 
@@ -38,9 +38,9 @@ From Stdlib Require Import Qpower.
 
 Open Scope Q_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Set-Carried Order and Equality Carriers                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Inductive pn7_QleT (x y : Q) : Set :=
   pn7_QleT_i : x <= y -> pn7_QleT x y.
@@ -166,9 +166,9 @@ Proof.
     + exact Ha.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Base-b Power Machinery (Positive-Power Discretization)                 *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* All b-powers are carried by Qpower at integer exponents; the bridge
    to Z-powers holds on the nonnegative exponent domain, so every
@@ -273,9 +273,9 @@ Proof.
     apply (Qmult_lt_0_le_reg_r (Qpower y n) (Qpower x n) (1 # 1) Hone Hmul).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Decision-Face Helpers for Injected Integer Ratios                      *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma pn7_zdiv_mul : forall (n : Z) (d : positive) (m : Z),
   inject_Z n / inject_Z (Z.pos d) * inject_Z m ==
@@ -339,9 +339,9 @@ Proof.
   exact Hp.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. The Explicit Hit Constant C(c0, b, K_tail) and Its Certificate         *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition hit_C (b tau : Z) (c0 Kt : Q) : Z :=
   tau * Z.succ (Z.log2 (Z.max 1 (Qnum Kt)))%Z +
@@ -531,9 +531,9 @@ Proof.
 Defined.
 
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Premise Faces (All Explicit Forall Parameters, No Declaration Face)    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Separation premise: q^sigma * dval(p,q)^tau >= c0 for every q >= 1.
    The decision face dval p q carries the q-normalized Q face of the
@@ -552,9 +552,9 @@ Definition Hyp_sep (sigma tau : Z) (c0 : Q) (dval : Z -> Z -> Q) : Set :=
 Definition dval_pos_face (dval : Z -> Z -> Q) : Set :=
   forall p q : Z, pn7_QleT 0 (dval p q).
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 6. The Unified Hit Theorem                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Theorem hit_theorem_general :
   forall (b : Z) (x : Q) (sigma tau : Z) (c0 : Q) (dval : Z -> Z -> Q)
@@ -757,9 +757,9 @@ Proof.
   - apply pn7_ZltT_i. lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Structure Instances (One-Step Instantiations)                          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* 7a. Zero-run instance.  Positions M+1..M+L of x are all zero after
    the A-prefix, registered as 0 <= b^M * x - A < b^-L in positive
@@ -1248,9 +1248,9 @@ Proof.
   - apply pn7_ZltT_i. lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. The Vacuum-Band Map Face (Q Layer, Contrast Face)                      *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Registration: between the two lines lies the current cognition
    vacuum band.  Only the prohibition line is a theorem of this leaf
@@ -1294,9 +1294,9 @@ Proof.
   apply pn7_QltT_i. apply pn7_inject_lt. exact Hh.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 9. Axiom-Freedom Verification                                             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions pn7_powQ_inject.
 Print Assumptions pn7_powQ_add.

@@ -1,18 +1,18 @@
 (* ========================================================================= *)
-(* Mission:        Foundation leaf for the Champernowne development: the     *)
+(* Mission.        Foundation leaf for the Champernowne development: the     *)
 (*                 Set-order Boolean-reflection tactic kit and the generic   *)
 (*                 finite sum / counting engine over N (Nsum, Ncnt) with     *)
 (*                 its algebraic and order lemmas. Every other pn2ch leaf    *)
 (*                 builds on this leaf; no Champernowne-specific content.    *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Qfield, Lia, Lqa) + C0_SetOrderQ    *)
 (*                 (BoolEq, NleS/NltS/NeqS carriers) + C0_EquidistNormal     *)
 (*                 (NltS_succ_diag, NltS_leS_succ, Nle_le_NleS).             *)
-(* References:     Peano-recursion finite sums; constructive counting over   *)
+(* References.     Peano-recursion finite sums; constructive counting over   *)
 (*                 N; ConstructiveWorld-Set specification.                   *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, zero Admitted; all proofs Defined.             *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, zero Postulated; all proofs Defined.             *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                   -Q <sandbox> "" pn2ch_base.v                            *)
 (* ========================================================================= *)
 
@@ -22,9 +22,9 @@ Require Import C0_SetOrderQ C0_EquidistNormal.
 Open Scope Q_scope.
 Open Scope N_scope.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 0. Local Boolean-Reflection Conversion Helpers (suffix 2, no shadowing)   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Ltac hypNle2 H P :=
   match type of H with
@@ -120,9 +120,9 @@ Ltac goalNeq2lia :=
         apply N.eqb_eq in Pq; rewrite Pq in Fq; discriminate Fq])
   end.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Generic Finite Sums over N (peano_rect based) and Counting Function    *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition Nsum (lo len : N) (f : N -> N) : N :=
   N.peano_rect (fun _ => N) 0%N (fun k acc => (acc + f (lo + k))%N) len.

@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Digit-stream-generic certified run statistics library.    *)
+(* Mission.        Digit-stream-generic certified run statistics library.    *)
 (*                 Every definition is parameterized by the abstract stream  *)
 (*                 digitAt : nat -> nat; nothing depends on pi or on any     *)
 (*                 extractor, so a thin later layer instantiates the stream. *)
@@ -11,22 +11,21 @@
 (*                 statistic to its certificate: stats_sound_max,            *)
 (*                 stats_sound_counts, and the stats_sound_records_* group,  *)
 (*                 plus three prediction-annotation faces over nat and Q.    *)
-(*                 Fuel rule: every scan takes an explicit fuel bound, and   *)
-(*                 fuel must exceed the longest possible run of the scanned  *)
-(*                 stream; the instantiating layer fixes fuel from the       *)
-(*                 mu-forbidden run bound or an empirical cap.               *)
-(* Dependencies:   Rocq Stdlib only: Bool, PeanoNat, NArith, ZArith,         *)
+(*                 Fuel rule: every scan takes an explicit fuel bound        *)
+(*                 exceeding the longest run; the instantiating layer fixes  *)
+(*                 fuel from the mu-forbidden run bound or an empirical cap. *)
+(* Dependencies.   Rocq Stdlib only: Bool, PeanoNat, NArith, ZArith,         *)
 (*                 QArith, Lia, List; C0_SetOrderQ for the Set carrier.      *)
-(* References:     Run statistics in Borel normality theory; Bugeaud,        *)
+(* References.     Run statistics in Borel normality theory; Bugeaud,        *)
 (*                 Distribution modulo one and Diophantine approximation.    *)
-(* Constructivity: Positions are zero-based; the first N digits are          *)
+(* Constructivity. Positions are zero-based; the first N digits are          *)
 (*                 positions 0..N-1, and every fold and boolean table        *)
 (*                 covers exactly that range.  A run is measured forward     *)
 (*                 and may pass the N-th digit; that window semantics is     *)
 (*                 registered here.  Counts are naturals, reference values   *)
 (*                 exact Q, soundness conclusions Set-carried BoolEq.        *)
 (*                 All proofs Defined; zero assumption imports.                          *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" pn6_run_stats_lib.v                  *)
 (* ========================================================================= *)
 
@@ -37,18 +36,18 @@ Require Import C0_SetOrderQ.
 (* this leaf; every Q literal below is therefore explicitly %Q-marked.   *)
 Close Scope Q_scope.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 1.  Set-level boolean equality helper                    *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Lemma eqb_true_intro : forall a b : nat, a = b -> BoolEq (Nat.eqb a b) true.
 Proof.
   intros a b E. subst b. rewrite Nat.eqb_refl. apply booleq_refl.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 2.  Bounded run length                                   *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 (* runLenAux digitAt n p i fuel scans the absolute position p with    *)
 (* current length i (invariant p = n + (i - 1)); each step advances   *)
@@ -107,9 +106,9 @@ Proof.
   intros digitAt n f1 f2 H. unfold runLenAt. apply runLenAux_mono. exact H.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 3.  Prefix fold maximum and the maximum certificate      *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Definition foldMax (f : nat -> nat) (l : list nat) (acc : nat) : nat :=
   fold_left (fun a x => Nat.max a (f x)) l acc.
@@ -211,9 +210,9 @@ Proof.
     + apply maxRunUpto_ge. exact Hp.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 4.  Threshold-start counts, mean gap, close pairs        *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 (* verdictTable digitAt N L fuel is the per-position boolean decision *)
 (* table of runLenAt digitAt i fuel >= L over positions 0..N-1.       *)
@@ -269,9 +268,9 @@ Fixpoint closeAdj (g : nat) (l : list nat) : nat :=
 Definition closePairs (digitAt : nat -> nat) (N L g fuel : nat) : nat :=
   closeAdj g (runStarts digitAt N L fuel).
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 5.  Record tables and their certificates                 *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 Fixpoint recordScan (digitAt : nat -> nat) (fuel cnt i best : nat)
   : list (nat * nat) :=
@@ -354,7 +353,7 @@ Lemma recordsWitnessedB_cons : forall digitAt fuel n a t,
 Proof. reflexivity. Defined.
 
 (* One-step unfolding equation of the record scan (cons case); used to  *)
-(* keep hypothesis and goal shapes syntactically aligned without        *)
+(* keep assumption and goal shapes syntactically aligned without        *)
 (* relying on conversion across an unreducible if.                      *)
 Lemma recordScan_cons : forall digitAt fuel c i best,
   recordScan digitAt fuel (S c) i best =
@@ -537,9 +536,9 @@ Proof.
   rewrite H. apply booleq_refl.
 Defined.
 
-(* ---------------------------------------------------------------- *)
+(* -- *)
 (* Section 6.  Prediction-annotation faces (nat and Q, pure Q refs) *)
-(* ---------------------------------------------------------------- *)
+(* -- *)
 
 (* Growth grid: the N mesh with the exact Q reference log16 N.  The   *)
 (* reference column is annotation only; it is never an input of a     *)

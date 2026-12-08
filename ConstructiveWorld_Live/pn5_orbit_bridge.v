@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* Mission:        Orbit-to-digit-stream bridge for base-16 shift orbits.    *)
+(* Mission.        Orbit-to-digit-stream bridge for base-16 shift orbits.    *)
 (*                 For an explicit digit stream d with digits below the      *)
 (*                 base, the shifted window reading of d at position n is    *)
 (*                 the pointwise torus value of b^n * x_d: the exact         *)
@@ -10,46 +10,24 @@
 (*                 and depth conversion, between the block-frequency carrier *)
 (*                 and the orbit-equidistribution carrier for one stream, so *)
 (*                 orbit_equidist_16_pi and normal_16_pi are equivalent.     *)
-(*                 Any future non-trivial cancellation bound for the phase   *)
-(*                 sums of h * b^n * x_d therefore translates, through this  *)
-(*                 leaf, into a block-frequency theorem for d, and the       *)
-(*                 converse holds as well; the attack surface has unique     *)
-(*                 coordinates.                                              *)
-(* Dependencies:   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
 (*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
 (*                 C0_DigitStream + C0_EquidistNormal.                       *)
-(* References:     Weyl equidistribution; Kuipers-Niederreiter, Uniform      *)
+(* References.     Weyl equidistribution; Kuipers-Niederreiter, Uniform      *)
 (*                 Distribution of Sequences (cylinder bridge); Borel on     *)
-(*                 normal numbers; Bailey-Crandall orbit hypothesis.         *)
-(* Constructivity: Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 normal numbers; Bailey-Crandall orbit postulate.          *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
 (*                 Obj.magic; every definition and proof ends in Defined.    *)
-(*                 All statements are carried by the BoolEq-based QleS /     *)
-(*                 QltS / QeqS / NleS / NltS Set carriers over N and Q.      *)
-(* Build:          coqc -native-compiler no -bytecode-compiler yes           *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q <sandbox root> "" pn5_orbit_bridge.v                   *)
+(* Upstream        pn3_hex_extractor has no green .vo or source here, so     *)
+(* registration.   statements are carried by an explicit digit stream d;     *)
+(*                 the Pi face instantiates d by the certified C0 extractor. *)
+(*                 The pn2 normality leaf lacks a green .vo, so single-digit *)
+(*                 faces carry pn5_ local minimal forms. A phase-sum         *)
+(*                 cancellation tool yields a block-frequency theorem for d  *)
+(*                 and conversely, with unique coordinates.                  *)
 (* ========================================================================= *)
-
-(* ------------------------------------------------------------------------- *)
-(* Upstream registration.                                                    *)
-(*                                                                           *)
-(* (a) The base-16 digit extractor leaf pn3_hex_extractor has no green .vo   *)
-(*     in this sandbox (no source either), so every statement here is        *)
-(*     parameterized by an explicit digit stream d : N -> N carrying the     *)
-(*     pure mathematical hypothesis that all digits lie below the base.      *)
-(*     The Pi face instantiates d by the certified C0 extractor              *)
-(*     DigitStream 16 pi Wpi; when the upstream extractor leaf lands, only   *)
-(*     the instantiation section needs re-pointing.                          *)
-(* (b) The normality carrier leaf pn2_normal_modulus has a source but no     *)
-(*     green .vo in this sandbox; the single-digit faces below carry the     *)
-(*     pn5_ prefix as local minimal definition forms mirroring the pn2       *)
-(*     shapes, registered here for the pending upstream unification.         *)
-(* (c) Attack-surface registration: a cancellation tool for the phase sums   *)
-(*     over h * b^n * x_d yields, via orbit_phase_window_margin and          *)
-(*     phase_fold_window_margin together with the two bridges below, a       *)
-(*     block-frequency theorem for the digit stream d, and conversely;       *)
-(*     there is exactly one coordinate system for attacking the base-16      *)
-(*     normality of Pi on this carrier.                                      *)
-(* ------------------------------------------------------------------------- *)
 
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
 Require Import C0_SetOrderQ.
@@ -62,9 +40,9 @@ Definition nle_1_2 : NleS 1%N 2%N := booleq_refl true.
 Definition nle_2_16 : NleS 2%N 16%N := booleq_refl true.
 Definition nle_1_16 : NleS 1%N 16%N := booleq_refl true.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 1. Small transport helpers                                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma nlt_of_lt : forall (a c : N), (a < c)%N -> NltS a c.
 Proof.
@@ -160,9 +138,9 @@ Proof.
     lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 2. Reciprocal base powers and their order structure                       *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition qpowb_neg (b : N) (k : N) : Q := (1 # 1) / Qpow_N (inject_Z (Z.of_N b)) k.
 
@@ -368,9 +346,9 @@ Proof.
       pose proof (Zlt_neg_0 p) as Hng. lia.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 3. Digit-window fold and its bracket faces                                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition dwin (b : N) (d : N -> N) (n K : N) : Q :=
   N.peano_rect (fun _ => Q) 0%Q
@@ -506,9 +484,9 @@ Proof.
   goal_QltS_from H.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 4. Window scaling, block fold, head fold                                  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition pn5_block_val (b : N) (d : N -> N) (L n : N) : N :=
   N.peano_rect (fun _ => N) 0%N
@@ -583,16 +561,16 @@ Proof.
   goal_NeqS_eq P.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 5. Orbit reading: exact identity with the shifted window                  *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition orbit_read (b : N) (d : N -> N) (n K : N) : Q :=
   Qpow_N (inject_Z (Z.of_N b)) n * dwin b d 0%N (n + K)%N
   - inject_Z (Z.of_N (head_fold b d n)).
 
 (* Shift coboundary: multiplying the window by the base moves the position.  *)
-(* Pure re-indexing algebra; no digit hypothesis is needed.                  *)
+(* Pure re-indexing algebra; no digit premise is needed.                    *)
 
 Lemma dwin_shift_base : forall (b : N) (d : N -> N), NleS 1%N b -> forall (n K : N),
   QeqS (inject_Z (Z.of_N b) * dwin b d n (N.succ K))
@@ -905,9 +883,9 @@ Proof.
       rewrite Htrue in Eq. discriminate Eq.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 7. Cylinder bridge: window readings hit the cylinder iff the block hits   *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Lemma dwin_cyl_block : forall (b : N) (d : N -> N),
   (forall j : N, NltS (d j) b) -> NleS 1%N b ->
@@ -1045,9 +1023,9 @@ Proof.
     unfold cyl_ind. rewrite Hb1, Hb2, Eeb. exact (booleq_refl false).
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 8. Specification faces (records, all Set-carried)                         *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition pn5_block_count (b : N) (d : N -> N) (L B N0 : N) : N :=
   peano_count (fun j => N.eqb (pn5_block_val b d L j) B) N0.
@@ -1179,9 +1157,9 @@ Record OrbitEquidistModulus (b : N) (d : N -> N) : Set := mkOrbitEquidistModulus
                 / inject_Z (Z.of_N N0) - t)) eps
 }.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 9. Bridge one: block frequencies imply orbit equidistribution             *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Theorem bfm_to_oem : forall (b : N) (d : N -> N), NleS 2%N b ->
   (forall j : N, NltS (d j) b) -> BlockFreqModulus b d -> OrbitEquidistModulus b d.
@@ -1788,9 +1766,9 @@ Proof.
       goal_QleS_from Hdv.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 10. Bridge two: orbit equidistribution implies block frequencies          *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Theorem oem_to_bfm : forall (b : N) (d : N -> N), NleS 1%N b ->
   (forall j : N, NltS (d j) b) -> OrbitEquidistModulus b d -> BlockFreqModulus b d.
@@ -1990,9 +1968,9 @@ Proof.
     goal_QleS_from Hfin.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 11. Single-digit transfer with explicit modulus conversion                *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 (* Local minimal definition forms mirroring the pn2 shapes (see the upstream *)
 (* registration note); the pn5_ prefix marks them for the pending unification. *)
@@ -2143,9 +2121,9 @@ Proof.
   - pose proof (pn5_digit_dev_le1 d a N0 Hn) as Hd. exact Hd.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 12. Pi face: instantiation and the equivalence of the two carriers        *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition pi_hex_digits (pi : QReal) (Wpi : NonBadicWitness 16%N pi) : N -> N :=
   DigitStream 16%N pi Wpi.
@@ -2190,9 +2168,9 @@ Proof.
   split; [apply normal16_pi_to_equidist16_pi | apply equidist16_pi_to_normal16_pi].
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 13. Phase-window transfer: the integrand is the sliding window            *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Definition orbit_phase (h b : N) (d : N -> N) (n K : N) : Q :=
   inject_Z (Z.of_N h) * dwin b d n K.
@@ -2317,9 +2295,9 @@ Proof.
     goal_QleS_from Hfin.
 Defined.
 
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 (* 14. Assumption certificates for the main theorems                         *)
-(* ------------------------------------------------------------------------- *)
+(* -- *)
 
 Print Assumptions orbit_window_identity.
 Print Assumptions orbit_read_eq_win.
