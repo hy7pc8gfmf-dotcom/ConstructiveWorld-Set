@@ -107,7 +107,15 @@ Proof.
                (Qle_to_QleT' (Qabs u) rho Hu) (Qle_to_QleT' (Qabs (u + t)) rho Hut)
                (Qle_to_QleT' (Qabs t) ((1 # 2) * (1 - rho)) Ht)
                (Qle_to_QleT' (Qabs v) 1 Hv)
-               eq_refl eq_refl
+               (qeq_imp_qeqT ((u - v) * Qinv (1 + u * v))
+                                ((u - v) * Qinv (1 + u * v))
+                                (Qeq_refl ((u - v) * Qinv (1 + u * v))))
+               (qeq_imp_qeqT ((u + t - v) * Qinv (1 + (u + t) * v)
+                                - (u - v) * Qinv (1 + u * v))
+                              ((u + t - v) * Qinv (1 + (u + t) * v)
+                                - (u - v) * Qinv (1 + u * v))
+                              (Qeq_refl ((u + t - v) * Qinv (1 + (u + t) * v)
+                                - (u - v) * Qinv (1 + u * v))))
                (Qle_to_QleT' (Qabs ((u - v) * Qinv (1 + u * v))) (1 # 3) Hwu)
                (abl9b2_qle_transfer_l
                   (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
