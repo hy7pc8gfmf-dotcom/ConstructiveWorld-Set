@@ -1,7 +1,7 @@
 (* ConstructiveWorld-Set -- DTPT_Rotation supply lemmas, volume 2. *)
 (**
-   abl_dtr_core2: premise-free instances for parameters 37-72 of DTPT_Rotation.
-   Mission.  Discharges parameter positions 37-72 of the host ledger
+   abl_dtr_core2: premise-free instances for positions 37-72 of DTPT_Rotation.
+   Mission.  Discharges positions 37-72 of the host ledger
      (:586-:1711) as 39 statements under the [dtr_c2_] name map: 12
      premise producers and 27 premise-free specializations feeding
      them into the landed host theorems.  Two positions have no Set
