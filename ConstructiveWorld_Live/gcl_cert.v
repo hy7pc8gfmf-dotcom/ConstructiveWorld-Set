@@ -38,6 +38,13 @@ Proof. apply qeq_imp_qeqT. reflexivity. Defined.
 Lemma gcl_zeroQ : QeqT (Z.of_nat 0 # 1) 0.
 Proof. apply qeq_imp_qeqT. reflexivity. Defined.
 
+(* Symmetry of the decidable Q equality face. *)
+Lemma gcl_qeqT_sym : forall x y : Q, QeqT x y -> QeqT y x.
+Proof.
+  intros x y H. apply qeq_imp_qeqT. symmetry.
+  apply qeqT_imp_qeq. exact H.
+Defined.
+
 Lemma gcl_sgn_succ : forall j : nat,
   QeqT (gcl_sgn (Datatypes.S j)) ((0 - 1) * gcl_sgn j).
 Proof. intro j. apply qeq_imp_qeqT. cbn [gcl_sgn]. ring. Defined.
@@ -70,7 +77,10 @@ Defined.
 Lemma gcl_jsum_add2 : forall (f g : nat -> Q) (n : nat),
   QeqT (gcl_jsum (fun j => f j + g j) n) (gcl_jsum f n + gcl_jsum g n).
 Proof.
-  intros f g n. exact (gcl_jsum_add f g n).
+  intros f g n. apply qeq_imp_qeqT.
+  induction n as [| n IH].
+  - cbn [gcl_jsum]. ring.
+  - cbn [gcl_jsum]. rewrite IH. ring.
 Defined.
 
 Lemma gcl_jsum_ge02 : forall (f : nat -> Q) (n : nat),

@@ -68,7 +68,7 @@ Proof.
       * apply (Qle_trans (Qopp B) (Qopp 0) 0).
         -- apply Qopp_le_compat. apply QleT'_to_Qle. exact HB.
         -- apply Qle_refl.
-    + exact (QleT'_to_Qle _ _ (qeq_imp_qle _ _ (qeq_imp_qeqT _ _ (Qplus_0_r A)))).
+    + rewrite Qplus_0_r. apply Qle_refl.
 Defined.
 
 (* Left reshaping across a decidable equality face. *)
