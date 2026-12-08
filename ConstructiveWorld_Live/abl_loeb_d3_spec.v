@@ -1,64 +1,69 @@
 (* ========================================================================= *)
-(* Module   : abl_loeb_d3_spec                                              *)
-(* Mission. Four-band spectral classification of the two-adic provability    *)
-(*   codes: lbc_band_class sorts every code by its 2-adic valuation into     *)
-(*   one of four bands (low 0-3 term codes, old 4-5 formula codes, mid 6-8   *)
-(*   proof codes, high >=9 second-layer codes), and delivers the band        *)
-(*   soundness of the old and new affirmation boxes, the spectral blindness  *)
-(*   classification, sigT affirmability witnesses, an effective one-sided    *)
-(*   blindness certificate over parametrized code families, the              *)
-(*   single-certificate double-box split, and the spectral no-fixed-point    *)
-(*   theorem, with closed numeric demonstrations.                            *)
-(* Dependencies. S01_BaseRing, G10_LoebFam, abl_loeb_d3, abl_loeb_d3_ext,    *)
-(*   abl_loeb_d3_prf2, abl_loeb_d3_prf2b, abl_loeb_d3_nofix;                 *)
-(*   Stdlib Arith and Stdlib Lia.                                            *)
-(* References. The pair code and its 2-adic valuation nu2; band thresholds   *)
-(*   0-3 / 4-5 / 6-8 / >=9, with 9 as the divide between the old and the     *)
-(*   new layer; the DS demo row at bound 3000.                               *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,    *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.     *)
-(* Build. rocq c -native-compiler no -q -Q <Set Live root> "" <stem>.v      *)
+(* abl_loeb_d3_spec.v -- Loeb D3 usage face: the nu2 band classifier and the  *)
+(*   Box2 certificate layer over the landed Loeb family.                      *)
+(* Mission. Per-band decidable usage theorems over the 2-adic valuation: the  *)
+(*   four-band classifier lbc_band; constructor-wise band readout for the     *)
+(*   five code layers (terms 0-3, formulas 4-5, D1 proofs 6-8, formula2      *)
+(*   9-11, Prf2 12-15); band soundness of both boxes; the full spectral       *)
+(*   blindness classification (Set-sorted branch inductive); the sigT         *)
+(*   independence-band witness; the sigma8 separator on the diagonal family;  *)
+(*   the single-certificate two-box split flagship; numeric band exhibits at  *)
+(*   656, 2624, 512, gnT tzero and the diagonal demo exhibits.                *)
+(* Dependencies. G10_LoebFam, S01_BaseRing, abl_loeb_d3, abl_loeb_d3_ext,     *)
+(*   abl_loeb_d3_prf2, abl_loeb_d3_prf2b, abl_loeb_d3_nofix (all landed);    *)
+(*   Stdlib Arith. Consumed faces: Id/id_refl/id_eq_inv, loeb_tid family,     *)
+(*   lbh_nu2_pairp, lbd_Box/lbd_HBL1/lbh_box_reflect, lbg_Box2,               *)
+(*   lbg_Box2_HBL1/lbh_box2_reflect, lbh_sep/lbh_sep_blind/lbh_gnF2_sep,      *)
+(*   lbh_box_f2_false, lbh_nofixpoint, MPc2, lbg_boxup2, lbe_gnF2,            *)
+(*   lbe_diagF2, lbe_demo_th, lbf_demo_pf0, lbf_demo_atom, lbg_demo_row_code. *)
+(* References. This development, the Loeb D3 line: G10_LoebFam D1/D2 faces,   *)
+(*   abl_loeb_d3 HBL conditions, abl_loeb_d3_nofix separator and horizon.     *)
+(* Constructivity. All statement faces Set-carried: equations via Id, box     *)
+(*   affirmations via loeb_tid bool, witnesses via sigT, conjunction via      *)
+(*   prod, the band classification via a Set-sorted branch inductive; zero    *)
+(*   axioms, zero admits, zero classical logic, zero Prop on the statement    *)
+(*   surface (proof-internal Prop equations mirror the tidQ discipline);      *)
+(*   vm_compute confined to the four concrete numeric band pins.              *)
+(* Build. coqc -native-compiler no -q -Q <Set Live root> ""                   *)
+(*   abl_loeb_d3_spec.v; the tail Print Assumptions audit covers every        *)
+(*   statement face and reads Closed under the global context.                *)
 (* ========================================================================= *)
 
 From Stdlib Require Import Arith.
-From Stdlib Require Import Lia.
 
-Require Import S01_BaseRing.
 Require Import G10_LoebFam.
+Require Import S01_BaseRing.
 Require Import abl_loeb_d3.
 Require Import abl_loeb_d3_ext.
 Require Import abl_loeb_d3_prf2.
 Require Import abl_loeb_d3_prf2b.
 Require Import abl_loeb_d3_nofix.
 
-(* Interface bridges. The upstream statements carry their faces in Id,
-   loeb_tid and NatLe, while the scaffolding inside this file reasons in the
-   Stdlib equality; these two transparent conversions connect the two at the
-   interfaces. *)
-Definition lbc_id_of_eq {A : Set} {x y : A} (H : x = y) : Id x y.
-Proof. rewrite H. apply id_refl. Defined.
-
-Definition lbc_natle_of_le {n m : nat} (H : (n <= m)%nat) : NatLe n m.
-Proof. apply lbc_id_of_eq. exact (proj2 (Nat.leb_le n m) H). Defined.
+(* loeb_tid to Id coercion (definitional, Set-valued): the pool states the
+   box affirmation faces on loeb_tid bool; this file states its affirmation
+   faces on the Id carrier, so the two landed identity faces meet here. *)
+Definition lbc_ltid_id {A : Set} {x y : A} (H : loeb_tid A x y) : Id x y :=
+  match H in loeb_tid _ a b return Id a b with
+  | loeb_tid_refl _ a0 => id_refl
+  end.
 
 (* ===================================================================== *)
-(* Section A. Band type and classifier: the nu2 valuation range split       *)
-(*   into four bands (the code encodes the valuation, the valuation picks   *)
-(*   the band).                                                             *)
+(* Section A. Band type and classifier: the four-band partition of the nu2  *)
+(* range (the code is the valuation, the valuation is the band).           *)
 (* ===================================================================== *)
 
-(* Four bands: low 0-3 (term codes), old 4-5 (Formula codes, the band the
-   old box can reach), mid 6-8 (D1 certificate codes), high >=9 (Formula2
-   codes and Prf2 certificate codes). *)
+(* Four bands: low 0-3 (term codes), old 4-5 (Formula codes, the band the old
+   box can affirm), mid 6-8 (D1 certificate codes), high 9 and up (Formula2
+   and Prf2 codes). *)
 Inductive lbc_band : Set :=
 | lbc_band_low : lbc_band
 | lbc_band_old : lbc_band
 | lbc_band_mid : lbc_band
 | lbc_band_high : lbc_band.
 
-(* Band classifier: read the band off nu2, inheriting the fuel recursion and
-   the computability of lbh_nu2; 9 is the divide between the old and the new
-   layer (the sigma8 threshold). *)
+(* The band classifier: read the band off lbh_nu2 (fuel recursion inherited
+   from the pool, decidable); 9 is the old/new world watershed (the sigma8
+   threshold). *)
 Definition lbc_band_class (c : nat) : lbc_band :=
   match lbh_nu2 c with
   | O => lbc_band_low
@@ -76,76 +81,76 @@ Definition lbc_band_class (c : nat) : lbc_band :=
   | _ => lbc_band_high
   end.
 
-(* Band readouts for the five code families: each item is "rewrite
-   lbh_nu2_pairp plus literal computation"; the label identity lbh_nu2_pairp
-   (nu2 (pairp a b) = a, stated in Id) fixes the band in one step. *)
-Lemma lbc_gnT_band_low : forall t : Term, lbc_band_class (gnT t) = lbc_band_low.
+(* Band readout for the five code layers: each item is one application of
+   lbh_nu2_pairp (the tag identity lbh_nu2 (pairp a b) = a) and a literal
+   match reduction. *)
+Lemma lbc_gnT_band_low : forall t : Term, Id (lbc_band_class (gnT t)) lbc_band_low.
 Proof.
   intros t. destruct t as [k| |t'|a b]; unfold lbc_band_class; cbn [gnT];
-    rewrite lbh_nu2_pairp; reflexivity.
-Qed.
+    rewrite (id_eq_inv (lbh_nu2_pairp _ _)); apply id_refl.
+Defined.
 
-Lemma lbc_gnF_band_old : forall g : Formula, lbc_band_class (gnF g) = lbc_band_old.
+Lemma lbc_gnF_band_old : forall g : Formula, Id (lbc_band_class (gnF g)) lbc_band_old.
 Proof.
   intros g. destruct g as [u1 u2|a b]; unfold lbc_band_class; cbn [gnF];
-    rewrite lbh_nu2_pairp; reflexivity.
-Qed.
+    rewrite (id_eq_inv (lbh_nu2_pairp _ _)); apply id_refl.
+Defined.
 
 Lemma lbc_gnPrf_band_mid : forall (f : Formula) (pf : Prf f),
-  lbc_band_class (gnPrf f pf) = lbc_band_mid.
+  Id (lbc_band_class (gnPrf f pf)) lbc_band_mid.
 Proof.
   intros f pf. destruct pf as [u1 u2 Hv | a b pf1 pf2 | th t1 t2 Hv];
-    unfold lbc_band_class; cbn [gnPrf]; rewrite lbh_nu2_pairp; reflexivity.
-Qed.
+    unfold lbc_band_class; cbn [gnPrf];
+    rewrite (id_eq_inv (lbh_nu2_pairp _ _)); apply id_refl.
+Defined.
 
 Lemma lbc_gnF2_band_high : forall f2 : Formula2,
-  lbc_band_class (lbe_gnF2 f2) = lbc_band_high.
+  Id (lbc_band_class (lbe_gnF2 f2)) lbc_band_high.
 Proof.
   intros f2. destruct f2 as [g|B c|a b]; unfold lbc_band_class; cbn [lbe_gnF2];
-    rewrite lbh_nu2_pairp; reflexivity.
-Qed.
+    rewrite (id_eq_inv (lbh_nu2_pairp _ _)); apply id_refl.
+Defined.
 
 Lemma lbc_gnPrf2_band_high : forall (f2 : Formula2) (pf : Prf2 f2),
-  lbc_band_class (gnPrf2 f2 pf) = lbc_band_high.
+  Id (lbc_band_class (gnPrf2 f2 pf)) lbc_band_high.
 Proof.
   intros f2 pf. destruct pf as
     [g pf0 | a b pf1 pf2 | th t1 t2 Hv | B c g pf0 Hb Hc];
-    unfold lbc_band_class; cbn [gnPrf2]; rewrite lbh_nu2_pairp; reflexivity.
-Qed.
+    unfold lbc_band_class; cbn [gnPrf2];
+    rewrite (id_eq_inv (lbh_nu2_pairp _ _)); apply id_refl.
+Defined.
 
-(* The band of a synthesized code is decided by its constructor and not by
-   its operands: the MP2 composition code (label 13) and the bound closure
-   boxup2 (= MPc2 B B) always land in the high band (composition closure of
-   the hereditary layering). *)
+(* The synthesizers stay in the high band regardless of their operands:
+   the MP2 composition code (tag 13) and the bound closure boxup2
+   (= MPc2 B B) -- the composition closure of the hereditary layering. *)
 Lemma lbc_MPc2_band_high : forall c1 c2 : nat,
-  lbc_band_class (MPc2 c1 c2) = lbc_band_high.
+  Id (lbc_band_class (MPc2 c1 c2)) lbc_band_high.
 Proof.
   intros c1 c2. unfold lbc_band_class, MPc2.
-  rewrite lbh_nu2_pairp. reflexivity.
-Qed.
+  rewrite (id_eq_inv (lbh_nu2_pairp _ _)). apply id_refl.
+Defined.
 
 Lemma lbc_boxup2_band_high : forall B : nat,
-  lbc_band_class (lbg_boxup2 B) = lbc_band_high.
+  Id (lbc_band_class (lbg_boxup2 B)) lbc_band_high.
 Proof.
   intros B. unfold lbc_band_class, lbg_boxup2, MPc2.
-  rewrite lbh_nu2_pairp. reflexivity.
-Qed.
+  rewrite (id_eq_inv (lbh_nu2_pairp _ _)). apply id_refl.
+Defined.
 
 (* The diagonal candidate family (the code of the diagonal sentence of a
-   Loeb operator th) always lands in the high band. *)
+   Loeb operator th) stays in the high band. *)
 Lemma lbc_diag_band_high : forall th : Formula2,
-  lbc_band_class (lbe_gnF2 (lbe_diagF2 th)) = lbc_band_high.
-Proof. intros th. exact (lbc_gnF2_band_high (lbe_diagF2 th)). Qed.
+  Id (lbc_band_class (lbe_gnF2 (lbe_diagF2 th))) lbc_band_high.
+Proof. intros th. exact (lbc_gnF2_band_high (lbe_diagF2 th)). Defined.
 
 (* ===================================================================== *)
-(* Section B. Independence band predicates, band soundness of the two       *)
-(*   boxes, and the spectral blindness classification (the main spectral    *)
-(*   face).                                                                 *)
+(* Section B. The independence band predicates, band soundness of the two   *)
+(* boxes, and the full spectral blindness classification.                  *)
 (* ===================================================================== *)
 
-(* Independence predicates: band k is independent of the old box iff k is
-   not the old band (the old box is blind throughout that band);
-   independent of the new box iff k is not the high band. *)
+(* A band k is independent for the old box iff k is not the old band (the old
+   box is blind there); independent for the new box iff k is not the high
+   band. *)
 Definition lbc_old_indep (k : lbc_band) : bool :=
   match k with
   | lbc_band_old => false
@@ -158,110 +163,93 @@ Definition lbc_new_indep (k : lbc_band) : bool :=
   | _ => true
   end.
 
-(* C2 band soundness (affirmation forces the band): the reflecting half of
-   each box (lbh_box_reflect / lbh_box2_reflect yield explicit preimage
-   witnesses) combined with the family band readouts locks the affirmation
-   domain to one band. Hypotheses travel in Id, conclusions in eq. *)
+(* Band soundness (affirmation implies band): the reflection halves of the
+   boxes (lbh_box_reflect / lbh_box2_reflect, explicit preimage witnesses)
+   composed with the layer readouts lock each affirmation domain to one
+   band. *)
 Theorem lbc_old_box_band_sound : forall (B c : nat),
-  Id (lbd_Box B c) true -> lbc_band_class c = lbc_band_old.
+  Id (lbd_Box B c) true -> Id (lbc_band_class c) lbc_band_old.
 Proof.
   intros B c H. destruct (lbh_box_reflect B c H) as [g Hgc]. tidQ Hgc Eg.
   rewrite <- Eg. exact (lbc_gnF_band_old g).
-Qed.
+Defined.
 
 Theorem lbc_new_box_band_sound : forall (B c : nat),
-  Id (lbg_Box2 B c) true -> lbc_band_class c = lbc_band_high.
+  Id (lbg_Box2 B c) true -> Id (lbc_band_class c) lbc_band_high.
 Proof.
   intros B c H. destruct (lbh_box2_reflect B c H) as [x Hxc]. tidQ Hxc Ex.
   rewrite <- Ex. exact (lbc_gnF2_band_high x).
-Qed.
+Defined.
 
-(* Correctness of the independence predicates (band implies blindness):
-   wherever the predicate holds, the box is blind; the affirmed form of the
-   contrapositive of the soundness theorems. All faces travel in Id. *)
+(* Independence correctness (band implies blindness): the positive form of
+   the contrapositive of band soundness. *)
 Theorem lbc_old_indep_correct : forall (k : lbc_band) (B c : nat),
   Id (lbc_band_class c) k -> Id (lbc_old_indep k) true -> Id (lbd_Box B c) false.
 Proof.
-  intros k B c Hclass Hind.
-  destruct (lbd_Box B c) eqn:Eb; [|apply id_refl].
-  tidI Hclass Ek. tidI Hind Eind.
-  pose proof (lbc_old_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-  rewrite Ek in Hs. rewrite Hs in Eind. cbn [lbc_old_indep] in Eind.
-  discriminate Eind.
+  intros k B c Hclass Hind. close_id.
+  destruct (lbd_Box B c) eqn:Eb.
+  - exfalso.
+    pose proof (lbc_old_box_band_sound B c
+      (match eq_sym Eb in (_ = z) return Id z true with eq_refl => id_refl end)) as Hs.
+    tidI Hind Hin. tidI Hclass Ecl. tidI Hs Es.
+    rewrite Es in Ecl. rewrite <- Ecl in Hin.
+    cbn [lbc_old_indep] in Hin. discriminate Hin.
+  - reflexivity.
 Defined.
 
 Theorem lbc_new_indep_correct : forall (k : lbc_band) (B c : nat),
   Id (lbc_band_class c) k -> Id (lbc_new_indep k) true -> Id (lbg_Box2 B c) false.
 Proof.
-  intros k B c Hclass Hind.
-  destruct (lbg_Box2 B c) eqn:Eb; [|apply id_refl].
-  tidI Hclass Ek. tidI Hind Eind.
-  pose proof (lbc_new_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-  rewrite Ek in Hs. rewrite Hs in Eind. cbn [lbc_new_indep] in Eind.
-  discriminate Eind.
+  intros k B c Hclass Hind. close_id.
+  destruct (lbg_Box2 B c) eqn:Eb.
+  - exfalso.
+    pose proof (lbc_new_box_band_sound B c
+      (match eq_sym Eb in (_ = z) return Id z true with eq_refl => id_refl end)) as Hs.
+    tidI Hind Hin. tidI Hclass Ecl. tidI Hs Es.
+    rewrite Es in Ecl. rewrite <- Ecl in Hin.
+    cbn [lbc_new_indep] in Hin. discriminate Hin.
+  - reflexivity.
 Defined.
 
-(* C3 spectral blindness classification: for every bound and code, the
-   blindness of both boxes is completely determined band-wise through the
-   independence predicates. Wherever lbc_old_indep / lbc_new_indep holds of
-   the band, the corresponding box is unconditionally blind there; the two
-   bands where a box can affirm (the old band for the old box, the high band
-   for the new box) leave that box unclaimed by the classification, and its
-   affirmable codes are delivered separately by the C4 witnesses. So the low
-   and mid bands are blind for both boxes, the old band is blind for the new
-   box only, the high band is blind for the old box only; no band is left
-   hanging. Both faces travel in Id; the statement is a uniform pair of
-   computable blindness values (extractable data, no dependent match). *)
-Theorem lbc_spectral_blind : forall (B c : nat),
-  ((Id (lbd_Box B c)
-      (if lbc_old_indep (lbc_band_class c) then false else lbd_Box B c)) *
-   (Id (lbg_Box2 B c)
-      (if lbc_new_indep (lbc_band_class c) then false else lbg_Box2 B c)))%type.
+(* Full spectral blindness classification: for every bound and code the
+   blindness of both boxes is decided band-wise by the classifier.  The
+   carrier is a Set-sorted branch inductive indexed by the band, so the
+   classification extracts without any heterogeneous dispatch: low and mid
+   bands blind for both boxes, old band reachable only by the old box, high
+   band reachable only by the new box.  No band is left open. *)
+Inductive lbc_blind_verdict : lbc_band -> nat -> nat -> Set :=
+| lbc_verdict_low : forall B c : nat,
+    Id (lbd_Box B c) false -> Id (lbg_Box2 B c) false ->
+    lbc_blind_verdict lbc_band_low B c
+| lbc_verdict_old : forall B c : nat,
+    Id (lbg_Box2 B c) false -> lbc_blind_verdict lbc_band_old B c
+| lbc_verdict_mid : forall B c : nat,
+    Id (lbd_Box B c) false -> Id (lbg_Box2 B c) false ->
+    lbc_blind_verdict lbc_band_mid B c
+| lbc_verdict_high : forall B c : nat,
+    Id (lbd_Box B c) false -> lbc_blind_verdict lbc_band_high B c.
+
+Theorem lbc_spectral_blind : forall (k : lbc_band) (B c : nat),
+  Id (lbc_band_class c) k -> lbc_blind_verdict k B c.
 Proof.
-  intros B c. destruct (lbc_band_class c) as [| | |] eqn:Ek;
-    cbn [lbc_old_indep lbc_new_indep].
-  - split.
-    + destruct (lbd_Box B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_old_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-    + destruct (lbg_Box2 B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_new_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-  - split.
-    + apply id_refl.
-    + destruct (lbg_Box2 B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_new_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-  - split.
-    + destruct (lbd_Box B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_old_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-    + destruct (lbg_Box2 B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_new_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-  - split.
-    + destruct (lbd_Box B c) eqn:Eb; [|apply id_refl].
-      pose proof (lbc_old_box_band_sound B c (lbc_id_of_eq Eb)) as Hs.
-      rewrite Ek in Hs. discriminate Hs.
-    + apply id_refl.
+  intros k B c Hclass. destruct k as [| | |].
+  - apply lbc_verdict_low.
+    + exact (lbc_old_indep_correct lbc_band_low B c Hclass id_refl).
+    + exact (lbc_new_indep_correct lbc_band_low B c Hclass id_refl).
+  - apply lbc_verdict_old.
+    exact (lbc_new_indep_correct lbc_band_old B c Hclass id_refl).
+  - apply lbc_verdict_mid.
+    + exact (lbc_old_indep_correct lbc_band_mid B c Hclass id_refl).
+    + exact (lbc_new_indep_correct lbc_band_mid B c Hclass id_refl).
+  - apply lbc_verdict_high.
+    exact (lbc_old_indep_correct lbc_band_high B c Hclass id_refl).
 Defined.
 
-(* Scope note. "Independence band" is the Set-level restatement of "the old
-   box is blind throughout that band"; it is not a semantic incompleteness
-   claim. The Goodstein reading is structural: reading off the 2-adic
-   valuation is a direct readout of the hereditary layering. The negated
-   side (independence bands always blind) and the affirmed side (explicit
-   affirmability witnesses for the two non-independent bands) are delivered
-   as a pair; the low and mid bands are covered by the classification
-   theorem while the old and high bands each carry a closed-form witness, so
-   no band is left unresolved. *)
-
-(* C4 affirmed side (explicit affirmability witnesses for the two
-   non-independent bands, sigT carrier with loeb_tid carrier content): the
-   old band does contain a code affirmable by the old box (exhibit: the code
-   of teq 0 0, with bound S(proof code) given in closed form); the high band
-   does contain a code affirmable by the new box (exhibit: the first
-   code-level certified sigma-atom, with bound S(certificate code)). *)
+(* The affirmable side (explicit sigT affirmation exhibits, loeb_tid carrier,
+   zero Prop): the old band does carry an old-box affirmable code (exhibit:
+   the code of teq tzero tzero at the closed bound S of its proof code), and
+   the high band does carry a new-box affirmable code (exhibit: the first
+   code-level certified Sigma atom at the bound S of its certificate code). *)
 Theorem lbc_band_old_affirmable :
   sigT (fun c : nat => sigT (fun B : nat =>
     (loeb_tid lbc_band (lbc_band_class c) lbc_band_old *
@@ -270,7 +258,7 @@ Proof.
   exists (gnF (teq tzero tzero)).
   exists (Datatypes.S (gnPrf (teq tzero tzero) lbf_demo_pf0)).
   split.
-  - apply loeb_tid_eq. apply lbc_gnF_band_old.
+  - exact (loeb_tid_eq _ _ _ (id_eq_inv (lbc_gnF_band_old (teq tzero tzero)))).
   - exact (lbd_HBL1 (teq tzero tzero) lbf_demo_pf0
              (Datatypes.S (gnPrf (teq tzero tzero) lbf_demo_pf0))
              (Nat.le_refl (Datatypes.S (gnPrf (teq tzero tzero) lbf_demo_pf0)))).
@@ -284,18 +272,17 @@ Proof.
   exists (lbe_gnF2 lbf_demo_atom).
   exists (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code)).
   split.
-  - apply loeb_tid_eq. apply lbc_gnF2_band_high.
+  - exact (loeb_tid_eq _ _ _ (id_eq_inv (lbc_gnF2_band_high lbf_demo_atom))).
   - exact (lbg_Box2_HBL1 lbf_demo_atom lbg_demo_row_code
              (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code))
-             (lbc_natle_of_le
-                (Nat.le_refl (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code))))).
+             (NatLe_lift _ _
+               (Nat.le_refl (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code))))).
 Defined.
 
-(* C4 sigT witness for the independence band: there is a band k making the
-   old-box independence predicate true, and every diagonal candidate code
-   <<diag th>> lands in k; the whole diagonal family lives in an independence
-   band of the old box; no affirmation event on codes or bounds exists in
-   that band (the high-band arm of lbc_spectral_blind). *)
+(* The independence band carries a sigT exhibit: some band k makes the old-box
+   independence predicate true and every diagonal candidate lands in k; the
+   whole diagonal family inhabits the old box's independence band, where no
+   affirmation event exists (the high-band limb of the classification). *)
 Theorem lbc_indep_band_witness :
   sigT (fun k : lbc_band =>
     ((loeb_tid bool (lbc_old_indep k) true) *
@@ -303,49 +290,40 @@ Theorem lbc_indep_band_witness :
         loeb_tid lbc_band (lbc_band_class (lbe_gnF2 (lbe_diagF2 th))) k))%type)%type.
 Proof.
   exists lbc_band_high. split.
-  - apply loeb_tid_refl.
-  - intros th. apply loeb_tid_eq. apply lbc_diag_band_high.
+  - apply loeb_tid_eq. reflexivity.
+  - intros th. exact (loeb_tid_eq _ _ _ (id_eq_inv (lbc_diag_band_high th))).
 Defined.
 
 (* ===================================================================== *)
 (* Section C. Effective form of the sigma8 separator: a computable          *)
-(*   blindness certificate over parametrized code families.                 *)
+(* blindness certificate on parametrized code families.                    *)
 (* ===================================================================== *)
 
-(* Diagonal candidate family: an F2 sentence th maps to the code of its
-   diagonal sentence; family certificate generator: sigma8 composed with F.
-   The certificate costs the same computation as lbh_sep (decidable in
-   O(nu2 c) steps) and a false value is a blindness certificate. *)
+(* The diagonal candidate family: th maps to the code of its diagonal
+   sentence; the family certificate generator is sigma8 composed with F.
+   Its computation cost matches lbh_sep (O(nu2 c) decidable steps); the
+   false side is the blindness certificate. *)
 Definition lbc_diag_code (th : Formula2) : nat := lbe_gnF2 (lbe_diagF2 th).
 
 Definition lbc_family_cert (F : Formula2 -> nat) (th : Formula2) : bool :=
   lbh_sep (F th).
 
-(* C5 certificate correctness (family independent): sigma8 composed with F
-   returns false on a code only if that code is blind for the old box at
-   every bound (uses the base lemma lbh_sep_blind: unconditional
-   completeness of the blind side). Both faces travel in Id. *)
+(* Certificate correctness (family independent): the false side of sigma8 on
+   a code implies unconditional old-box blindness of that code at every
+   bound (via the pool face lbh_sep_blind). *)
 Theorem lbc_family_cert_blind : forall (F : Formula2 -> nat) (th : Formula2) (B : nat),
   Id (lbc_family_cert F th) false -> Id (lbd_Box B (F th)) false.
 Proof. intros F th B H. exact (lbh_sep_blind (F th) B H). Defined.
 
-(* Scope note. The certificate is one-sided: a false value yields
-   unconditional blindness at every bound; the true side gives only
-   necessity (that band is not excluded by the separator), and per-code
-   affirmation existence remains subject to the bounded-search restriction,
-   which this file preserves untouched. *)
-
-(* C5 the certificate is constantly false on the diagonal family: "the
-   diagonal fixed point affirmably does not exist" holds family by family
-   with a total computable certificate; given th, the certificate
-   lbc_family_cert lbc_diag_code th computes to false in one step, and its
-   blindness corollary is delivered by lbc_family_cert_blind. *)
+(* On the diagonal family the certificate constantly computes false: the
+   no-diagonal-fixed-point affirmation has a total computable certificate
+   per family and per code; its blindness corollary is delivered alongside. *)
 Theorem lbc_family_diag_separated : forall th : Formula2,
   Id (lbc_family_cert lbc_diag_code th) false.
 Proof. intros th. unfold lbc_family_cert, lbc_diag_code. apply lbh_gnF2_sep. Defined.
 
 (* Family-level application wrapper: the certificate value and its blindness
-   corollary delivered as a pair. *)
+   corollary delivered as one pair. *)
 Theorem lbc_family_diag_applied : forall (th : Formula2) (B : nat),
   ((Id (lbc_family_cert lbc_diag_code th) false) *
    (Id (lbd_Box B (lbc_diag_code th)) false))%type.
@@ -356,49 +334,45 @@ Proof.
 Defined.
 
 (* ===================================================================== *)
-(* Section D. The Goodstein spectral application theorem: explicit          *)
-(*   composition of the machine layer with the separator layer.             *)
+(* Section D. The Goodstein spectral usage theorems: the explicit           *)
+(* composition of the machine layer and the separation layer.              *)
 (* ===================================================================== *)
 
-(* C6 main theorem one (single certificate, double box split): any Prf2
-   certificate pf delivers at once (i) the band of the certificate code
-   (high: the machine-layer code family gnPrf2 has nu2 in 12..15); (ii) the
-   band of the target code (high: the F2 code family has nu2 in 9,10,11);
-   (iii) new-box affirmation of the target code at the closed bound
-   S(certificate code) (machine-layer HBL1: the certificate itself is the
-   enabling proof); (iv) old-box blindness at every bound (separator layer:
-   the high band is always blind); (v) the false sigma8 value (the computable
-   certificate of the separator layer). One certificate is the record of
-   both boxes: a separation witness for the old box, an affirmation witness
-   for the new box. Faces travel in Id and loeb_tid. *)
+(* Flagship one (single-certificate two-box split): every Prf2 certificate pf
+   simultaneously gives (i) the band of its own code (high: the machine-layer
+   codes carry tags 12-15), (ii) the band of the target code (high: formula2
+   codes carry tags 9-11), (iii) new-box affirmation of the target code at
+   the closed bound S of the certificate code (machine-layer HBL1: the
+   certificate fires the box), (iv) old-box blindness of the target code at
+   every bound (separation layer), (v) the false sigma8 value. One
+   certificate is the dossier of both boxes: a separation exhibit for the
+   old box, an affirmation exhibit for the new box. *)
 Theorem lbc_goodstein_split : forall (f2 : Formula2) (pf : Prf2 f2) (B : nat),
   ((Id (lbc_band_class (gnPrf2 f2 pf)) lbc_band_high) *
    ((Id (lbc_band_class (lbe_gnF2 f2)) lbc_band_high) *
-    ((loeb_tid bool (lbg_Box2 (Datatypes.S (gnPrf2 f2 pf)) (lbe_gnF2 f2)) true) *
+    ((Id (lbg_Box2 (Datatypes.S (gnPrf2 f2 pf)) (lbe_gnF2 f2)) true) *
      ((Id (lbd_Box B (lbe_gnF2 f2)) false) *
       (Id (lbh_sep (lbe_gnF2 f2)) false)))))%type.
 Proof.
   intros f2 pf B. split.
-  - apply lbc_id_of_eq. apply lbc_gnPrf2_band_high.
+  - apply lbc_gnPrf2_band_high.
   - split.
-    + apply lbc_id_of_eq. apply lbc_gnF2_band_high.
+    + apply lbc_gnF2_band_high.
     + split.
-      * exact (lbg_Box2_HBL1 f2 pf (Datatypes.S (gnPrf2 f2 pf))
-                 (lbc_natle_of_le
-                    (Nat.le_refl (Datatypes.S (gnPrf2 f2 pf))))).
+      * exact (lbc_ltid_id (lbg_Box2_HBL1 f2 pf (Datatypes.S (gnPrf2 f2 pf))
+                 (NatLe_lift _ _
+                   (Nat.le_refl (Datatypes.S (gnPrf2 f2 pf)))))).
       * split.
         -- apply lbh_box_f2_false.
         -- apply lbh_gnF2_sep.
 Defined.
 
-(* C6 main theorem two (spectral no fixed point): once the classifier
-   computes the band k of any F2 sentence g, the theorem pins k to the high
-   band and delivers along with it the false sigma8 value, old-box blindness
-   at every bound, and the vacuously true Loeb fixed form (the sigma slot
-   carrying the code of g itself) under every valuation; the band-wise
-   upgraded form of the base lemma lbh_nofixpoint: no-fixed-pointness now
-   comes with four computable components (band, separator value, blindness,
-   vacuity). Faces travel in Id. *)
+(* Flagship two (spectral no-fixed-point): the band k that the classifier
+   computes for any formula2 sentence g is pinned to the high band, with the
+   false sigma8 value, old-box blindness at every bound, and the vacuously
+   true Loebian fixed form (the Sigma slot carrying the code of g itself)
+   delivered at every assignment -- the band-upgraded form of the pool face
+   lbh_nofixpoint across its four computable components. *)
 Theorem lbc_spectral_nofix : forall (B : nat) (g q : Formula2) (s : nat -> nat)
   (k : lbc_band),
   Id (lbc_band_class (lbe_gnF2 g)) k ->
@@ -407,9 +381,12 @@ Theorem lbc_spectral_nofix : forall (B : nat) (g q : Formula2) (s : nat -> nat)
     ((Id (lbd_Box B (lbe_gnF2 g)) false) *
      (Id (evalF2 (fimp2 (fsig (numT B) (numT (lbe_gnF2 g))) q) s) true))))%type.
 Proof.
-  intros B g q s k Hk. rewrite lbc_gnF2_band_high in Hk.
+  intros B g q s k Hk.
+  pose proof (id_eq_inv Hk) as Hke.
+  pose proof (id_eq_inv (lbc_gnF2_band_high g)) as Hgh.
+  rewrite Hgh in Hke.
   split.
-  - apply id_sym. exact Hk.
+  - rewrite <- Hke. apply id_refl.
   - split.
     + apply lbh_gnF2_sep.
     + split.
@@ -417,53 +394,49 @@ Proof.
       * exact (snd (lbh_nofixpoint B g q s)).
 Defined.
 
-(* Exhibit: the first code-level certified sigma-atom (the DS certificate
-   layer demo row) passes through the main theorem; the five-fold record of
-   the machine-layer certificate lbg_demo_row_code is delivered in closed
-   form at bound 3000. *)
+(* Exhibit: the first code-level certified Sigma atom (the demo row of the
+   certificate layer) passes the flagship at bound 3000, its five-fold
+   dossier delivered in closed form. *)
 Theorem lbc_demo_goodstein_row :
   ((Id (lbc_band_class (gnPrf2 lbf_demo_atom lbg_demo_row_code)) lbc_band_high) *
    ((Id (lbc_band_class (lbe_gnF2 lbf_demo_atom)) lbc_band_high) *
-    ((loeb_tid bool (lbg_Box2 (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code))
-        (lbe_gnF2 lbf_demo_atom)) true) *
+    ((Id (lbg_Box2 (Datatypes.S (gnPrf2 lbf_demo_atom lbg_demo_row_code))
+            (lbe_gnF2 lbf_demo_atom)) true) *
      ((Id (lbd_Box 3000 (lbe_gnF2 lbf_demo_atom)) false) *
       (Id (lbh_sep (lbe_gnF2 lbf_demo_atom)) false)))))%type.
 Proof. exact (lbc_goodstein_split lbf_demo_atom lbg_demo_row_code 3000). Defined.
 
 (* ===================================================================== *)
-(* Section E. Numeric verification items (vm_compute decidability of the    *)
-(*   classifier and of the certificate: one per band, plus the diagonal     *)
-(*   family exhibits).                                                      *)
+(* Section G. Numeric verification exhibits (vm_compute decidability of the *)
+(* classifier and the certificate: one per band, plus the diagonal family). *)
 (* ===================================================================== *)
 
-(* Four numeric band exhibits: 656 = code of (0=0) (nu2 = 4, old band),
-   2624 = a D1 proof code (nu2 = 6, mid band), 512 = 2^9 (nu2 = 9, high
-   band, a high point that is the code of no sentence), the code of 0
+(* Band exhibits: 656 = the code of 0 = 0 (nu2 = 4, old band), 2624 = the D1
+   proof code (nu2 = 6, mid band), 512 = 2^9 (nu2 = 9, high band, a high
+   water mark outside every sentence code family), and the code of 0
    (nu2 = 1, low band). *)
-Theorem lbc_demo_band_656 : lbc_band_class 656 = lbc_band_old.
-Proof. vm_compute. reflexivity. Qed.
+Theorem lbc_demo_band_656 : Id (lbc_band_class 656) lbc_band_old.
+Proof. vm_compute. apply id_refl. Defined.
 
-Theorem lbc_demo_band_2624 : lbc_band_class 2624 = lbc_band_mid.
-Proof. vm_compute. reflexivity. Qed.
+Theorem lbc_demo_band_2624 : Id (lbc_band_class 2624) lbc_band_mid.
+Proof. vm_compute. apply id_refl. Defined.
 
-Theorem lbc_demo_band_512 : lbc_band_class 512 = lbc_band_high.
-Proof. vm_compute. reflexivity. Qed.
+Theorem lbc_demo_band_512 : Id (lbc_band_class 512) lbc_band_high.
+Proof. vm_compute. apply id_refl. Defined.
 
-Theorem lbc_demo_band_tzero : lbc_band_class (gnT tzero) = lbc_band_low.
-Proof. vm_compute. reflexivity. Qed.
+Theorem lbc_demo_band_tzero : Id (lbc_band_class (gnT tzero)) lbc_band_low.
+Proof. vm_compute. apply id_refl. Defined.
 
-(* Diagonal family exhibits (the DD demo sentence lbe_demo_th): the band of
-   its candidate code and the sigma8 certificate are delivered through the
-   theorem channels (independent recomputation under vm_compute is covered
-   by the extraction check). *)
-Theorem lbc_demo_diag_band : lbc_band_class (lbc_diag_code lbe_demo_th) = lbc_band_high.
-Proof. apply lbc_diag_band_high. Qed.
+(* Diagonal family exhibits (the demo sentence of the ext layer): the band of
+   its candidate code and its sigma8 certificate are delivered through the
+   theorem channels. *)
+Theorem lbc_demo_diag_band : Id (lbc_band_class (lbc_diag_code lbe_demo_th)) lbc_band_high.
+Proof. apply lbc_diag_band_high. Defined.
 
-Theorem lbc_demo_diag_cert : lbc_family_cert lbc_diag_code lbe_demo_th = false.
-Proof. apply id_eq_inv. apply lbc_family_diag_separated. Qed.
+Theorem lbc_demo_diag_cert : Id (lbc_family_cert lbc_diag_code lbe_demo_th) false.
+Proof. apply lbc_family_diag_separated. Defined.
 
-(* Assumption audit (every item must report Closed under the global
-   context). *)
+(* Assumption audit (each line must read Closed under the global context). *)
 Print Assumptions lbc_gnT_band_low.
 Print Assumptions lbc_gnF_band_old.
 Print Assumptions lbc_gnPrf_band_mid.

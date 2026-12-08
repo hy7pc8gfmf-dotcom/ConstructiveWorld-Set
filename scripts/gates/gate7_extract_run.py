@@ -215,7 +215,7 @@ def mangle_candidates(name):
     return c
 
 
-def run_module(mod, tree, workdir, coqc, timeout, timeout_map=None):
+def run_module(mod, tree, workdir, coqc, timeout):
     # v2: statement_scan returns (driver names, exclusions); exclusions are
     # recorded additively in the JSON record (gate decisions untouched).
     names, exclusions = statement_scan(tree / (mod + ".v"))
@@ -231,8 +231,6 @@ def run_module(mod, tree, workdir, coqc, timeout, timeout_map=None):
         # drivers get 600s (240s tree-killed LW3FamScale).  An explicit
         # --timeout is honored verbatim (backward compatible).
         timeout = 240 if len(names) <= 50 else 600
-        if timeout_map and mod in timeout_map:
-            timeout = timeout_map[mod]
     rec["timeout_eff"] = timeout  # v3: additive audit field
     driver = workdir / ("_gate7_%s_driver.v" % mod)
     driver.write_text(
@@ -295,11 +293,6 @@ def main():
                     help="per-driver coqc budget in seconds; default: tiered "
                          "by names_total (<=50 names -> 240s, >50 -> 600s); "
                          "an explicit value is honored verbatim")
-    ap.add_argument("--timeout-override", default="",
-                    help="per-module timeout overrides, comma list of "
-                         "Module=seconds; consulted before --timeout and "
-                         "before tiering (WF-C heavy-family escape, "
-                         "20261205: LW3FamScale/LW3JointFill exceed 600s)")
     ap.add_argument("--json", dest="json_out")
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--baseline")
@@ -331,13 +324,7 @@ def main():
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
             continue
-        to_map = {}
-        for spec in (args.timeout_override or "").split(","):
-            spec = spec.strip()
-            if spec and "=" in spec:
-                k, v = spec.split("=", 1)
-                to_map[k.strip()] = int(v)
-        rec = run_module(mod, tree, workdir, args.coqc, args.timeout, to_map)
+        rec = run_module(mod, tree, workdir, args.coqc, args.timeout)
         results[mod] = rec
         print("GATE7 [%d/%d] %s names=%s rc=%s magic=%s/%s missing=%d %s"
               % (i, len(modules), mod, rec["names_total"], rec["driver_rc"],

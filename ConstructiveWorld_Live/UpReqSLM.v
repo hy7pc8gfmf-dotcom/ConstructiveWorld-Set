@@ -22,12 +22,12 @@
 
     Constructivity.  Pure constructive: zero admission words, no classical
       logic, term-mode proofs without setoid rewriting; statement faces are
-      carried by [Set] ([req]/[lt]/[le]/[Id]/[And := A*B] all Set-valued);
-      the log slots [log_le_linear_plain]/[log_req_compat_plain] remain explicit.
+      carried by [Set]; the log slots remain explicit.  Cure note (December
+      2026): req/lt/le are Notation-bound to the concrete carriers
+      real_eq/real_lt/real_le (the instance's own bindings), zero Obj.magic.
 
     Build.  [coqc -native-compiler no -q -Q . "" UpReqSLM.v] compiles
-      cleanly (exit 0); the first eight bytes of the artifact are
-      [436f7121 000160bc]. *)
+      cleanly (exit 0); artifact magic [436f7121 000160bc]. *)
 
 Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
@@ -51,6 +51,18 @@ Require Import G09_MiscSmall.
 From Stdlib Require Import List.
 Import ListNotations.
 Import RealInterfaceEnhancedMod.
+
+(* Carrier binding of the statement-face relation fields: req/lt/le are    *)
+(* bound by Notation to the concrete informative carriers real_eq/         *)
+(* real_lt/real_le -- the very bindings the global instance                *)
+(* RealEnhancedReal assigns to these fields (S07_RealSetoidExpLog.v), so   *)
+(* each statement elaborates to the same term as before; only the boxed    *)
+(* class-field projections (which extract as erased type faces) are       *)
+(* replaced by the informative concrete carriers.  Same form as           *)
+(* ConcMixSelFeed.v.                                                       *)
+Notation lt := real_lt.
+Notation req := real_eq.
+Notation le := real_le.
 (* Pool-build adaptation: the interface class in this tree is unparameterized
    ([S07_RealSetoidExpLog.v] zero-argument Class [RealInterfaceEnhancedSetoid]
    with the global Instance [RealEnhancedReal]); the argument-bearing binders

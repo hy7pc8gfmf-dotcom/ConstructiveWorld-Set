@@ -1,44 +1,48 @@
 (* ========================================================================= *)
 (* Module   : piu_zz_tau_segaddsplit                                        *)
-(* Mission. For all n x a b : nat, the integer segment product splits       *)
-(*   additively over its running index: piu_zz_zprod_seg n x (a + b) =      *)
-(*   piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a) b, universal in    *)
-(*   n and x, carried in Set as a boolean identity through Id and Z.eqb.    *)
-(* Dependencies. piu_zz_tau_enclosure_bank4, piu_zz_poincare_engine,        *)
-(*   piu_zz_padic_clearing, S01_BaseRing; Stdlib QArith, ZArith, Arith,     *)
-(*   PArith, Lia, List.                                                     *)
-(* References. Additive splitting of finite products over integer segments; *)
-(*   consolidates the inline copies of this identity in                     *)
-(*   piu_zz_tau_enclosure_head and piu_zz_tau_enclosure_phi1024_slim.       *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,    *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.     *)
-(* Build. rocq c -native-compiler no -q -Q <Set Live root> ""              *)
-(*   piu_zz_tau_segaddsplit.v                                              *)
+(* Mission. Additive-splitting identity for segment products over the       *)
+(*           discrete prime set: for all n x a b : nat the segment product  *)
+(*           piu_zz_zprod_seg n x (a + b) equals                            *)
+(*           piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a) b,         *)
+(*           universal in n, carried as the Set identity form Bid Z so the  *)
+(*           whole face is extractable.                                     *)
+(* Dependencies. piu_zz_tau_enclosure_bank4 (Export chain bank3 -> bank2 -> *)
+(*           piu_zz_tau_enclosure_base with piu_zz_zprod_seg :1351),        *)
+(*           piu_zz_padic_clearing (Bid :46, Bid_intro :55, Bid_elim :52),  *)
+(*           piu_zz_poincare_engine; Stdlib ZArith/Arith/Lia.               *)
+(* References. The same-name ConstructiveWorld-Main lemma                   *)
+(*           piu_zz_zprod_seg_addsplit; the identity face parallels         *)
+(*           piu_zz_zprod_merge in piu_zz_tau_enclosure_base :1358.         *)
+(* Constructivity. The named statement is one Set-carried identity          *)
+(*           Bid Z _ _ (the landed single-constructor carrier of            *)
+(*           piu_zz_padic_clearing mirroring the stdlib equality face; it   *)
+(*           has zero Prop components). No Prop statement is named at top   *)
+(*           level. The proof body runs constructive Prop derivation (nat   *)
+(*           induction on the split length, lia on nat addition) inside     *)
+(*           Bid_intro; such derivation is legal and erases on extraction.  *)
+(*           The lemma closes Defined so the carrier stays transparent;     *)
+(*           vm_compute is not used; zero axioms, zero classical logic;     *)
+(*           the tail audit prints Closed for the theorem.                  *)
+(* Build.    rocq c -native-compiler no -q -Q <Set Live root> ""            *)
+(*           piu_zz_tau_segaddsplit.v (single shot, this directory as       *)
+(*           workdir).                                                      *)
 (* ========================================================================= *)
 Require Export piu_zz_tau_enclosure_bank4.
-From Stdlib Require Import QArith ZArith Arith PArith Lia List.
 Require Import piu_zz_poincare_engine piu_zz_padic_clearing.
-Require Import S01_BaseRing.
+From Stdlib Require Import ZArith Arith Lia.
 
-(* Section 1 : additive splitting of segment products. *)
-
-Lemma piu_zz_bool_eq_true_id {t : bool} (h : t = true) : Id t true.
+Lemma piu_zz_zprod_seg_addsplit :
+  forall n x a b : nat,
+  Bid Z (piu_zz_zprod_seg n x (a + b)%nat)
+        ((piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a)%nat b)%Z).
 Proof.
-  rewrite <- h. exact id_refl.
+  intros n x a b. apply Bid_intro.
+  induction b as [|c IH].
+  - cbn [piu_zz_zprod_seg]. rewrite Nat.add_0_r, Z.mul_1_r. reflexivity.
+  - replace (a + S c)%nat with (S (a + c))%nat by lia.
+    cbn [piu_zz_zprod_seg].
+    replace (S (x + a + c))%nat with (S (x + (a + c)))%nat by lia.
+    rewrite IH, Z.mul_assoc. reflexivity.
 Defined.
 
-Lemma piu_zz_zprod_seg_addsplit : forall n x a b : nat,
-  Id (Z.eqb (piu_zz_zprod_seg n x (a + b)%nat)
-            (piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a)%nat b)) true.
-Proof.
-  intros n x a b.
-  assert (Hsplit : piu_zz_zprod_seg n x (a + b)%nat
-                   = piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a)%nat b).
-  { induction b as [|c IH].
-    - cbn [piu_zz_zprod_seg]. rewrite Nat.add_0_r, Z.mul_1_r. reflexivity.
-    - replace (a + Datatypes.S c)%nat with (Datatypes.S (a + c))%nat by lia.
-      cbn [piu_zz_zprod_seg].
-      replace (Datatypes.S (x + a + c))%nat with (Datatypes.S (x + (a + c)))%nat by lia.
-      rewrite IH. rewrite Z.mul_assoc. reflexivity. }
-  apply piu_zz_bool_eq_true_id. rewrite Hsplit. apply Z.eqb_refl.
-Defined.
+Print Assumptions piu_zz_zprod_seg_addsplit.

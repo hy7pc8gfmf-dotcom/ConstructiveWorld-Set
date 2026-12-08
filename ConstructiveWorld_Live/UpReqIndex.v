@@ -1564,6 +1564,9 @@ Definition ng_BBDBridgeSupply : NewGreenFace :=
 Definition ng_UpReqSamplingFeed : NewGreenFace :=
   MkNewGreenFace "UpReqSamplingFeed.v" 293 22 20260924
   "Batch-2/3 companion supply piece (usrq_ 22 supply theorems for ReqUContraction two-section sum honest-premise interfaces); born-in-place four-gate 20260924 by seat EB2: G2 EXIT=0 PA 22/22 Closed vo magic 436f712100015ff4; G3 self-scope 10 DECLARED residuals (6 D-form abs-twin abstract-le destructive reads X1-#30-slot-frozen class, 2 B-form sum_pos sigT/InT witness boxing p2wb class, 2 abstract-relation Coq_inl boxings z-twin; zero E/L/T sites so fix-3 not applicable; same class as in-tree mtdc/p2wb declared residuals, P2 deferred; W23 ledger L99 declared no probe, EB2 re-verify declares on its behalf); G4 coqchk Axioms none; deps all in-tree current, leaf at order L645 anchor R124-7ccbe2 sha1-6" "L306:m94fb98".
+Definition ng_UpReqCf2TvGenSupply : NewGreenFace :=
+  MkNewGreenFace "UpReqCf2TvGenSupply.v" 192 3 20260925
+  "P7FIN2 piece-1+2 supply: cf2-TV nonneg strong+normalized forms and reverse true-equivalence (plain-form restoration, in-piece normalization, both directions machine-checked; V-C1 upgraded); PA 3/3 Closed; G3 single-command three-constant extraction Obj.magic=0; G4 coqchk 3 transitive axioms CONTAINMENT-EQUAL zero-new; born-in-place four-gate green 20260925; triple md5 bcac27f1" "L467:maf4a9a".
 Definition ng_UpAblBYUpperTight : NewGreenFace :=
   MkNewGreenFace "UpAblBYUpperTight.v" 189 5 20260925
   "BY upper-tightening: btight_ half-fuel tight bound, five theorems, requires UpAblBYLowerBound (intra-set topo order); four-gate green on current HEAD 20260925, extraction Obj.magic=0, coqchk Axioms none; md5 4f4990 (J7-identical)" "L423:mc9a025".

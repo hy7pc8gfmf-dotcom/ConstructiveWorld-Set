@@ -32,12 +32,17 @@ From Stdlib Require Import QArith.QArith ZArith.ZArith.
 Require Import zzm1_gauss.
 Require Import planb4_g1_ab_def.
 Require Import planb3_g1_calib.
-Require Import planb4_calib_chain_build_n22.
 Require Import planb4_calib_chain_build_n26.
 
 (* Concrete-carrier bridge: the propositional face of a Q-carrier zzId
    certificate, assembled by matching the single constructor zzIdR.
    Explicit type annotations; consumed only inside proof bodies. *)
+(* World-side repair (20261206): upstream host_n26 references pb4cwin_idB_true
+   while the upstream build_n26 no longer exports it; the two-line helper is
+   restored verbatim from the build_n24 form (flagged for the upstream queue). *)
+Definition pb4cwin_idB_true (b : bool) (H : b = true) : zzId b true :=
+  zzId_bool H.
+
 Definition pb4cwin_host_eqq (x y : Q) (p : zzId x y) : x = y :=
   match p in zzId _ y' return x = y' with
   | zzIdR => eq_refl

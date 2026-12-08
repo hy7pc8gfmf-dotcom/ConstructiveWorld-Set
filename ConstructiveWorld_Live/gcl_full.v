@@ -32,7 +32,6 @@ From Stdlib Require Import QArith.QArith ZArith.ZArith Arith.Arith Lia Setoid.
 Require Import S01_BaseRing S02_CauchyComplete S03_QExp BeukersLists
               S07_RealSetoidExpLog HansonLcm.
 Require Import gcl_isumsym gcl_cert gcl_famsym gcl_coefficient gcl_hent.
-Require Import Arch_UpReq_10.
 
 Open Scope Q_scope.
 
@@ -177,7 +176,7 @@ Proof.
   intros n f HCM. apply gcl_altsum_cm. intros i j Hij.
   exact (gcl_qle_wd (gcl_dfa i f (Datatypes.S j))
            (gcl_dfa i (fun k : nat => f (Datatypes.S k)) j) 0%Q
-           (mixd_qeqT_sym _ _ (gcl_dfa_shiftfun i f j))
+           (gcl_qeqT_sym _ _ (gcl_dfa_shiftfun i f j))
            (HCM i (Datatypes.S j))).
 Defined.
 

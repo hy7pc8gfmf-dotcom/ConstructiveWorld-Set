@@ -11,15 +11,17 @@
 (*            S01_BaseRing, S02_CauchyComplete, S03_QExp,                    *)
 (*            S07_RealSetoidExpLog, S08_RealMainlineDPO, S09_EntropyReal,    *)
 (*            S12_B5RecycleSF; Stdlib List, Arith, Lia, QArith, Extraction.  *)
-(* References. ConstructiveWorld-Main UpAblAlmConsumption.v (statement names *)
-(*            carried over); UpReqAttnMassSplit.v; NsepBudgetVerify.v.       *)
+(* References. ConstructiveWorld-Main same-name module (names carried over); *)
+(*            UpReqAttnMassSplit.v; NsepBudgetVerify.v.                      *)
 (* Constructivity. Every statement face is Set-carried (S02 real_eq/real_lt/ *)
 (*            real_le and S01 Id/InT/Not/Or, all Set); boolean pins use S01  *)
 (*            Id on bool.  All definitions and proofs end in Defined         *)
 (*            (transparent, zero Qed); zero axioms, zero classical logic,    *)
-(*            zero admits.                                                   *)
-(* Build. rocq c -native-compiler no -q -Q <Set tree root> ""                *)
-(*            UpAblAlmConsumption.v                                          *)
+(*            zero admits.  Cures (December 2026): almc_vocab_ne regrounded; *)
+(*            J8: aqt_token_eq_dec_set body recast onto the dual-arm         *)
+(*            Inductive carrier aqt_token_eq_dec_cert (AttnHardLimit218     *)
+(*            paradigm; certificate isomorphic; theorem faces conserved).  *)
+(* Build. rocq c -native-compiler no -q -Q <Set tree root> "" UpAblAlmConsumption.v *)
 (* ========================================================================= *)
 
 Require Import UpReqAttnUniformLimit.
@@ -497,10 +499,16 @@ Extraction "attn_q18tail_q18d.ml"
 (* (Not (Id vocab nil) and forall a b, Or (Id a b) (Not (Id a b)));     *)
 (* here they are restated as Set-layer shapes with concrete supplies:   *)
 (* nonemptiness takes the witness shape sigT (fun t => InT t vocab)     *)
-(* (stronger witness: a concrete element is extractable), decidable     *)
-(* equality takes the sigT bool shape -- the positive branch gives an   *)
-(* Id witness, the negative branch a function Id a b -> Empty_set (a    *)
-(* Set-layer negative witness, extractable).  On the two-point carrier  *)
+(* (stronger witness: a concrete element is extractable); decidable     *)
+(* equality takes the dual-arm Inductive carrier aqt_token_eq_dec_cert *)
+(* (extraction cure J8, the AttnHardLimit218 hard_eq_dec_cert          *)
+(* paradigm): the yes arm carries an Id witness, the no arm the         *)
+(* refutation Id a b -> Empty_set (a Set-layer negative witness,        *)
+(* extractable).  The certificate is isomorphic to the former sigT      *)
+(* flag-match shape (yes = the flag-true payload, no = the flag-false   *)
+(* payload); that shape's type-level match cannot be represented by     *)
+(* extraction (the sigT slot erased to __, forcing Obj.magic on every   *)
+(* payload), which is why the carrier moved.  On the two-point carrier  *)
 (* (bool), the nonemptiness witness comes from the InT_here constructor *)
 (* directly, and decidable equality comes from the four-way constructor *)
 (* split (positive branch id_refl, negative branch constructor-mismatch *)
@@ -508,13 +516,15 @@ Extraction "attn_q18tail_q18d.ml"
 (* signatures above are declared and unchanged.                         *)
 Definition aqt_vocab_nonempty_set (X : Set) (vocab : list X) : Set :=
   sigT (fun t : X => InT t vocab).
+Inductive aqt_token_eq_dec_cert (X : Set) (a b : X) : Set :=
+| aqt_token_eq_dec_yes : Id a b -> aqt_token_eq_dec_cert X a b
+| aqt_token_eq_dec_no : (Id a b -> Empty_set) -> aqt_token_eq_dec_cert X a b.
+
+Arguments aqt_token_eq_dec_yes {X a b}.
+Arguments aqt_token_eq_dec_no {X a b}.
+
 Definition aqt_token_eq_dec_set (X : Set) : Set :=
-  forall a b : X,
-    sigT (fun d : bool =>
-      match d with
-      | true => Id a b
-      | false => Id a b -> Empty_set
-      end).
+  forall a b : X, aqt_token_eq_dec_cert X a b.
 
 Theorem aqt_vocab_nonempty_supply :
   aqt_vocab_nonempty_set bool (cons true (cons false nil)).
@@ -524,18 +534,10 @@ Theorem aqt_token_eq_dec_supply : aqt_token_eq_dec_set bool.
 Proof.
   intros a b.
   destruct a; destruct b.
-  - exact (existT _ true (@id_refl bool true)).
-  - refine (existT _ false _).
-    intro H.
-    exact (match H in Id _ y return
-             match y with true => unit | false => Empty_set end with
-           id_refl => tt end).
-  - refine (existT _ false _).
-    intro H.
-    exact (match H in Id _ y return
-             match y with false => unit | true => Empty_set end with
-           id_refl => tt end).
-  - exact (existT _ true (@id_refl bool false)).
+  - exact (aqt_token_eq_dec_yes (@id_refl bool true)).
+  - apply aqt_token_eq_dec_no. intro H. inversion H.
+  - apply aqt_token_eq_dec_no. intro H. inversion H.
+  - exact (aqt_token_eq_dec_yes (@id_refl bool false)).
 Defined.
 
 (* ============ Section 2: the parallel double-max minimal world ======== *)
@@ -575,29 +577,14 @@ Proof.
 Defined.
 
 (* Nonemptiness certificate: [true; false] differs from the empty list  *)
-(* (cons-versus-nil head mismatch: the identity witness is applied to    *)
-(* eq_refl and the constructor mismatch is excluded by a J-style         *)
-(* dependent-return clause over the computable list index -- the same    *)
-(* paradigm as almc_eq_dec above -- whose Set-carrier motive compiles    *)
-(* to an unreachable-branch stub instead of a magic escape).             *)
-Definition almc_vocab_ne : Not (Id almc_vocab nil) :=
-  fun H : Id almc_vocab nil =>
-    let Hw : forall _ : @eq (list bool) nil nil, Empty_set :=
-      match H in Id _ l
-        return (forall _ : @eq (list bool) l nil, Empty_set)
-      with
-      | @id_refl _ _ =>
-          fun Hx : @eq (list bool) (true :: false :: nil) nil =>
-            match Hx in (_ = y)
-              return (match y with
-                      | nil => Empty_set
-                      | _ :: _ => unit
-                      end)
-            with
-            | @eq_refl _ _ => tt
-            end
-      end
-    in Hw (@eq_refl (list bool) nil).
+(* (cons-versus-nil head mismatch excluded by the tree-standard          *)
+(* index-exclusion paradigm -- the same inversion paradigm as            *)
+(* almc_eq_dec above -- which extraction compiles to an                  *)
+(* unreachable-branch stub instead of a magic escape).                   *)
+Definition almc_vocab_ne : Not (Id almc_vocab nil).
+Proof.
+  intro H. inversion H.
+Defined.
 
 (* The copy representative m := true is in the vocabulary. *)
 Definition almc_m_in : InT true almc_vocab :=

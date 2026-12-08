@@ -1,33 +1,28 @@
 (* ConstructiveWorld-Set — the req-carrier gradient-descent convergence chain (entropy-gradient power decay). *)
 
-(** * UpReqCauchy: the convergence chain of the gradient dynamics over the
-      [req] interface.
-
-    Mission.  The [Section UpReqConvergenceCauchy]: the power carrier
+(** * UpReqCauchy: the convergence chain of the gradient dynamics over the [req]
+      interface.  Mission.  The [Section UpReqConvergenceCauchy]: the power carrier
       [req_r_pow] and its decay family, per-step contractions
-      [req_grad_decay_iter]/[req_iterate_step_abs_diff_iter], the finite
-      sums [req_sum_R_le] and geometric series [req_geom_sum_closed],
-      metric tail bounds, Cauchyness and limits ([req_iterate_cauchy],
-      [req_iterate_lim_exists], [req_grad_squeeze_zero]), convergence
-      [req_dynamics_converges], the mu-strong-concavity contractions, the
-      stationary points with their unique attractor, [req_log_pow_cc].
-
-    Dependencies.  The backbone [S01_BaseRing] .. [S15_TailFEPUp],
-      [UpReqAlgebra], [UpReqSLM]; Stdlib [Arith], [Lia].
-
-    References.  Statements carried over verbatim from the
-      convergence-section statements of the ConstructiveWorld-Main
-      baseline; minus is [req_minus] with the algebra interface fields
-      consumed from their [UpReqAlgebra] counterparts.
-
-    Constructivity.  Term-mode proofs ([req_trans] chains, no setoid
-      rewriting); statement faces carried by [Set] ([req]/[lt]/[le] all
-      Set-valued); the plain-form premise slots [abs_nonneg_plain],
-      [metric_pos_plain]/[metric_triangle_plain] stay explicit; zero
-      axioms; all proofs close by [Qed].
-
-    Build.  [coqc -native-compiler no -q -Q . "" UpReqCauchy.v] compiles
-      cleanly (exit 0); artifact head bytes [436f7121 00015ff4]. *)
+      [req_grad_decay_iter]/[req_iterate_step_abs_diff_iter], the finite sums
+      [req_sum_R_le] and geometric series [req_geom_sum_closed], metric tail bounds,
+      Cauchyness and limits ([req_iterate_cauchy], [req_iterate_lim_exists],
+      [req_grad_squeeze_zero]), convergence [req_dynamics_converges], the
+      mu-strong-concavity contractions, the stationary points with their unique
+      attractor, [req_log_pow_cc].  Dependencies.  The backbone [S01_BaseRing] ..
+      [S15_TailFEPUp], [UpReqAlgebra], [UpReqSLM]; Stdlib [Arith], [Lia].
+      References.  Statements carried over verbatim from the convergence-section
+      statements of the ConstructiveWorld-Main baseline; minus is [req_minus] with
+      the algebra interface fields consumed from their [UpReqAlgebra] counterparts.
+      Constructivity.  Term-mode proofs ([req_trans] chains, no setoid rewriting);
+      statement faces carried by [Set] ([req]/[lt]/[le] all Set-valued); the
+      plain-form premise slots [abs_nonneg_plain], [metric_pos_plain]/
+      [metric_triangle_plain] stay explicit; zero axioms; all proofs close by [Qed].
+      Cure note (December 2026): slots [req]/[lt]/[le] rerouted to the concrete
+      carriers at file head; two premise-slot consumption sites rebuilt on concrete
+      supply ([lt_le_iff] with the in-scope positivity of [eta]/[g0]; concrete
+      completeness behind the [cauchy_complete] field); projections carried only by
+      the plain-form slots stay as the honest registered residue.  Build.
+      [coqc -native-compiler no -q -Q . "" UpReqCauchy.v] compiles cleanly (exit 0); artifact head bytes [436f7121 000160bc]. *)
 
 Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
@@ -48,6 +43,17 @@ Require Import UpReqAlgebra.
 Require Import UpReqSLM.
 From Stdlib Require Import Arith Lia.
 Import RealInterfaceEnhancedMod.
+(* Extraction-face re-grounding: the mod-level slot abbreviations
+   [req]/[lt]/[le] extract as erased logical types, so every statement face
+   is rerouted to the concrete informative carriers [real_eq]/[real_lt]/
+   [real_le] (S02) that the global instance fields are literally made of
+   (the instance binds req := real_eq at S07_RealSetoidExpLog.v:9421).
+   Statement text stays byte-identical; proof terms still typecheck by the
+   definitional unfolding of the instance fields. *)
+Notation req := real_eq.
+Notation lt := real_lt.
+Notation le := real_le.
+Notation lim := real_lim.
 (* The interface class in this tree is unparameterized; its carrier is the global Real
    (S07_RealSetoidExpLog.v:8075 zero-argument Class RealInterfaceEnhancedSetoid + global
    Instance RealEnhancedReal; Notation passthrough per the world's own UpReqAlign3.v
@@ -761,7 +767,7 @@ Proof.
   - apply (req_le_mult_compat_r (abs eta)
                                 (mult (abs (entropy_gradient (iterate dynamics n E_A))) S)
                                 (mult (mult (req_r_pow kappa n) (abs (entropy_gradient (iterate dynamics 0 E_A)))) S)).
-    + apply (abs_nonneg_plain eta).
+    + apply (lt_le_iff _ _ (inl eta_abs_pos)).
     + apply (le_mult_compat_weak (abs (entropy_gradient (iterate dynamics n E_A)))
                                  (mult (req_r_pow kappa n) (abs (entropy_gradient (iterate dynamics 0 E_A))))
                                  S).
@@ -947,7 +953,7 @@ Lemma req_iterate_lim_exists : forall (E_A : R),
   ExistsT (fun E_star : R => lim (fun n => iterate dynamics n E_A) E_star).
 Proof.
   intros E_A Hg0pos.
-  apply (cauchy_complete (fun n => iterate dynamics n E_A)).
+  apply (RealSetoid.real_cauchy_complete_metric_natle (fun n => iterate dynamics n E_A)).
   intros eps Hep.
   destruct (req_iterate_cauchy E_A Hg0pos eps Hep) as [N HN].
   exists N.
@@ -1095,7 +1101,9 @@ Proof.
       - apply (le_lt_trans _ (mult (req_r_pow kappa N2) (abs (entropy_gradient (iterate dynamics 0 E_A)))) _).
         + apply (le_mult_compat_weak (req_r_pow kappa n) (req_r_pow kappa N2)
                                      (abs (entropy_gradient (iterate dynamics 0 E_A)))
-                                     (abs_nonneg_plain (entropy_gradient (iterate dynamics 0 E_A)))).
+                                     (lt_le_iff zero
+                                        (abs (entropy_gradient (iterate dynamics 0 E_A)))
+                                        (inl Hg0pos))).
           apply (req_r_pow_dec_iter N2 n). exact (natle_to_le N2 n Hn2).
         + apply (lt_id_l _ (mult (abs (entropy_gradient (iterate dynamics 0 E_A))) (req_r_pow kappa N2)) _).
           * exact (req_sym _ _ (mult_comm (abs (entropy_gradient (iterate dynamics 0 E_A))) (req_r_pow kappa N2))).

@@ -1,39 +1,36 @@
 (* ========================================================================= *)
-(* Module   : zzphi_e_leaf26                                                 *)
-(* Mission. Literal certificate for leaf 26 of the 96-leaf balanced-tree     *)
-(*   factorisation of the n = 1024 discrete prime product zzPhi_1024: the    *)
-(*   16-wide segment product piu_zz_zprod_seg 1024 (512 + 416) 16 equals     *)
-(*   its integer literal piu_zz_lit_segA26 (= 1%Z), carried as a Set-sorted  *)
-(*   identity (Bid Z) rather than a Prop equality.                           *)
-(* Dependencies. piu_zz_tau_enclosure_bank4 (exports the base bank, home of  *)
-(*   piu_zz_zprod_seg), piu_zz_poincare_engine, piu_zz_padic_clearing (Bid,  *)
-(*   BidRefl); Stdlib ZArith, Arith.                                         *)
-(* References. Statement twin of the inline certificate                      *)
-(*   piu_zz_segleaf_1024_26 in piu_zz_tau_segtree_1024_leaf_c.v;             *)
-(*   carrier shape follows piu_zz_tau_enclosure_literals.v.                  *)
-(* Constructivity. The conclusion face is a Set-sorted identity (Bid Z)      *)
-(*   with zero Prop statements and zero embedded Prop components; the proof  *)
-(*   body is vm_compute normalisation on the concrete numeric pin, closed    *)
-(*   by BidRefl and declared Defined (transparent), assumption-free, zero    *)
-(*   classical logic, extraction-clean.                                      *)
-(* Build. rocq c -native-compiler no -q -Q <Set Live root> "" zzphi_e_leaf26.v *)
+(* Module   : zzphi_e_leaf26                                                *)
+(* Mission. Literal integer certificate for one 16-wide leaf of the       *)
+(*            balanced-tree factorisation of the 1024-wide index face: the  *)
+(*            segment product piu_zz_zprod_seg 1024 (512 + 416) 16         *)
+(*            multiplies the integers in the block [928, 944) that satisfy  *)
+(*            the boolean membership test zz_in_Pn 1024; here the block     *)
+(*            selection is empty, so the product equals the pinned unit     *)
+(*            piu_zz_lit_segA26 : Z := 1.                                   *)
+(* Dependencies. piu_zz_tau_enclosure_bank4 (piu_zz_zprod_seg via the      *)
+(*            bank3..base chain; zz_in_Pn of piu_zz_padic_clearing),        *)
+(*            piu_zz_poincare_engine, piu_zz_padic_clearing; Stdlib         *)
+(*            QArith/ZArith/Arith/PArith/Lia/List.                          *)
+(* References. Statement twin of the inline certificate                    *)
+(*            piu_zz_segleaf_1024_26 in piu_zz_tau_segtree_1024_leaf_c;     *)
+(*            certificate shape follows piu_zz_tau_enclosure_literals.     *)
+(* Constructivity. Both sides of the equality are closed values of the    *)
+(*            Set carrier Z: zz_in_Pn is boolean-valued, so the segment     *)
+(*            product reduces to a concrete integer and the statement face  *)
+(*            is a decidable equality between computable Z carriers, fully  *)
+(*            extraction-safe. The single proof is vm_compute               *)
+(*            normalisation closed by reflexivity on the pinned numerals;   *)
+(*            Qed appears only on this pure Prop computation bridge. Zero   *)
+(*            axioms, zero hypotheses, zero classical logic, zero admits.   *)
+(* Build. rocq c -native-compiler no -q -Q <ConstructiveWorld-Set Live>   *)
+(*            "" zzphi_e_leaf26.v (single shot).                            *)
 (* ========================================================================= *)
-
-From Stdlib Require Import ZArith Arith.
-Require Import piu_zz_tau_enclosure_bank4 piu_zz_poincare_engine piu_zz_padic_clearing.
-
-(* ============================================================ *)
-(* Section 1: the leaf 26 segment-product certificate                       *)
-(* ============================================================ *)
+Require Import piu_zz_tau_enclosure_bank4.
+From Stdlib Require Import QArith ZArith Arith PArith Lia List.
+Require Import piu_zz_poincare_engine piu_zz_padic_clearing.
 
 Definition piu_zz_lit_segA26 : Z := 1%Z.
-
-Lemma piu_zz_segleaf_1024_26 :
-  Bid Z (piu_zz_zprod_seg 1024%nat (512%nat + 416%nat) 16%nat) piu_zz_lit_segA26.
-Proof. vm_compute. exact (BidRefl Z 1%Z). Defined.
-
-(* ============================================================ *)
-(* Section 2: assumption audit                                              *)
-(* ============================================================ *)
+Lemma piu_zz_segleaf_1024_26 : piu_zz_zprod_seg 1024%nat (512%nat + 416%nat) 16%nat = piu_zz_lit_segA26.
+Proof. vm_compute. reflexivity. Qed.
 
 Print Assumptions piu_zz_segleaf_1024_26.

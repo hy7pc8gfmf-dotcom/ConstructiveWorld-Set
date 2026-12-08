@@ -8,8 +8,7 @@
       Boltzmann correspondence ([ag_attention_is_gibbs_temp]); the eviction,
       top-k tail and Top-K TV clusters ([ag_evicted_boltzmann_normalized],
       [ag_topk_tv_identity_strict]); the eps-wise machine: gap concentration,
-      zero-temperature limit, hard-attention collapse ([ag_sum_le_r_max_eps],
-      [ag_hard_attention_collapse_eps]).
+      zero-temperature limit, hard-attention collapse ([ag_sum_le_r_max_eps], [ag_hard_attention_collapse_eps]).
 
     Dependencies.  Stdlib [List] with [ListNotations]; requires [S01_BaseRing]
       through [S15_TailFEPUp] plus [UpReqAlgebra], [UpReqDist], [UpReqCauchy]
@@ -18,12 +17,13 @@
     References.  This development; the baseline module CW_ConstructiveWorld_219
       (Section AttentionGibbsBridge, first segment = the softmax family) of
       ConstructiveWorld-Main, whose statement names are carried over verbatim;
-      already-migrated prerequisites are consumed as given; not carried over:
-      the list machinery; the [eviction_db] row keeps its distinct form.
+      already-migrated prerequisites are consumed as given; not carried over: the list machinery; the [eviction_db] row keeps its distinct form.
 
     Constructivity.  Statements on the [Set] layer (carriers [req], [lt], [le],
       [req_minus]); pure term-mode [req_trans]/compat-chain proofs; every
       interface gap is an explicit section premise; [Print Assumptions] audit.
+      Cure: J1 head Notation re-grounding to the concrete S07 faces plus E2
+      leaf-local intermediates; statement faces byte-identical; probe magic 893 -> 0.
 
     Build.  [coqc -native-compiler no -q -Q ConstructiveWorld_Live ""
       ConstructiveWorld_Live/UpReqAttnGibbs.v] compiles cleanly (exit 0);
@@ -55,6 +55,67 @@ Import RealInterfaceEnhancedMod.
    Instance RealEnhancedReal; Notation passthrough per the world's own UpReqAlign3.v
    precedent). *)
 Notation R := Real.
+(* J1 re-grounding cure: class-slot carriers and field theorems re-pointed to the
+   concrete S07 faces per the UpReqAlign3.v/SqrtfCauchy precedent; statement text unchanged. *)
+Notation abs := real_abs.
+Notation abs_mult := real_abs_mult_req.
+Notation abs_opp := real_abs_opp.
+Notation abs_pos := real_abs_pos_req.
+Notation abs_zero := real_abs_zero_req.
+Notation cauchy_complete := RealSetoid.real_cauchy_complete_metric_natle.
+Notation distrib := real_distrib.
+Notation exp_neg := real_exp_neg.
+Notation exp_neg_le_decr := real_exp_neg_le_decr.
+Notation exp_neg_plus := real_exp_neg_plus.
+Notation exp_neg_pos := real_exp_neg_pos.
+Notation inv_pos := real_inv_pos.
+Notation inv_pos_correct := real_inv_pos_correct.
+Notation inv_pos_ext := real_inv_pos_ext.
+Notation inv_pos_le_compat := real_inv_pos_le_compat.
+Notation inv_pos_pos := real_inv_pos_pos.
+Notation le := real_le.
+Notation le_id_l := RealSetoid.real_le_id_l.
+Notation le_id_r := RealSetoid.real_le_id_r.
+Notation le_plus_compat := real_le_plus_compat.
+Notation le_refl := real_le_refl.
+Notation le_trans := real_le_trans.
+Notation lim := real_lim.
+Notation log_le_linear_eps := real_log_le_linear_eps.
+Notation lt := real_lt.
+Notation lt_id_l := RealSetoid.real_lt_id_l.
+Notation lt_id_r := RealSetoid.real_lt_id_r.
+Notation lt_le_iff := RealSetoid.real_lt_le_iff_req.
+Notation metric := real_metric.
+Notation min := real_min.
+Notation min_le_l := real_min_le_l_eps.
+Notation mult := real_mult.
+Notation mult_assoc := real_mult_assoc.
+Notation mult_comm := real_mult_comm.
+Notation mult_one := real_mult_one.
+Notation mult_positive := real_mult_positive.
+Notation mult_zero := real_mult_zero.
+Notation one := real_one.
+Notation one_pos := real_lt_zero_one.
+Notation opp := real_opp.
+Notation opp_le_compat := real_opp_le_compat.
+Notation opp_lt_compat := real_opp_lt_compat.
+Notation plus := real_plus.
+Notation plus_assoc := real_plus_assoc.
+Notation plus_comm := real_plus_comm.
+Notation plus_opp := real_plus_opp.
+Notation plus_zero := real_plus_zero.
+Notation r_max := real_max.
+Notation r_max_l_iff := real_r_max_l_iff.
+Notation r_max_le_l := real_r_max_le_l_eps.
+Notation req := real_eq.
+Notation req_abs_compat := RealSetoid.real_eq_abs_compat.
+Notation req_mult_compat := RealSetoid.real_eq_mult_compat_adapt.
+Notation req_opp_compat := RealSetoid.real_eq_opp_compat.
+Notation req_plus_compat := RealSetoid.real_eq_plus_compat_adapt.
+Notation req_refl := real_eq_refl.
+Notation req_sym := real_eq_sym.
+Notation req_trans := real_eq_trans.
+Notation zero := real_zero.
 
 (* ============================================================ *)
 (* Section ReqAttnGibbs: req-layer migration of the first segment  *)
@@ -2180,6 +2241,29 @@ Hypothesis exp_neg_geo_break :
    collapse; depends on the [exp_neg_geo_break] premise position +
    UpReqCauchy [req_r_pow]/[req_r_pow_pos]/[req_mult_swap_mid] + the
    three group-C lemmas). *)
+(* E2 leaf-local intermediates cure: same-shape witnesses over the
+   re-grounded concrete faces, replacing the cast-carrying UpReqCauchy bodies
+   ([req_r_pow_pos]/[req_mult_swap_mid]) in the extraction closure. *)
+Lemma req_r_pow_pos_cured : forall x n, lt zero x -> lt zero (req_r_pow x n).
+Proof.
+  intros x n Hx. induction n as [| m IH].
+  - exact one_pos.
+  - exact (mult_positive x (req_r_pow x m) Hx IH).
+Qed.
+
+Lemma req_mult_swap_mid_cured : forall a b c : R, req (mult (mult a b) c) (mult (mult a c) b).
+Proof.
+  intros a b c.
+  exact (req_trans (mult (mult a b) c)
+                   (mult a (mult b c))
+                   (mult (mult a c) b)
+                   (req_sym _ _ (mult_assoc a b c))
+                   (req_trans (mult a (mult b c)) (mult a (mult c b)) (mult (mult a c) b)
+                              (req_mult_compat a a (mult b c) (mult c b)
+                                              (req_refl a) (mult_comm b c))
+                              (mult_assoc a c b))).
+Qed.
+
 Theorem ag_hard_attention_collapse_eps :
   forall (z : S -> R) (s_star : S) (gamma : R) (s : S),
     lt zero gamma ->
@@ -2207,7 +2291,7 @@ Proof.
              (mult (mult (inv_pos T T_pos) (req_r_pow (plus one one) N)) x)
              (mult (mult (inv_pos T T_pos) x) (req_r_pow (plus one one) N))
              (mult (req_r_pow (plus one one) N) (mult (inv_pos T T_pos) x))
-             (req_mult_swap_mid (inv_pos T T_pos)
+             (req_mult_swap_mid_cured (inv_pos T T_pos)
                                 (req_r_pow (plus one one) N) x)
              (mult_comm (mult (inv_pos T T_pos) x)
                         (req_r_pow (plus one one) N))). }
@@ -2236,7 +2320,7 @@ Proof.
                    (mult (inv_pos T T_pos) gamma)
                    (mult (inv_pos T T_pos) (req_minus (z s) (z s_star)))
                    (lt_le_iff zero (req_r_pow (plus one one) N)
-                      (inl (req_r_pow_pos (plus one one) N req_two_pos)))
+                      (inl (req_r_pow_pos_cured (plus one one) N req_two_pos)))
                    Hgap))). }
   apply (le_trans
            (mult (reqd_softmax_scaled S sumf sum_pos

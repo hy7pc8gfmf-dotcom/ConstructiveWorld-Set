@@ -1,25 +1,46 @@
 (* ========================================================================= *)
-(* Module   : zzphi_e_leaf36                                                 *)
-(* Mission. The 16-wide segment product of the 1024 face of the balanced     *)
-(*   tree factorisation of zzPhi_1024, taken from index 512 + 576, equals    *)
-(*   1; the statement is carried in Set as Bid Z                             *)
-(*   (piu_zz_zprod_seg 1024 (512 + 576) 16) piu_zz_lit_segA36.               *)
-(* Dependencies. piu_zz_tau_enclosure_bank4, piu_zz_poincare_engine,         *)
-(*   piu_zz_padic_clearing; Stdlib QArith, ZArith, Arith, PArith, Lia, List. *)
-(* References. Statement twin of piu_zz_segleaf_1024_36 in                   *)
-(*   piu_zz_tau_segtree_1024_leaf_d.v; certificate shape follows             *)
-(*   piu_zz_tau_enclosure_literals.v.                                        *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,     *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.      *)
-(* Build. rocq c -native-compiler no -q -Q <Set Live root> "" zzphi_e_leaf36.v *)
+(* Module   : zzphi_e_leaf36                                                *)
+(* Mission. Literal certificate for leaf 36 of the 96-leaf balanced-tree    *)
+(*            factorization of the n = 1024 discrete prime product          *)
+(*            zzPhi_1024: the 16-wide segment product starting at index     *)
+(*            (512 + 576), i.e. piu_zz_zprod_seg 1024 (512 + 576) 16,       *)
+(*            equals its integer literal piu_zz_lit_segA36 (= 1%Z); the     *)
+(*            statement is carried as a Set-sorted identity (Bid Z) rather  *)
+(*            than a Prop equality.                                         *)
+(* Dependencies. piu_zz_tau_enclosure_bank4 (exports the base bank, home    *)
+(*            of piu_zz_zprod_seg :1351), piu_zz_poincare_engine,           *)
+(*            piu_zz_padic_clearing (Bid and its constructor BidRefl :46);  *)
+(*            Stdlib ZArith, Arith.                                         *)
+(* References. Statement twin of the inline certificate                     *)
+(*            piu_zz_segleaf_1024_36 in piu_zz_tau_segtree_1024_leaf_d.v    *)
+(*            (:29); carrier shape follows the sibling                      *)
+(*            zzphi_e_leaf30.v (Bid-carried segment certificate).           *)
+(* Constructivity. The conclusion face is a Set-sorted identity (Bid Z,     *)
+(*            an Inductive family into Set) with zero Prop statements and   *)
+(*            zero embedded Prop components; the proof body is vm_compute   *)
+(*            normalisation on the concrete numeric pin, closed by BidRefl  *)
+(*            and declared Defined (transparent); every closure in this     *)
+(*            piece is transparent; assumption-free, zero classical logic,  *)
+(*            extraction-clean.                                             *)
+(* Build. rocq c -native-compiler no -q -Q <library root> ""                *)
+(*            zzphi_e_leaf36.v                                              *)
 (* ========================================================================= *)
 
-Require Import piu_zz_tau_enclosure_bank4.
-From Stdlib Require Import QArith ZArith Arith PArith Lia List.
-Require Import piu_zz_poincare_engine piu_zz_padic_clearing.
+From Stdlib Require Import ZArith Arith.
+Require Import piu_zz_tau_enclosure_bank4 piu_zz_poincare_engine piu_zz_padic_clearing.
+
+(* ============================================================ *)
+(* Section 1: the leaf 36 segment-product certificate                       *)
+(* ============================================================ *)
 
 Definition piu_zz_lit_segA36 : Z := 1%Z.
 
 Lemma piu_zz_segleaf_1024_36 :
   Bid Z (piu_zz_zprod_seg 1024%nat (512%nat + 576%nat) 16%nat) piu_zz_lit_segA36.
-Proof. vm_compute. exact (BidRefl Z piu_zz_lit_segA36). Defined.
+Proof. vm_compute. exact (BidRefl Z 1%Z). Defined.
+
+(* ============================================================ *)
+(* Section 2: assumption audit                                              *)
+(* ============================================================ *)
+
+Print Assumptions piu_zz_segleaf_1024_36.

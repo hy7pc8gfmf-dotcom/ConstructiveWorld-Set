@@ -1,33 +1,50 @@
 (* ========================================================================= *)
-(* Module   : zzphi_e_leaf85                                                 *)
-(* Mission. piu_zz_zprod_seg 1024%nat ((512%nat + 1344%nat)%nat + 16%nat)    *)
-(*   16%nat equals 6605851859%Z: the 16-wide segment product of the          *)
-(*   zzPhi_1024 balanced-tree face, leaf 85 of 96, carried in Set through    *)
-(*   the boolean bridge Id (Z.eqb x y) true.                                 *)
-(* Dependencies. piu_zz_tau_enclosure_bank4, piu_zz_poincare_engine,         *)
-(*   piu_zz_padic_clearing, S01_BaseRing (Set-level Id carrier);             *)
-(*   Stdlib QArith, ZArith, Arith, PArith, Lia, List.                        *)
-(* References. Statement twin of the inline certificate                      *)
-(*   piu_zz_segleaf_1024_85 in piu_zz_tau_segtree_1024_leaf_h.v;             *)
-(*   certificate shape follows piu_zz_tau_enclosure_literals.v.              *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,     *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.      *)
-(* Build. rocq c -native-compiler no -q -Q D:/ComplexAnalysis/               *)
-(*   ConstructiveWorld-Set/ConstructiveWorld_Live "" zzphi_e_leaf85.v        *)
+(* Module   : zzphi_e_leaf85                                                *)
+(* Mission. Literal certificate for leaf 85 of the 96-leaf balanced-tree   *)
+(*            factorization of the n = 1024 discrete prime product          *)
+(*            zzPhi_1024: the 16-wide segment product starting at index     *)
+(*            ((512 + 1344) + 16), i.e.                                     *)
+(*            piu_zz_zprod_seg 1024 ((512 + 1344) + 16) 16, equals its      *)
+(*            integer literal piu_zz_lit_segA85 (= 6605851859%Z); the       *)
+(*            statement is carried as a Set-sorted identity (Bid Z) rather  *)
+(*            than a Prop equality.                                        *)
+(* Dependencies. piu_zz_tau_enclosure_bank4 (exports the base bank, home    *)
+(*            of piu_zz_zprod_seg, defined at piu_zz_tau_enclosure_base.v   *)
+(*            :1351 and re-exported through the bank chain),                *)
+(*            piu_zz_poincare_engine, piu_zz_padic_clearing (Bid and        *)
+(*            BidRefl both at piu_zz_padic_clearing.v :46); Stdlib ZArith,  *)
+(*            Arith.                                                       *)
+(* References. Statement twin of the inline certificate                     *)
+(*            piu_zz_segleaf_1024_85 in piu_zz_tau_segtree_1024_leaf_h.v    *)
+(*            (:39); carrier shape follows the washed sibling               *)
+(*            zzphi_e_leaf30.v (Bid-carried segment certificate).           *)
+(* Constructivity. The conclusion face is a Set-sorted identity (Bid Z,     *)
+(*            an Inductive family into Set) with zero Prop statements and   *)
+(*            zero embedded Prop components; the proof body is vm_compute   *)
+(*            normalisation on the concrete numeric pin, closed by BidRefl  *)
+(*            and declared Defined (transparent); every closure in this     *)
+(*            piece is transparent; assumption-free, zero classical logic,  *)
+(*            extraction-clean.                                             *)
+(* Build. rocq c -native-compiler no -q -Q <library root> ""                *)
+(*            zzphi_e_leaf85.v                                              *)
 (* ========================================================================= *)
 
-Require Import piu_zz_tau_enclosure_bank4.
-From Stdlib Require Import QArith ZArith Arith PArith Lia List.
-Require Import piu_zz_poincare_engine piu_zz_padic_clearing.
-Require Import S01_BaseRing.
+From Stdlib Require Import ZArith Arith.
+Require Import piu_zz_tau_enclosure_bank4 piu_zz_poincare_engine piu_zz_padic_clearing.
 
-(* Section 1 : segment literal and its Set-carried certificate. *)
+(* ============================================================ *)
+(* Section 1: the leaf 85 segment-product certificate                       *)
+(* ============================================================ *)
 
 Definition piu_zz_lit_segA85 : Z := 6605851859%Z.
 
 Lemma piu_zz_segleaf_1024_85 :
-  Id (Z.eqb (piu_zz_zprod_seg 1024%nat ((512%nat + 1344%nat)%nat + 16%nat)
-       16%nat) piu_zz_lit_segA85) true.
-Proof.
-  vm_compute. exact id_refl.
-Defined.
+  Bid Z (piu_zz_zprod_seg 1024%nat ((512%nat + 1344%nat)%nat + 16%nat) 16%nat)
+       piu_zz_lit_segA85.
+Proof. vm_compute. exact (BidRefl Z 6605851859%Z). Defined.
+
+(* ============================================================ *)
+(* Section 2: assumption audit                                              *)
+(* ============================================================ *)
+
+Print Assumptions piu_zz_segleaf_1024_85.

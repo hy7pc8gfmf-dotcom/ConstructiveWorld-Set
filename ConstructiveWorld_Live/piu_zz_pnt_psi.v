@@ -1,30 +1,28 @@
-(* ========================================================================== *)
-(* Module   : piu_zz_pnt_psi                                                 *)
-(* Mission.  The psi-versus-primorial split for the effective prime number   *)
-(*            theorem chain: the fold zz_psi_prod N k (the product of the    *)
-(*            primorials of the integer i-th roots of N, i = 1..k) is        *)
-(*            bounded by pec_prim N times the (k-1)-st power of             *)
-(*            pec_prim (zz_iroot 2 N); hence zz_psi N = zz_psi_prod N        *)
-(*            (Nat.log2 N) satisfies three computable upper faces: the       *)
-(*            factored primorial face, the single power face 4^(2 N log2 N), *)
-(*            and the consumption face pec_prim N * 4^(2 sqrt(N) (log2 N-1)) *)
-(*            isolating the analytic input on the leading primorial factor.  *)
-(* Dependencies. piu_zz_pnt_lcmpow (zz_iroot, zz_iroot_spec, zz_iroot_anti,  *)
-(*            zz_iroot_one, zz_psi_prod, zz_psi_fac, zz_psi),                *)
-(*            abl_Pr_erdos_theta (pec_prim, pec_winprod_ge1,                 *)
-(*            pec_prim_monotone, pec_theta_bound), abl_Pr_erdos_core         *)
-(*            (pec_win, pec_win_in), HansonLcm (hl_le_t, hl_le_to_le_t,      *)
-(*            hl_le_t_to_le), piu_zz_padic_clearing, abl_Pr_core_01;         *)
-(*            Stdlib ZArith/Arith/Lia/Bool/List.                             *)
-(* References. The classical step psi(N) = sum_k theta(N^(1/k)) behind the   *)
-(*            dyadic-tail estimate; the theta input slot face is             *)
-(*            pec_theta_bound (abl_Pr_erdos_theta), mirrored at fold level.  *)
-(* Constructivity. Statement conclusions are Set-carried (hl_le_t =          *)
-(*            hl_id (Nat.leb _ _) true); auxiliary order read-outs are pure  *)
-(*            proof bridges closed with Qed; carrier-bearing faces close     *)
-(*            with Defined; zero axioms (Print Assumptions Closed).          *)
-(* Build. coqc -native-compiler no -q -Q <world root> "" piu_zz_pnt_psi.v    *)
-(* ========================================================================== *)
+(* ==========================================================================
+   Module: piu_zz_pnt_psi
+   Mission. Psi-versus-primorial split for the effective-PNT chain: the fold
+     zz_psi_prod N k (product of primorials of the integer i-th roots of N,
+     i = 1..k) is bounded by pec_prim N times the (k-1)-st power of
+     pec_prim (zz_iroot 2 N); zz_psi N = zz_psi_prod N (Nat.log2 N) has
+     three computable upper faces: factored primorial, single power
+     4^(2 N log2 N), consumption pec_prim N * 4^(2 sqrt(N) (log2 N - 1));
+     root positivity, square-root magnitude and primorial positivity aux faces carried alongside.
+   Dependencies. HansonLcm (hl_le_t, hl_le_to_le_t, hl_le_t_to_le); abl_Pr_core_01;
+     abl_Pr_erdos_core (pec_win); abl_Pr_erdos_theta (pec_prim, pec_winprod_ge1,
+     pec_prim_monotone, pec_theta_bound); piu_zz_padic_clearing;
+     piu_zz_pnt_lcmpow (zz_iroot, zz_iroot_spec, zz_iroot_anti, zz_iroot_one,
+     zz_psi_prod, zz_psi_fac, zz_psi); Stdlib ZArith/Arith/Lia/Bool/List.
+   References. Classical step psi(N) = sum_k theta(N^(1/k)) behind the
+     dyadic-tail estimate; theta slot bound = pec_theta_bound (abl_Pr_erdos_theta).
+   Constructivity. All seven statement faces are Set-carried: four main faces
+     conclude in hl_le_t (Id (Nat.leb _ _) true) as in the source inventory; three
+     auxiliary faces carry hl_le_t comparators instead of bare nat-comparison
+     conclusions; premises stay constructive nat comparisons. Zero axioms, zero
+     admits, no Qed anywhere: no pure-Prop bridge needed, every face closes
+     Defined; vm_compute unused; extraction lists all seven faces in one command.
+   Build. coqc -native-compiler no -q -Q <certified vo tree> "" -Q <sandbox> ""
+     piu_zz_pnt_psi.v (single compile lane).
+   ========================================================================== *)
 
 From Stdlib Require Import ZArith Arith Lia Bool List.
 Require Import HansonLcm.
@@ -39,9 +37,7 @@ Local Open Scope nat_scope.
 (* ================= Section 1. Root positivity and magnitude ================= *)
 
 (* For k >= 1 and N >= 1 the integer k-th root is at least 1: otherwise
-   the root spec upper bound would read N < 1^k = 1.  The lower bound is
-   carried by the Set-face comparator hl_le_t so that monotonicity and
-   the theta bound consume it directly on their Set faces. *)
+   the root spec upper bound would read N < 1^k = 1. *)
 Lemma zz_iroot_pos : forall k N : nat, (1 <= k)%nat -> (1 <= N)%nat ->
   hl_le_t 1 (zz_iroot k N).
 Proof.
@@ -55,38 +51,33 @@ Proof.
 Defined.
 
 (* The integer square root is at most N: from root^2 <= N, if the root
-   exceeded N then root^2 >= 2 * root > N since root >= 1.  Pure nat
-   order read-out, consumed inside proofs only. *)
-Lemma zz_iroot_two_le : forall N : nat, (1 <= N)%nat -> (zz_iroot 2 N <= N)%nat.
+   exceeded N then root^2 >= 2 * root > N since root >= 1. *)
+Lemma zz_iroot_two_le : forall N : nat, (1 <= N)%nat -> hl_le_t (zz_iroot 2 N) N.
 Proof.
-  intros N HN.
+  intros N HN. apply hl_le_to_le_t.
   pose proof (proj1 (zz_iroot_spec 2 N ltac:(lia))) as H1.
   destruct (Nat.le_gt_cases (zz_iroot 2 N) N) as [Hle | Hgt].
   - exact Hle.
   - exfalso.
-    pose proof (zz_iroot_pos 2 N ltac:(lia) HN) as Hr1.
-    pose proof (hl_le_t_to_le 1 (zz_iroot 2 N) Hr1) as Hr1le.
+    pose proof (hl_le_t_to_le _ _ (zz_iroot_pos 2 N ltac:(lia) HN)) as Hr1.
     rewrite Nat.pow_succ_r' in H1. rewrite Nat.pow_1_r in H1.
     assert (H2 : (2 * zz_iroot 2 N <= zz_iroot 2 N * zz_iroot 2 N)%nat)
       by nia.
     lia.
-Qed.
+Defined.
 
-(* The primorial is never zero: the window product is at least 1
-   (pec_winprod_ge1), so the folded product cannot vanish. *)
-Lemma zz_prim_neq0 : forall M : nat, pec_prim M <> 0%nat.
+(* The primorial is never zero: the window table folds to a product of
+   entries each at least 1, so it is at least one (pec_winprod_ge1). *)
+Lemma zz_prim_neq0 : forall M : nat, hl_le_t 1 (pec_prim M).
 Proof.
-  intro M. unfold pec_prim.
-  pose proof (hl_le_t_to_le 1 (fold_right Nat.mul 1 (pec_win 1 (M - 1)))
-                (pec_winprod_ge1 1 (M - 1))) as H1.
-  lia.
-Qed.
+  intro M. unfold pec_prim. apply pec_winprod_ge1.
+Defined.
 
 (* ================= Section 2. The fold bound ================= *)
 
 (* Main fold estimate: for k >= 1 the product of the first k root
    primorials is at most pec_prim N times the (k-1)-st power of the
-   square-root primorial.  Induction on k: every factor with index >= 2
+   square-root primorial. Induction on k: every factor with index >= 2
    is at most the index-2 factor, because the integer root is
    anti-monotone in the index (zz_iroot_anti) and the primorial is
    monotone (pec_prim_monotone). *)
@@ -128,7 +119,7 @@ Defined.
 (* ================= Section 3. The three psi upper faces ================= *)
 
 (* Face 1 (factored): zz_psi N is at most pec_prim N times the square
-   root primorial to the (log2 N - 1)-st power.  The degenerate order
+   root primorial to the (log2 N - 1)-st power. The degenerate order
    N = 1 (log2 N = 0) reads 1 <= pec_prim N. *)
 Lemma zz_psi_bound : forall N : nat, (1 <= N)%nat ->
   hl_le_t (zz_psi N)
@@ -136,9 +127,10 @@ Lemma zz_psi_bound : forall N : nat, (1 <= N)%nat ->
 Proof.
   intros N HN. unfold zz_psi.
   destruct (Nat.log2 N) as [|k'] eqn:E.
-  - cbn [zz_psi_prod]. apply hl_le_to_le_t.
+  - cbn [zz_psi_prod].
+    replace (0 - 1)%nat with 0%nat by lia.
     rewrite Nat.pow_0_r, Nat.mul_1_r.
-    unfold pec_prim. apply hl_le_t_to_le. apply pec_winprod_ge1.
+    unfold pec_prim. apply pec_winprod_ge1.
   - pose proof (zz_psi_prod_le N (S k') HN ltac:(lia)) as HB.
     apply hl_le_t_to_le in HB.
     replace (S k' - 1)%nat with k'%nat in HB by lia.
@@ -147,20 +139,21 @@ Proof.
 Defined.
 
 (* Face 2 (single power): the leading primorial is at most 4^(2 N) by
-   pec_theta_bound, the square-root primorial too since the square root
-   is at most N, so the whole fold lands under 4^(2 N log2 N). *)
+   pec_theta_bound, the square-root primorial too since the square
+   root is at most N, so the whole fold lands under 4^(2 N log2 N). *)
 Lemma zz_psi_bound_pow : forall N : nat, (1 <= N)%nat ->
   hl_le_t (zz_psi N) (Nat.pow 4 (2 * N * Nat.log2 N))%nat.
 Proof.
   intros N HN. apply hl_le_to_le_t.
   destruct (Nat.le_gt_cases 1 (Nat.log2 N)) as [Hlog | Hlog0].
   - pose proof (hl_le_t_to_le _ _ (zz_psi_bound N HN)) as HB.
-    pose proof (pec_theta_bound N (hl_le_to_le_t 1 N HN)) as Hlead0.
-    pose proof (hl_le_t_to_le _ _ Hlead0) as Hlead.
-    pose proof (pec_theta_bound (zz_iroot 2 N)
-                  (zz_iroot_pos 2 N ltac:(lia) HN)) as Htail0.
-    pose proof (hl_le_t_to_le _ _ Htail0) as Htail.
-    assert (HrN : (zz_iroot 2 N <= N)%nat) by (apply zz_iroot_two_le; exact HN).
+    pose proof (hl_le_t_to_le _ _
+      (pec_theta_bound N (hl_le_to_le_t _ _ HN))) as Hlead.
+    pose proof (hl_le_t_to_le _ _
+      (pec_theta_bound (zz_iroot 2 N) (zz_iroot_pos 2 N ltac:(lia) HN)))
+      as Htail.
+    assert (HrN : (zz_iroot 2 N <= N)%nat)
+      by (apply hl_le_t_to_le; apply zz_iroot_two_le; exact HN).
     assert (Htail2 : (pec_prim (zz_iroot 2 N) <= Nat.pow 4 (2 * N))%nat).
     { apply Nat.le_trans with (Nat.pow 4 (2 * zz_iroot 2 N)).
       - exact Htail.
@@ -203,9 +196,9 @@ Proof.
   intros N HN. apply hl_le_to_le_t.
   destruct (Nat.le_gt_cases 1 (Nat.log2 N)) as [Hlog | Hlog0].
   - pose proof (hl_le_t_to_le _ _ (zz_psi_bound N HN)) as HB.
-    pose proof (pec_theta_bound (zz_iroot 2 N)
-                  (zz_iroot_pos 2 N ltac:(lia) HN)) as Htail0.
-    pose proof (hl_le_t_to_le _ _ Htail0) as Htail.
+    pose proof (hl_le_t_to_le _ _
+      (pec_theta_bound (zz_iroot 2 N) (zz_iroot_pos 2 N ltac:(lia) HN)))
+      as Htail.
     apply Nat.le_trans with
       ((pec_prim N * Nat.pow (pec_prim (zz_iroot 2 N))
         (Nat.log2 N - 1))%nat).
@@ -226,16 +219,19 @@ Proof.
     cbn [zz_psi_prod].
     replace (2 * zz_iroot 2 1 * (0 - 1))%nat with 0%nat by lia.
     rewrite Nat.pow_0_r, Nat.mul_1_r.
-    unfold pec_prim. apply hl_le_t_to_le. apply pec_winprod_ge1.
+    unfold pec_prim. exact (hl_le_t_to_le _ _ (pec_winprod_ge1 1 (1 - 1))).
 Defined.
 
 (* ================= Section 4. Certification face ================= *)
 
+Print Assumptions zz_iroot_pos.
+Print Assumptions zz_iroot_two_le.
+Print Assumptions zz_prim_neq0.
 Print Assumptions zz_psi_prod_le.
 Print Assumptions zz_psi_bound.
 Print Assumptions zz_psi_bound_pow.
 Print Assumptions zz_psi_bound_tail.
 
 From Stdlib Require Import Extraction.
-Separate Extraction zz_psi_prod_le zz_psi_bound zz_psi_bound_pow
-  zz_psi_bound_tail.
+Separate Extraction zz_iroot_pos zz_iroot_two_le zz_prim_neq0
+  zz_psi_prod_le zz_psi_bound zz_psi_bound_pow zz_psi_bound_tail.

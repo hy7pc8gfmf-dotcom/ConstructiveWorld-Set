@@ -8,19 +8,20 @@
 (* (L(k+1)_j of Lk_2j and Lk_2j+1, k < 5; L6_0 of L5_0 and L5_1; the root of *)
 (* L6_0 and L5_2): the root pins S 512 1536, the product of all 96 leaves. *)
 (* Dependencies. piu_zz_tau_enclosure_bank4 (piu_zz_zprod_seg); piu_zz_tau_segaddsplit *)
-(* (piu_zz_zprod_seg_addsplit: the identity S x (a + b) = S x a * S (x + a) b, carried *)
-(* as Bid Z); piu_zz_padic_clearing (Bid, Bid_intro, Bid_elim); piu_zz_poincare_engine; *)
-(* piu_zz_tau_segtree_1024_leaf_a..h; Stdlib ZArith/Arith/Lia. *)
+(* (piu_zz_zprod_seg_addsplit: S x (a + b) = S x a * S (x + a) b as the upstream Set *)
+(* boolean identity Id (Z.eqb _ _) true (S01_BaseRing.Id), consumed via the local *)
+(* bridge piu_zz_segaddsplit_eq); piu_zz_padic_clearing (Bid, Bid_intro, Bid_elim); *)
+(* piu_zz_poincare_engine; piu_zz_tau_segtree_1024_leaf_a..h; Stdlib ZArith/Arith/Lia. *)
 (* References. piu_zz_zprod_seg (piu_zz_tau_enclosure_base) and the leaf certificates *)
 (* piu_zz_segleaf_1024_0..95 (leaf_a..leaf_h). *)
 (* Constructivity. Every statement face is the Set-carried identity Bid Z a b, the *)
 (* single-constructor mirror of stdlib equality in piu_zz_padic_clearing (zero Prop *)
 (* components): every conclusion is extractable. All 95 certificates close Defined, *)
 (* transparently. Proof bodies run constructive Prop derivation only (change, rewrite *)
-(* via Bid_elim, nat lia) inside Bid_intro, erased on extraction; vm_compute is *)
-(* confined to concrete numeral pins; zero axioms, zero classical logic. *)
-(* Build. rocq c -native-compiler no -q -Q <tree root> "" *)
-(* piu_zz_tau_segtree_1024_merge.v (single shot). *)
+(* via the local eq bridge and Bid_elim on child nodes, nat lia) inside Bid_intro, erased *)
+(* on extraction; vm_compute pins; zero axioms, zero classical logic. *)
+(* J8 note: upstream addsplit face evolved Bid Z -> Id (Z.eqb _ _) true (S01_BaseRing.Id); the local tree still serves the Bid-face certificate (Bid Z lhs rhs, BidRefl unifies lhs), so the bridge destructs it and closes the residual (lhs =? lhs) = true by Z.eqb_refl; split rewrites retarget the local bridge; statement faces byte-identical. *)
+(* Build. rocq c -native-compiler no -q -Q <tree root> "" piu_zz_tau_segtree_1024_merge.v (single shot). *)
 (* ========================================================================= *)
 Require Import piu_zz_tau_enclosure_bank4.
 From Stdlib Require Import ZArith Arith Lia.
@@ -35,6 +36,20 @@ Require Import piu_zz_tau_segtree_1024_leaf_f.
 Require Import piu_zz_tau_segtree_1024_leaf_g.
 Require Import piu_zz_tau_segtree_1024_leaf_h.
 
+
+(* J8 adaptation: local eq-face bridge over the upstream segaddsplit *)
+(* boolean-identity certificate (canonical Id-elim + Z.eqb_eq route, mirroring *)
+(* the delivery-tree C0_SetOrderQ consumption shape); closes Defined so the *)
+(* conversion stays transparent. *)
+Lemma piu_zz_segaddsplit_eq :
+  forall n x a b : nat,
+  piu_zz_zprod_seg n x (a + b)%nat
+  = piu_zz_zprod_seg n x a * piu_zz_zprod_seg n (x + a)%nat b.
+Proof.
+  intros n x a b. apply Z.eqb_eq.
+  destruct (piu_zz_zprod_seg_addsplit n x a b). apply Z.eqb_refl.
+Defined.
+
 (* Level L1: the 48 nodes of width 32, each the product of two adjacent leaves. *)
 
 Definition piu_zz_lit_segnode_L1_0 : Z := 1%Z.
@@ -45,8 +60,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_0.
   rewrite piu_zz_segleaf_1024_1.
   vm_compute. reflexivity.
@@ -60,8 +74,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 32%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 32%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 32%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 32%nat)%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_2.
   rewrite piu_zz_segleaf_1024_3.
   vm_compute. reflexivity.
@@ -75,8 +88,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 64%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 64%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 64%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 64%nat)%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_4.
   rewrite piu_zz_segleaf_1024_5.
   vm_compute. reflexivity.
@@ -90,8 +102,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 96%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 96%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 96%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 96%nat)%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_6.
   rewrite piu_zz_segleaf_1024_7.
   vm_compute. reflexivity.
@@ -105,8 +116,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 128%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 128%nat)%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_8.
   rewrite piu_zz_segleaf_1024_9.
   vm_compute. reflexivity.
@@ -120,8 +130,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 160%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 160%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 160%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 160%nat)%nat 16%nat 16%nat).
   rewrite piu_zz_segleaf_1024_10.
   rewrite piu_zz_segleaf_1024_11.
   vm_compute. reflexivity.
@@ -135,8 +144,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 192%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 192%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 192%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 192%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_12).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_13).
   vm_compute. reflexivity.
@@ -150,8 +158,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 224%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 224%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 224%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 224%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_14).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_15).
   vm_compute. reflexivity.
@@ -165,8 +172,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 256%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 256%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_16).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_17).
   vm_compute. reflexivity.
@@ -180,8 +186,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 288%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 288%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 288%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 288%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_18).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_19).
   vm_compute. reflexivity.
@@ -195,8 +200,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 320%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 320%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 320%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 320%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_20).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_21).
   vm_compute. reflexivity.
@@ -210,8 +214,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 352%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 352%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 352%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 352%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_22).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_23).
   vm_compute. reflexivity.
@@ -225,8 +228,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 384%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 384%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_24).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_25).
   vm_compute. reflexivity.
@@ -240,8 +242,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 416%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 416%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 416%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 416%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_26).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_27).
   vm_compute. reflexivity.
@@ -255,8 +256,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 448%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 448%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 448%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 448%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_28).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_29).
   vm_compute. reflexivity.
@@ -270,8 +270,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 480%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 480%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 480%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 480%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_30).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_31).
   vm_compute. reflexivity.
@@ -285,8 +284,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 512%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 512%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_32).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_33).
   vm_compute. reflexivity.
@@ -300,8 +298,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 544%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 544%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 544%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 544%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_34).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_35).
   vm_compute. reflexivity.
@@ -315,8 +312,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 576%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 576%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 576%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 576%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_36).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_37).
   vm_compute. reflexivity.
@@ -330,8 +326,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 608%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 608%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 608%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 608%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_38).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_39).
   vm_compute. reflexivity.
@@ -345,8 +340,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 640%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 640%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_40).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_41).
   vm_compute. reflexivity.
@@ -360,8 +354,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 672%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 672%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 672%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 672%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_42).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_43).
   vm_compute. reflexivity.
@@ -375,8 +368,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 704%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 704%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 704%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 704%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_44).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_45).
   vm_compute. reflexivity.
@@ -390,8 +382,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 736%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 736%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 736%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 736%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_46).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_47).
   vm_compute. reflexivity.
@@ -405,8 +396,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 768%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 768%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_48).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_49).
   vm_compute. reflexivity.
@@ -420,8 +410,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 800%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 800%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 800%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 800%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_50).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_51).
   vm_compute. reflexivity.
@@ -435,8 +424,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 832%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 832%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 832%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 832%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_52).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_53).
   vm_compute. reflexivity.
@@ -450,8 +438,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 864%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 864%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 864%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 864%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_54).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_55).
   vm_compute. reflexivity.
@@ -465,8 +452,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 896%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 896%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_56).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_57).
   vm_compute. reflexivity.
@@ -480,8 +466,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 928%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 928%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 928%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 928%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_58).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_59).
   vm_compute. reflexivity.
@@ -495,8 +480,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 960%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 960%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 960%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 960%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 960%nat)%nat + 16%nat)%nat with (512%nat + 976%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_60.
   rewrite piu_zz_segleaf_1024_61.
@@ -511,8 +495,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 992%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 992%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 992%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 992%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 992%nat)%nat + 16%nat)%nat with (512%nat + 1008%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_62.
   rewrite piu_zz_segleaf_1024_63.
@@ -527,8 +510,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1024%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1024%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 1024%nat)%nat + 16%nat)%nat with (512%nat + 1040%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_64.
   rewrite piu_zz_segleaf_1024_65.
@@ -543,8 +525,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1056%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1056%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1056%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1056%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 1056%nat)%nat + 16%nat)%nat with (512%nat + 1072%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_66.
   rewrite piu_zz_segleaf_1024_67.
@@ -559,8 +540,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1088%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1088%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1088%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1088%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 1088%nat)%nat + 16%nat)%nat with (512%nat + 1104%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_68.
   rewrite piu_zz_segleaf_1024_69.
@@ -575,8 +555,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1120%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1120%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1120%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1120%nat)%nat 16%nat 16%nat).
   replace ((512%nat + 1120%nat)%nat + 16%nat)%nat with (512%nat + 1136%nat)%nat by lia.
   rewrite piu_zz_segleaf_1024_70.
   rewrite piu_zz_segleaf_1024_71.
@@ -591,8 +570,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1152%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1152%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_72).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_73).
   vm_compute. reflexivity.
@@ -606,8 +584,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1184%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1184%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1184%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1184%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_74).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_75).
   vm_compute. reflexivity.
@@ -621,8 +598,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1216%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1216%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1216%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1216%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_76).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_77).
   vm_compute. reflexivity.
@@ -636,8 +612,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1248%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1248%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1248%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1248%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_78).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_79).
   vm_compute. reflexivity.
@@ -651,8 +626,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1280%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1280%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_80).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_81).
   vm_compute. reflexivity.
@@ -666,8 +640,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1312%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1312%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1312%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1312%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_82).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_83).
   vm_compute. reflexivity.
@@ -681,8 +654,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1344%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1344%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1344%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1344%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_84).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_85).
   vm_compute. reflexivity.
@@ -696,8 +668,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1376%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1376%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1376%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1376%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_86).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_87).
   vm_compute. reflexivity.
@@ -711,8 +682,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1408%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1408%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_88).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_89).
   vm_compute. reflexivity.
@@ -726,8 +696,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1440%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1440%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1440%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1440%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_90).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_91).
   vm_compute. reflexivity.
@@ -741,8 +710,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1472%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1472%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1472%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1472%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_92).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_93).
   vm_compute. reflexivity.
@@ -756,8 +724,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1504%nat)%nat 32%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1504%nat)%nat (16%nat + 16%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat (512%nat + 1504%nat)%nat 16%nat 16%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat (512%nat + 1504%nat)%nat 16%nat 16%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_94).
   rewrite (Bid_elim Z _ _ piu_zz_segleaf_1024_95).
   vm_compute. reflexivity.
@@ -773,8 +740,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 32%nat 32%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_1).
   vm_compute. reflexivity.
@@ -788,8 +754,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 64%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 64%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 64%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 64%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 64%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 96%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_2).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_3).
@@ -804,8 +769,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 128%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 128%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 128%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 160%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_4).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_5).
@@ -820,8 +784,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 192%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 192%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 192%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 192%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 192%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 224%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_6).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_7).
@@ -836,8 +799,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 256%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 256%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 256%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 288%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_8).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_9).
@@ -852,8 +814,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 320%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 320%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 320%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 320%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 320%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 352%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_10).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_11).
@@ -868,8 +829,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 384%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 384%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 384%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 416%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_12).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_13).
@@ -884,8 +844,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 448%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 448%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 448%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 448%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 448%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 480%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_14).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_15).
@@ -900,8 +859,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 512%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 512%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 512%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 544%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_16).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_17).
@@ -916,8 +874,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 576%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 576%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 576%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 576%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 576%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 608%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_18).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_19).
@@ -932,8 +889,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 640%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 640%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 640%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 672%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_20).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_21).
@@ -948,8 +904,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 704%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 704%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 704%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 704%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 704%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 736%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_22).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_23).
@@ -964,8 +919,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 768%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 768%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 768%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 800%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_24).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_25).
@@ -980,8 +934,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 832%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 832%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 832%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 832%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 832%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 864%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_26).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_27).
@@ -996,8 +949,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 896%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 896%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 896%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 928%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_28).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_29).
@@ -1012,8 +964,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 960%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 960%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 960%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 960%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 960%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 992%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_30).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_31).
@@ -1028,8 +979,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1024%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1024%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1024%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1056%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_32).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_33).
@@ -1044,8 +994,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1088%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1088%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1088%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1088%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1088%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1120%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_34).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_35).
@@ -1060,8 +1009,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1152%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1152%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1152%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1184%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_36).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_37).
@@ -1076,8 +1024,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1216%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1216%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1216%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1216%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1216%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1248%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_38).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_39).
@@ -1092,8 +1039,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1280%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1280%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1280%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1312%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_40).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_41).
@@ -1108,8 +1054,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1344%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1344%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1344%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1344%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1344%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1376%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_42).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_43).
@@ -1124,8 +1069,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1408%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1408%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1408%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1440%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_44).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_45).
@@ -1140,8 +1084,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1472%nat)%nat 64%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1472%nat)%nat (32%nat + 32%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1472%nat)%nat)%nat 32%nat 32%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1472%nat)%nat)%nat 32%nat 32%nat).
   replace (((512%nat + 1472%nat)%nat)%nat + 32%nat)%nat with ((512%nat + 1504%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_46).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L1_47).
@@ -1158,8 +1101,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 64%nat 64%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_1).
   vm_compute. reflexivity.
@@ -1173,8 +1115,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 128%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 128%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 128%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 128%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 192%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_2).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_3).
@@ -1189,8 +1130,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 256%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 256%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 256%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 320%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_4).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_5).
@@ -1205,8 +1145,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 384%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 384%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 384%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 384%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 448%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_6).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_7).
@@ -1221,8 +1160,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 512%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 512%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 512%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 576%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_8).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_9).
@@ -1237,8 +1175,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 640%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 640%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 640%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 640%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 704%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_10).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_11).
@@ -1253,8 +1190,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 768%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 768%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 768%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 832%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_12).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_13).
@@ -1269,8 +1205,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 896%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 896%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 896%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 896%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 960%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_14).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_15).
@@ -1285,8 +1220,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1024%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1024%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 1024%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 1088%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_16).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_17).
@@ -1301,8 +1235,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1152%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1152%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1152%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 1152%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 1216%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_18).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_19).
@@ -1317,8 +1250,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1280%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1280%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 1280%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 1344%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_20).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_21).
@@ -1333,8 +1265,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat 128%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1408%nat)%nat (64%nat + 64%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1408%nat)%nat)%nat 64%nat 64%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1408%nat)%nat)%nat 64%nat 64%nat).
   replace (((512%nat + 1408%nat)%nat)%nat + 64%nat)%nat with ((512%nat + 1472%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_22).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L2_23).
@@ -1351,8 +1282,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 128%nat 128%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_1).
   vm_compute. reflexivity.
@@ -1366,8 +1296,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 256%nat)%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 256%nat)%nat)%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 256%nat)%nat)%nat 128%nat 128%nat).
   replace (((512%nat + 256%nat)%nat)%nat + 128%nat)%nat with ((512%nat + 384%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_2).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_3).
@@ -1382,8 +1311,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 512%nat)%nat)%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 512%nat)%nat)%nat 128%nat 128%nat).
   replace (((512%nat + 512%nat)%nat)%nat + 128%nat)%nat with ((512%nat + 640%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_4).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_5).
@@ -1398,8 +1326,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 768%nat)%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 768%nat)%nat)%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 768%nat)%nat)%nat 128%nat 128%nat).
   replace (((512%nat + 768%nat)%nat)%nat + 128%nat)%nat with ((512%nat + 896%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_6).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_7).
@@ -1414,8 +1341,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1024%nat)%nat)%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1024%nat)%nat)%nat 128%nat 128%nat).
   replace (((512%nat + 1024%nat)%nat)%nat + 128%nat)%nat with ((512%nat + 1152%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_8).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_9).
@@ -1430,8 +1356,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat 256%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1280%nat)%nat (128%nat + 128%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1280%nat)%nat)%nat 128%nat 128%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1280%nat)%nat)%nat 128%nat 128%nat).
   replace (((512%nat + 1280%nat)%nat)%nat + 128%nat)%nat with ((512%nat + 1408%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_10).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L3_11).
@@ -1448,8 +1373,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 512%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (256%nat + 256%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 256%nat 256%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 256%nat 256%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_1).
   vm_compute. reflexivity.
@@ -1463,8 +1387,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat 512%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 512%nat)%nat (256%nat + 256%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 512%nat)%nat)%nat 256%nat 256%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 512%nat)%nat)%nat 256%nat 256%nat).
   replace (((512%nat + 512%nat)%nat)%nat + 256%nat)%nat with ((512%nat + 768%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_2).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_3).
@@ -1479,8 +1402,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat 512%nat)
     with (piu_zz_zprod_seg 1024%nat (512%nat + 1024%nat)%nat (256%nat + 256%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat ((512%nat + 1024%nat)%nat)%nat 256%nat 256%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat ((512%nat + 1024%nat)%nat)%nat 256%nat 256%nat).
   replace (((512%nat + 1024%nat)%nat)%nat + 256%nat)%nat with ((512%nat + 1280%nat)%nat)%nat by lia.
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_4).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L4_5).
@@ -1497,8 +1419,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 1024%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat ((512%nat + 512%nat)%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 512%nat 512%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 512%nat 512%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L5_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L5_1).
   vm_compute. reflexivity.
@@ -1514,8 +1435,7 @@ Proof.
   apply Bid_intro.
   change (piu_zz_zprod_seg 1024%nat 512%nat 1536%nat)
     with (piu_zz_zprod_seg 1024%nat 512%nat (1024%nat + 512%nat)%nat).
-  rewrite (Bid_elim Z _ _
-             (piu_zz_zprod_seg_addsplit 1024%nat 512%nat 1024%nat 512%nat)).
+  rewrite (piu_zz_segaddsplit_eq 1024%nat 512%nat 1024%nat 512%nat).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L6_0).
   rewrite (Bid_elim Z _ _ piu_zz_segnode_1024_L5_2).
   vm_compute. reflexivity.

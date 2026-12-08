@@ -1,48 +1,48 @@
-(* ===================================================================== *)
-(* sl1_phi_divides_L.v                                                   *)
-(*                                                                       *)
-(* Mission. The Phi-window product divides the lcm band: for every n,    *)
-(*   the window product [planb4_Phi n] divides [planb4_L n], delivered   *)
-(*   as a Set-carried quotient witness, together with the exact-quotient *)
-(*   identity lifted to Q and the positivity faces for L, Phi and the    *)
-(*   integral quotient [planb4_LZn].                                     *)
-(* Dependencies. piu_zz_padic_clearing (the padic-clearing machine:      *)
-(*   [zz_prodf_divides_P], [zz_Pn_bounded], [zz_j_div_lcm_P],            *)
-(*   [zz_prodf_pos], and the Set identity carrier [Bid]);                *)
-(*   planb4_g1_witness ([planb4_lcm_upto], [planb4_L], [planb4_Phi],     *)
-(*   [planb4_LZn]); S02_CauchyComplete ([QltT], [QleT'], [QeqT]);        *)
-(*   stdlib ZArith, QArith, Arith.Arith, List, Lia.                      *)
-(* References. The ZZ2020 Lemma 3 chain realized as theorems B7-B9 in    *)
-(*   piu_zz_padic_clearing; the L_n face of the SL supply series.        *)
-(* Constructivity. Every statement is carried at the Set layer:          *)
-(*   equations as the single-constructor identity [Bid], Q equalities    *)
-(*   as [QeqT], order facts as [QltT]/[QleT'], boolean identities as     *)
-(*   [BidT], and the flagship quotient witness as [sigT] over [Bid].     *)
-(*   Zero global assumptions; [lia] appears only on nat/Z linear side    *)
-(*   conditions inside proof bodies, never as a closer of the flagship.  *)
-(*   Every item closes transparently ([Defined]).                        *)
-(* Build. Rocq 9.3.0: coqc -native-compiler no -q -Q <Set Live root> ""  *)
-(*   sl1_phi_divides_L.v, under the thermal guard wrapper; single        *)
-(*   all-names Separate Extraction driver, ocamlc compiled, sample run.  *)
-(* ===================================================================== *)
+(* ================================================================================ *)
+(* sl1_phi_divides_L.v                                                              *)
+(* Mission. The Phi-window divisibility bridge: planb4_Phi n divides planb4_L n for *)
+(*   every n, with a Set witness (sigT over a Bid quotient identity), plus the      *)
+(*   lcm/prodf agreement faces, the Q-lifted exact-quotient identity, and           *)
+(*   positivity faces of L_n, Phi_n, LZn_n. Route: the padic-clearing machine       *)
+(*   (zz_prodf_divides, zz_Pn_bounded, zz_j_div_lcm_P, zz_prodf_pos); ZZ2020        *)
+(*   Lemma-3 chain theorems B7-B9 inherited verbatim.                               *)
+(* Dependencies. piu_zz_padic_clearing (Bid/BidT/Bdiv, zz_lcm_range, zz_prodf,      *)
+(*   zz_Phi, zz_prodf_pos, zz_prodf_divides_P, zz_Pn_bounded, zz_Pn_window_spec,    *)
+(*   zz_primeb_prime); planb4_g1_witness (planb4_lcm_upto, planb4_Phi, planb4_L,    *)
+(*   planb4_LZn); S02_CauchyComplete (QeqT/QltT/QleT' Q-order bridges); Stdlib      *)
+(*   QArith/ZArith/Znumtheory/List/PeanoNat/Lia.                                    *)
+(* References. The same-name ConstructiveWorld-Main baseline module: statement      *)
+(*   content carried over, every statement face recast onto the Set carriers        *)
+(*   Bid/BidT/QeqT/QltT/QleT', the stdlib eq and Qeq comparators kept out of all    *)
+(*   statement windows; ZZ 2020 Lemma 3 semantics: L_n = lcm(1..4n)/Phi_n.          *)
+(* Constructivity. Every statement face is Set-typed: integer identities via Bid,   *)
+(*   bool via BidT, Q via QeqT, Q order via QltT/QleT'; quotient witnesses via sigT *)
+(*   over Z. Zero axioms, zero classical logic, zero admits; no Prop atom in any    *)
+(*   statement or premise, no Qlt-in-sigT site; Prop derivations live only inside   *)
+(*   proof bodies; every proof ends in Defined (fully extractable).                 *)
+(* Build. rocq c -native-compiler no -q -Q <Set Live root> "" sl1_phi_divides_L.v   *)
+(*   (deps seeded in that root; fastcheck driver).                                  *)
+(* ================================================================================ *)
 
 From Stdlib Require Import QArith.QArith.
-From Stdlib Require Import ZArith Arith.Arith Lia.
-From Stdlib Require Import List.
-Import ListNotations.
+From Stdlib Require Import ZArith.
+From Stdlib Require Import Znumtheory.
+From Stdlib Require Import List PeanoNat Lia.
 Require Import S02_CauchyComplete.
 Require Import piu_zz_padic_clearing.
 Require Import planb4_g1_witness.
+Import ListNotations.
 
 (* ==== Section 1: the two lcm encodings agree ==== *)
 
 Lemma sl1_lcm_upto_range_eq :
   forall K : nat, Bid Z (zz_lcm_range K) (planb4_lcm_upto K).
 Proof.
-  intro K. apply Bid_intro.
-  induction K as [|K IH].
-  - reflexivity.
-  - cbn [zz_lcm_range].
+  intro K. induction K as [|K IH].
+  - apply Bid_intro. reflexivity.
+  - apply Bid_elim in IH.
+    apply Bid_intro.
+    cbn [zz_lcm_range].
     replace (planb4_lcm_upto (S K))
       with (Z.lcm (planb4_lcm_upto K) (Z.of_nat (S K))).
     2:{ unfold planb4_lcm_upto.
@@ -59,52 +59,55 @@ Definition sl1_prodf_fold (n K : nat) : Z :=
 Lemma sl1_fold_unit_scale :
   forall (F : list nat) (c : Z),
     Bid Z (fold_right (fun p acc => acc * Z.of_nat p) c F)
-          (fold_right (fun p acc => acc * Z.of_nat p) 1%Z F * c).
+         (fold_right (fun p acc => acc * Z.of_nat p) 1%Z F * c).
 Proof.
-  intros F c. apply Bid_intro.
-  induction F as [|x F IH].
-  - cbn [fold_right]. rewrite Z.mul_1_l. reflexivity.
-  - cbn [fold_right].
+  intros F c. induction F as [|x F IH].
+  - apply Bid_intro. cbn [fold_right]. rewrite Z.mul_1_l. reflexivity.
+  - apply Bid_elim in IH.
+    apply Bid_intro. cbn [fold_right].
     rewrite IH.
     rewrite <- !Z.mul_assoc.
     rewrite (Z.mul_comm c (Z.of_nat x)). reflexivity.
 Defined.
 
-Lemma sl1_prodf_fold_eq : forall n K : nat, Bid Z (zz_prodf n K) (sl1_prodf_fold n K).
+Lemma sl1_prodf_fold_eq :
+  forall n K : nat, Bid Z (zz_prodf n K) (sl1_prodf_fold n K).
 Proof.
-  intros n K. apply Bid_intro.
-  induction K as [|K IH].
-  - reflexivity.
-  - cbn [zz_prodf].
+  intros n K. induction K as [|K IH].
+  - apply Bid_intro. reflexivity.
+  - apply Bid_elim in IH.
+    apply Bid_intro. cbn [zz_prodf].
     unfold sl1_prodf_fold.
     rewrite seq_S.
     replace (1 + K)%nat with (S K)%nat by reflexivity.
     rewrite filter_app, fold_right_app.
     cbn [filter].
     destruct (zz_in_Pn n (S K)) eqn:E.
-    + assert (Hscale : forall (F0 : list nat) (c0 : Z),
-               fold_right (fun p acc => acc * Z.of_nat p) c0 F0
-               = fold_right (fun p acc => acc * Z.of_nat p) 1%Z F0 * c0)
-        by (intros F0 c0; apply Bid_elim; apply sl1_fold_unit_scale).
-      rewrite Hscale.
+    + assert (Hu : forall (F0 : list nat) (c0 : Z),
+          fold_right (fun p acc => acc * Z.of_nat p) c0 F0
+          = fold_right (fun p acc => acc * Z.of_nat p) 1%Z F0 * c0).
+      { intros F0 c0. exact (Bid_elim _ _ _ (sl1_fold_unit_scale F0 c0)). }
+      rewrite Hu.
       rewrite IH. cbn [fold_right].
       rewrite Z.mul_1_l. reflexivity.
     + cbn [fold_right]. exact IH.
 Defined.
 
-(* ==== Section 3: no window member beyond 2n ==== *)
+(* ==== Section 3: no window members beyond 2n ==== *)
 
 Lemma sl1_prodf_const_beyond :
   forall n m : nat, Bid Z (zz_prodf n (2 * n + m)) (zz_prodf n (2 * n)).
 Proof.
-  intros n m. apply Bid_intro.
-  induction m as [|m IH].
-  - replace (2 * n + 0)%nat with (2 * n)%nat by lia. reflexivity.
+  intros n m. induction m as [|m IH].
+  - apply Bid_intro.
+    replace (2 * n + 0)%nat with (2 * n)%nat by lia. reflexivity.
   - replace (2 * n + S m)%nat with (S (2 * n + m))%nat by lia.
-    cbn [zz_prodf].
+    apply Bid_elim in IH.
+    apply Bid_intro. cbn [zz_prodf].
     destruct (zz_in_Pn n (S (2 * n + m))) eqn:E.
     + exfalso.
-      assert (Hb : BidT (zz_in_Pn n (S (2 * n + m)))) by (apply BidT_intro; exact E).
+      assert (Hb : BidT (zz_in_Pn n (S (2 * n + m))))
+        by (apply BidT_intro; exact E).
       pose proof (zz_Pn_bounded n (S (2 * n + m)) Hb) as Hb2.
       apply BidT_elim in Hb2.
       apply (proj1 (Nat.leb_le (S (2 * n + m)) (2 * n))) in Hb2.
@@ -115,17 +118,17 @@ Defined.
 Lemma sl1_planb4_Phi_eq_zz_Phi :
   forall n : nat, Bid Z (planb4_Phi n) (zz_Phi n).
 Proof.
-  intro n. apply Bid_intro.
+  intro n.
+  assert (HPF : forall K : nat, zz_prodf n K = sl1_prodf_fold n K).
+  { intros K0. exact (Bid_elim _ _ _ (sl1_prodf_fold_eq n K0)). }
+  apply Bid_intro.
   change (sl1_prodf_fold n (4 * n) = zz_prodf n (2 * n)).
-  replace (4 * n)%nat with (2 * n + 2 * n)%nat by lia.
-  assert (Hf : forall K : nat, zz_prodf n K = sl1_prodf_fold n K)
-    by (intro K; apply Bid_elim; apply sl1_prodf_fold_eq).
-  rewrite <- Hf.
-  pose proof (Bid_elim _ _ _ (sl1_prodf_const_beyond n (2 * n)%nat)) as Hc.
-  rewrite Hc. reflexivity.
+  replace (4 * n)%nat with (2 * n + (2 * n))%nat by lia.
+  rewrite <- HPF.
+  exact (Bid_elim _ _ _ (sl1_prodf_const_beyond n (2 * n)%nat)).
 Defined.
 
-(* ==== Section 4: the divisibility theorem ==== *)
+(* ==== Section 4: the divisibility witness ==== *)
 
 Definition sl1_phi_divides_L_witness : Set :=
   forall n : nat,
@@ -134,10 +137,10 @@ Definition sl1_phi_divides_L_witness : Set :=
 Theorem sl1_phi_divides_L : sl1_phi_divides_L_witness.
 Proof.
   intro n.
-  assert (Hphi : planb4_Phi n = zz_Phi n)
-    by (apply Bid_elim; apply sl1_planb4_Phi_eq_zz_Phi).
+  pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as Hphi.
   assert (HL : planb4_L n = zz_lcm_range (4 * n)%nat).
-  { unfold planb4_L. symmetry. apply Bid_elim; apply sl1_lcm_upto_range_eq. }
+  { unfold planb4_L. symmetry.
+    exact (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat)). }
   assert (Hpos : (0 < zz_Phi n)%Z).
   { unfold zz_Phi.
     apply (proj1 (Z.ltb_lt 0 (zz_prodf n (2 * n)%nat))).
@@ -170,7 +173,8 @@ Lemma sl1_inject_Z_mult :
   forall a b : Z,
     S02_CauchyComplete.QeqT (inject_Z (a * b)) (inject_Z a * inject_Z b).
 Proof.
-  intros a b. apply S02_CauchyComplete.qeq_imp_qeqT.
+  intros a b.
+  apply S02_CauchyComplete.qeq_imp_qeqT.
   unfold Qeq, Qeq_bool, inject_Z, Qmult.
   cbn [Qnum Qden].
   lia.
@@ -181,10 +185,10 @@ Lemma sl1_inject_Z_eq :
     S02_CauchyComplete.QeqT (inject_Z a) (inject_Z b) -> Bid Z a b.
 Proof.
   intros a b H.
-  apply S02_CauchyComplete.qeqT_imp_qeq in H.
+  pose proof (S02_CauchyComplete.qeqT_imp_qeq _ _ H) as HQ.
   apply Bid_intro.
-  unfold Qeq, Qeq_bool, inject_Z in H.
-  cbn [Qnum Qden] in H.
+  unfold Qeq, Qeq_bool, inject_Z in HQ.
+  cbn [Qnum Qden] in HQ.
   lia.
 Defined.
 
@@ -200,37 +204,46 @@ Proof.
   assert (Hphi1 : (1 <= planb4_Phi n)%Z).
   { pose proof (zz_prodf_pos n (2 * n)%nat) as Hp.
     apply (proj1 (Z.ltb_lt 0 (zz_Phi n))) in Hp.
-    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as Hpe.
-    rewrite <- Hpe in Hp. lia. }
+    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as HPe.
+    rewrite <- HPe in Hp. lia. }
   assert (Hdivq : planb4_L n / planb4_Phi n = q).
   { symmetry. apply (Z.div_unique (planb4_L n) (planb4_Phi n) q 0).
     - left. lia.
     - rewrite Z.mul_comm. lia. }
-  assert (HInj : inject_Z (planb4_L n) == inject_Z q * inject_Z (planb4_Phi n)).
-  { rewrite <- Hbid.
-    assert (Him : forall a b : Z, inject_Z (a * b) == inject_Z a * inject_Z b)
-      by (intros x y; apply S02_CauchyComplete.qeqT_imp_qeq; apply sl1_inject_Z_mult).
-    rewrite Him. reflexivity. }
-  unfold planb4_LZn.
-  rewrite Hdivq, HInj.
-  unfold Qdiv.
-  rewrite <- Qmult_assoc.
-  rewrite (Qmult_inv_r (inject_Z (planb4_Phi n)))
-    by (intro Hz; apply S02_CauchyComplete.qeq_imp_qeqT in Hz;
-        apply sl1_inject_Z_eq in Hz; apply Bid_elim in Hz; lia).
-  rewrite Qmult_1_r. reflexivity.
+  unfold planb4_LZn. rewrite Hdivq.
+  destruct (planb4_Phi n) as [|p|p] eqn:Ephi.
+  - exfalso. clear Hdivq Hbid. lia.
+  - assert (HnumL : Qnum (inject_Z (planb4_L n)) = planb4_L n)
+      by (unfold inject_Z; destruct (planb4_L n); reflexivity).
+    assert (HdenL : Qden (inject_Z (planb4_L n)) = 1%positive)
+      by (unfold inject_Z; destruct (planb4_L n); reflexivity).
+    assert (Hnumq : Qnum (inject_Z q) = q)
+      by (unfold inject_Z; destruct q; reflexivity).
+    assert (Hdenq : Qden (inject_Z q) = 1%positive)
+      by (unfold inject_Z; destruct q; reflexivity).
+    assert (Hinv : Qinv (inject_Z (Z.pos p)) = (1 # p)%Q)
+      by (unfold Qinv, inject_Z; reflexivity).
+    unfold Qeq, Qdiv, Qmult.
+    rewrite Hnumq, Hdenq, HnumL, HdenL, Hinv.
+    cbn [Qnum Qden Pos.mul].
+    clear Hdivq Hphi1.
+    lia.
+  - exfalso. clear Hdivq Hbid. lia.
 Defined.
 
 (* ==== Section 6: positivity faces ==== *)
 
-Lemma sl1_zz_lcm_range_pos : forall K : nat, BidT (Z.leb 1%Z (zz_lcm_range K)).
+Lemma sl1_zz_lcm_range_pos : forall K : nat, BidT (Z.ltb 0 (zz_lcm_range K)).
 Proof.
-  intro K. apply BidT_intro.
-  induction K as [|K IH].
-  - cbn [zz_lcm_range]. reflexivity.
+  intro K. induction K as [|K IH].
+  - cbn [zz_lcm_range]. apply BidT_intro.
+    apply (proj2 (Z.ltb_lt 0 1)). lia.
   - cbn [zz_lcm_range].
-    apply (proj2 (Z.leb_le 1 (Z.lcm (zz_lcm_range K) (Z.of_nat (S K))))).
-    pose proof (Z.divide_lcm_r (zz_lcm_range K) (Z.of_nat (S K))) as Hdr.
+    apply BidT_elim in IH.
+    apply (proj1 (Z.ltb_lt 0 (zz_lcm_range K))) in IH.
+    apply BidT_intro.
+    apply (proj2 (Z.ltb_lt 0
+      (Z.lcm (zz_lcm_range K) (Z.of_nat (S K))))).
     pose proof (Z.lcm_nonneg (zz_lcm_range K) (Z.of_nat (S K))) as Hnn.
     assert (Hnz : (Z.lcm (zz_lcm_range K) (Z.of_nat (S K)))%Z <> 0).
     { intro Hz.
@@ -238,12 +251,13 @@ Proof.
       lia. }
     pose proof (Z.divide_pos_le (Z.of_nat (S K))
                   (Z.lcm (zz_lcm_range K) (Z.of_nat (S K)))
-                  ltac:(lia) Hdr) as Hle.
+                  ltac:(lia)
+                  (Z.divide_lcm_r (zz_lcm_range K) (Z.of_nat (S K)))) as Hle.
     lia.
 Defined.
 
 Lemma sl1_qltT0_of_Z1 :
-  forall x : Z, BidT (Z.leb 1%Z x) -> S02_CauchyComplete.QltT 0 (inject_Z x).
+  forall x : Z, BidT (Z.leb 1 x) -> S02_CauchyComplete.QltT 0 (inject_Z x).
 Proof.
   intros x Hx. apply BidT_elim in Hx.
   apply (proj1 (Z.leb_le 1 x)) in Hx.
@@ -252,7 +266,7 @@ Proof.
 Defined.
 
 Lemma sl1_qle0_of_Z :
-  forall x : Z, BidT (Z.leb 0%Z x) -> S02_CauchyComplete.QleT' 0 (inject_Z x).
+  forall x : Z, BidT (Z.leb 0 x) -> S02_CauchyComplete.QleT' 0 (inject_Z x).
 Proof.
   intros x Hx. apply BidT_elim in Hx.
   apply (proj1 (Z.leb_le 0 x)) in Hx.
@@ -263,9 +277,12 @@ Defined.
 Lemma sl1_lcm_pos :
   forall n : nat, S02_CauchyComplete.QltT 0 (inject_Z (planb4_L n)).
 Proof.
-  intro n. apply sl1_qltT0_of_Z1.
-  pose proof (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat)) as Hr.
-  unfold planb4_L. rewrite <- Hr. apply sl1_zz_lcm_range_pos.
+  intro n. apply sl1_qltT0_of_Z1. apply BidT_intro.
+  apply (proj2 (Z.leb_le 1 (planb4_L n))).
+  replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
+    by (exact (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat))).
+  pose proof (Bid_elim _ _ _ (sl1_zz_lcm_range_pos (4 * n)%nat)) as Hp.
+  apply (proj1 (Z.ltb_lt 0 (zz_lcm_range (4 * n)%nat))) in Hp. lia.
 Defined.
 
 Lemma sl1_phi_pos :
@@ -275,10 +292,10 @@ Proof.
   intro n.
   pose proof (zz_prodf_pos n (2 * n)%nat) as Hp.
   apply (proj1 (Z.ltb_lt 0 (zz_Phi n))) in Hp.
-  pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as Hpe.
-  rewrite <- Hpe in Hp.
-  apply sl1_qltT0_of_Z1.
-  apply BidT_intro. apply (proj2 (Z.leb_le 1 (planb4_Phi n))). lia.
+  pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as HPe.
+  rewrite <- HPe in Hp.
+  apply sl1_qltT0_of_Z1. apply BidT_intro.
+  apply (proj2 (Z.leb_le 1 (planb4_Phi n))). lia.
 Defined.
 
 Lemma sl1_lzn_pos :
@@ -291,16 +308,13 @@ Proof.
   assert (Hphi1 : (1 <= planb4_Phi n)%Z).
   { pose proof (zz_prodf_pos n (2 * n)%nat) as Hp.
     apply (proj1 (Z.ltb_lt 0 (zz_Phi n))) in Hp.
-    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as Hpe.
-    rewrite <- Hpe in Hp. lia. }
+    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as HPe.
+    rewrite <- HPe in Hp. lia. }
   assert (HLZ : (0 < planb4_L n)%Z).
-  { pose proof (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat)) as Hr.
-    replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
-      by (unfold planb4_L; rewrite <- Hr; reflexivity).
-    pose proof (sl1_zz_lcm_range_pos (4 * n)%nat) as Hp1.
-    apply BidT_elim in Hp1.
-    apply (proj1 (Z.leb_le 1 (zz_lcm_range (4 * n)%nat))) in Hp1.
-    lia. }
+  { replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
+      by (exact (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat))).
+    pose proof (Bid_elim _ _ _ (sl1_zz_lcm_range_pos (4 * n)%nat)) as Hp.
+    apply (proj1 (Z.ltb_lt 0 (zz_lcm_range (4 * n)%nat))) in Hp. lia. }
   assert (Hq1 : (1 <= q)%Z).
   { assert (Hle : (planb4_Phi n <= planb4_L n)%Z).
     { apply Z.divide_pos_le; [lia |].
@@ -310,19 +324,22 @@ Proof.
   { symmetry. apply (Z.div_unique (planb4_L n) (planb4_Phi n) q 0).
     - left. lia.
     - rewrite Z.mul_comm. lia. }
-  apply sl1_qltT0_of_Z1.
-  unfold planb4_LZn. rewrite Hdivq.
-  apply BidT_intro. apply (proj2 (Z.leb_le 1 q)). lia.
+  apply sl1_qltT0_of_Z1. apply BidT_intro.
+  apply (proj2 (Z.leb_le 1 (planb4_LZn n))).
+  unfold planb4_LZn. rewrite Hdivq. lia.
 Defined.
 
-Lemma sl1_lcm_ge1 : forall n : nat, BidT (Z.leb 1%Z (planb4_L n)).
+Lemma sl1_lcm_ge1 : forall n : nat, BidT (Z.leb 1 (planb4_L n)).
 Proof.
-  intro n.
-  pose proof (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat)) as Hr.
-  unfold planb4_L. rewrite <- Hr. apply sl1_zz_lcm_range_pos.
+  intro n. apply BidT_intro.
+  apply (proj2 (Z.leb_le 1 (planb4_L n))).
+  replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
+    by (exact (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat))).
+  pose proof (Bid_elim _ _ _ (sl1_zz_lcm_range_pos (4 * n)%nat)) as Hp.
+  apply (proj1 (Z.ltb_lt 0 (zz_lcm_range (4 * n)%nat))) in Hp. lia.
 Defined.
 
-Lemma sl1_lzn_ge1 : forall n : nat, BidT (Z.leb 1%Z (planb4_LZn n)).
+Lemma sl1_lzn_ge1 : forall n : nat, BidT (Z.leb 1 (planb4_LZn n)).
 Proof.
   intro n.
   destruct (sl1_phi_divides_L n) as [q Hbid].
@@ -330,16 +347,13 @@ Proof.
   assert (Hphi1 : (1 <= planb4_Phi n)%Z).
   { pose proof (zz_prodf_pos n (2 * n)%nat) as Hp.
     apply (proj1 (Z.ltb_lt 0 (zz_Phi n))) in Hp.
-    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as Hpe.
-    rewrite <- Hpe in Hp. lia. }
+    pose proof (Bid_elim _ _ _ (sl1_planb4_Phi_eq_zz_Phi n)) as HPe.
+    rewrite <- HPe in Hp. lia. }
   assert (HLZ : (0 < planb4_L n)%Z).
-  { pose proof (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat)) as Hr.
-    replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
-      by (unfold planb4_L; rewrite <- Hr; reflexivity).
-    pose proof (sl1_zz_lcm_range_pos (4 * n)%nat) as Hp1.
-    apply BidT_elim in Hp1.
-    apply (proj1 (Z.leb_le 1 (zz_lcm_range (4 * n)%nat))) in Hp1.
-    lia. }
+  { replace (planb4_L n) with (zz_lcm_range (4 * n)%nat)
+      by (exact (Bid_elim _ _ _ (sl1_lcm_upto_range_eq (4 * n)%nat))).
+    pose proof (Bid_elim _ _ _ (sl1_zz_lcm_range_pos (4 * n)%nat)) as Hp.
+    apply (proj1 (Z.ltb_lt 0 (zz_lcm_range (4 * n)%nat))) in Hp. lia. }
   assert (Hq1 : (1 <= q)%Z).
   { assert (Hle : (planb4_Phi n <= planb4_L n)%Z).
     { apply Z.divide_pos_le; [lia |].
@@ -349,18 +363,17 @@ Proof.
   { symmetry. apply (Z.div_unique (planb4_L n) (planb4_Phi n) q 0).
     - left. lia.
     - rewrite Z.mul_comm. lia. }
-  unfold planb4_LZn. rewrite Hdivq.
-  apply BidT_intro. apply (proj2 (Z.leb_le 1 q)). lia.
+  apply BidT_intro. apply (proj2 (Z.leb_le 1 (planb4_LZn n))).
+  unfold planb4_LZn. rewrite Hdivq. lia.
 Defined.
 
-(* ==== Section 7: Z to Q nonnegativity bridges ==== *)
+(* ==== Section 7: Z-to-Q nonnegativity bridges ==== *)
 
 Lemma sl1_abs_L_nonneg :
   forall n : nat,
     S02_CauchyComplete.QleT' 0 (inject_Z (Z.abs (planb4_L n))).
 Proof.
-  intro n. apply sl1_qle0_of_Z.
-  apply BidT_intro.
+  intro n. apply sl1_qle0_of_Z. apply BidT_intro.
   apply (proj2 (Z.leb_le 0 (Z.abs (planb4_L n)))). apply Z.abs_nonneg.
 Defined.
 
@@ -368,16 +381,13 @@ Lemma sl1_abs_LZn_nonneg :
   forall n : nat,
     S02_CauchyComplete.QleT' 0 (inject_Z (Z.abs (planb4_LZn n))).
 Proof.
-  intro n. apply sl1_qle0_of_Z.
-  apply BidT_intro.
+  intro n. apply sl1_qle0_of_Z. apply BidT_intro.
   apply (proj2 (Z.leb_le 0 (Z.abs (planb4_LZn n)))). apply Z.abs_nonneg.
 Defined.
 
-(* ==== Audit exits: closed-under-the-global-context face of every item ==== *)
+(* ==== Section 8: assumption audit, one line per named proof face ==== *)
 
-Print Assumptions sl1_phi_divides_L_witness.
 Print Assumptions sl1_lcm_upto_range_eq.
-Print Assumptions sl1_prodf_fold.
 Print Assumptions sl1_fold_unit_scale.
 Print Assumptions sl1_prodf_fold_eq.
 Print Assumptions sl1_prodf_const_beyond.

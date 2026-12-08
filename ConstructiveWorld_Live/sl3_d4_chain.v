@@ -1,22 +1,33 @@
-(* ========================================================================= *)
-(* Module   : sl3_d4_chain                                                   *)
-(* Mission. Universal N2c chain assembly over Q: for all n and j <= 3*n the  *)
-(*   bound |piu_zz_Aj n j| <= 2^(s*n) is assembled in the QleT' dialect      *)
-(*   through a fixed bridge chain: the qleT-to-QleT' dialect bridge, the     *)
-(*   dyadic Qpower form bridge, and Qpower monotonicity. The unconditional   *)
-(*   leg closes at s = 37; the sharp leg at s = 17 and the fallback leg at   *)
-(*   s = 19 are premise-carried, and the fallback face is discharged from    *)
-(*   the sharp face by dyadic monotonicity.                                  *)
-(* Dependencies. Stdlib QArith, ZArith, Arith, Lia, List, Qpower, Qabs;      *)
-(*   upstream Set modules S02_CauchyComplete, piu_zz_kernel_sum,             *)
-(*   piu_zz_sigma_decay, piu_zz_n2c_sigma_assembly.                          *)
-(* References. Upstream faces piu_zz_crude_size_sharp and                    *)
-(*   piu_zz_A_allj_le17_face; the relay lemma piu_zz_crude_relay_37;         *)
-(*   the dyadic identities Zpower_Qpower and Qpower_plus.                    *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,     *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.      *)
-(* Build. rocq c -native-compiler no -q -Q <Set Live root> "" sl3_d4_chain.v *)
-(* ========================================================================= *)
+(* ================================================================== *)
+(* Mission. the universal N2c chain assembly: the dyadic Qpower form  *)
+(*   bridge over nat exponents, its QleT' monotone lift, the supply-  *)
+(*   side contract faces at exponent s, the upward envelope lift,     *)
+(*   the bridge from the qleT supply dialect to the Qpower dialect,   *)
+(*   the proven 37n relay leg, the sharp assembly at s = 17 under the *)
+(*   explicit supply premise, its envelope-face consumption form, and *)
+(*   the retained fallback tier at s = 19 discharged by the sharp     *)
+(*   face. Eleven named faces; the three contract faces are born      *)
+(*   honest obligations declared as Set-typed type faces, not axioms. *)
+(* Dependencies. S02_CauchyComplete (QeqT :227, qeq_imp_qeqT,         *)
+(*   qeq_leT' :428, Qle_to_QleT' :217, qleT'_trans :337, QleT' :201); *)
+(*   piu_zz_kernel_sum (qleT :44, piu_zz_Aj :609); piu_zz_sigma_decay *)
+(*   (piu_zz_qleT_to_QleT' :45, piu_zz_A_allj_le17_face :80);         *)
+(*   piu_zz_n2c_sigma_assembly (piu_zz_crude_relay_37 :54,            *)
+(*   piu_zz_crude_size_sharp :82); Stdlib QArith ZArith Arith Lia     *)
+(*   List Qpower QArith.Qabs.                                         *)
+(* References. the tree sharp face piu_zz_crude_size_sharp and the    *)
+(*   all-index envelope piu_zz_A_allj_le17_face (definitionally the   *)
+(*   same body); the kernel relay at 37n; the dyadic form bridge      *)
+(*   Zpower_Qpower over the inject_Z 2 base.                          *)
+(* Constructivity. all objects Set-carried; statement comparators in  *)
+(*   the QeqT/QleT' Set dialect only; zero axioms, zero admits, zero  *)
+(*   classical logic; all eleven faces close Defined (transparent);   *)
+(*   the comparison binder position uses nat le, mirroring the landed *)
+(*   envelope face piu_zz_A_allj_le17_face; vm_compute is not used.   *)
+(* Build. coqc -native-compiler no -q -Q <tree root> ""               *)
+(*   sl3_d4_chain.v (single shot; this sandbox dir holds the only     *)
+(*   written copy).                                                   *)
+(* ================================================================== *)
 
 From Stdlib Require Import QArith ZArith Arith Lia List.
 From Stdlib Require Import Qpower.
@@ -28,18 +39,21 @@ Require Import piu_zz_n2c_sigma_assembly.
 
 (* ================================================================== *)
 (* Section 1. Form bridges between the two Q statement forms.         *)
-(* The upstream relay lemma closes in the literal-Q form              *)
-(* (2^(s*n) # 1); the sharp faces here are stated in the Qpower form. *)
-(* The bridge below equates the two forms for every nat exponent.     *)
+(* The tree relay lemma closes in the literal-Q form (2^(s*n) # 1);   *)
+(* the sharp face is stated in the Qpower form. The bridge below is   *)
+(* the symbolic-n version of the tree n = 1 form witness, stated in   *)
+(* the QeqT Set dialect.                                              *)
 (* ================================================================== *)
 
 (* The dyadic Qpower form equals the literal-Q form for every nat     *)
-(* exponent: (inject_Z 2)^(Z.of_nat m) == (Z.of_nat (2 ^ m) # 1).     *)
+(* exponent: (inject_Z 2)^(Z.of_nat m) equals (Z.of_nat (2 ^ m) # 1). *)
 Lemma sl3_d4_qpow2_form :
   forall m : nat,
-    ((Z.of_nat (2 ^ m)) # 1 == Qpower (inject_Z 2) (Z.of_nat m))%Q.
+    S02_CauchyComplete.QeqT ((Z.of_nat (2 ^ m)) # 1)
+      (Qpower (inject_Z 2) (Z.of_nat m))%Q.
 Proof.
   intros m.
+  apply S02_CauchyComplete.qeq_imp_qeqT.
   rewrite Nat2Z.inj_pow.
   apply Zpower_Qpower.
   apply Nat2Z.is_nonneg.
@@ -76,13 +90,13 @@ Proof.
 Defined.
 
 (* ================================================================== *)
-(* Section 2. The GF supply interface faces.                          *)
-(* These two faces are the premise shapes for the chain assembly;     *)
-(* they are stated as types and are discharged by the caller at each  *)
-(* use site, so no proof is owed here. At s = 17 the second face is   *)
-(* definitionally the sharp face statement body of the upstream tree. *)
-(* Type note: the Aj carrier is Q-valued, so the bound side below is  *)
-(* Qabs (piu_zz_Aj n j); the Qpower form of the bound is unchanged.   *)
+(* Section 2. The supply interface faces (born contract faces).       *)
+(* These are the supply-side premise shapes for the chain assembly;   *)
+(* they are honestly unproven here and their discharge is the         *)
+(* decomposition supply obligation. At s = 17 the Qpower-dialect      *)
+(* face is definitionally the tree sharp face statement body.         *)
+(* The Aj carrier is Q-valued, so the registered form uses Qabs       *)
+(* directly; the Qpower side is unchanged.                            *)
 (* ================================================================== *)
 
 Definition sl3_d4_gf_allj_qleT_face (s : nat) : Set :=
@@ -117,10 +131,9 @@ Proof.
     exact Hss.
 Defined.
 
-(* The dialect bridge entry: a qleT-dialect supply face lifts into    *)
-(* the QleT' Qpower-dialect face over the form bridge (transitivity   *)
-(* assembly over piu_zz_qleT_to_QleT', the qeq_imp_qeqT exit port,   *)
-(* and sl3_d4_qpow2_form).                                           *)
+(* The bridge entry: a qleT-dialect supply face lifts into the        *)
+(* QleT' Qpower-dialect face over the form bridge (transitivity       *)
+(* assembly over piu_zz_qleT_to_QleT' and sl3_d4_qpow2_form).         *)
 Theorem sl3_d4_face_from_qleT_face :
   forall s : nat, sl3_d4_gf_allj_qleT_face s -> sl3_d4_gf_allj_face s.
 Proof.
@@ -132,13 +145,12 @@ Proof.
   - apply piu_zz_qleT_to_QleT'.
     exact (Hgf n j Hj).
   - apply S02_CauchyComplete.qeq_leT'.
-    apply S02_CauchyComplete.qeq_imp_qeqT.
     apply sl3_d4_qpow2_form.
 Defined.
 
-(* The proven chain leg at s = 37: the upstream 37n relay lemma,      *)
-(* lifted through the same dialect and form bridges, in the Qpower    *)
-(* statement form. This face is unconditionally proven.               *)
+(* The proven chain leg at s = 37: the tree relay lemma, lifted       *)
+(* through the same bridge and form bridges, in the Qpower statement  *)
+(* form. This face is unconditionally proven.                         *)
 Theorem sl3_d4_crude37_qpower_face :
   forall n j : nat, (j <= 3 * n)%nat ->
     S02_CauchyComplete.QleT' (Qabs (piu_zz_Aj n j))
@@ -150,14 +162,14 @@ Proof.
   - apply piu_zz_crude_relay_37.
     exact Hj.
   - apply S02_CauchyComplete.qeq_leT'.
-    apply S02_CauchyComplete.qeq_imp_qeqT.
     apply sl3_d4_qpow2_form.
 Defined.
 
 (* Main statement: the universal sharp face assembly. The premise is  *)
-(* the explicit GF supply face at s = 17; the conclusion is the       *)
-(* upstream sharp face statement, consumed verbatim. Proof shape: the *)
-(* dialect bridge, then the form transitivity onto the Qpower form.   *)
+(* the explicit supply slot at s = 17 (born contract face); the       *)
+(* conclusion is the tree sharp face Definition consumed verbatim.    *)
+(* Proof shape: bridge, then the form transitivity onto the Qpower    *)
+(* form.                                                              *)
 Theorem sl3_d4_n2c_sharp_via_gf_qleT :
   sl3_d4_gf_allj_qleT_face 17 -> piu_zz_crude_size_sharp.
 Proof.
@@ -169,14 +181,13 @@ Proof.
   - apply piu_zz_qleT_to_QleT'.
     exact (Hgf n j Hj).
   - apply S02_CauchyComplete.qeq_leT'.
-    apply S02_CauchyComplete.qeq_imp_qeqT.
     apply sl3_d4_qpow2_form.
 Defined.
 
-(* The consumption-face form of the assembly: the upstream tree       *)
-(* records the sharp face and the consumption face as definitionally  *)
-(* equal (the interface bite lemma closes by reflexivity), so this is *)
-(* a bookkeeping conversion, declared as such.                        *)
+(* The consumption face form of the assembly: the tree records the    *)
+(* sharp face and the envelope face as definitionally equal (both     *)
+(* unfold to the same body), so this is a conversion, declared as     *)
+(* such.                                                              *)
 Theorem sl3_d4_sharp_b2_face_via_gf_qleT :
   sl3_d4_gf_allj_qleT_face 17 -> piu_zz_A_allj_le17_face.
 Proof.
@@ -186,11 +197,9 @@ Defined.
 
 (* ================================================================== *)
 (* Section 4. The retained fallback tier at s = 19.                   *)
-(* The upstream tree unit retains the 2^(19n) fallback margin tier    *)
-(* while the universal GF supply face stays open. The face below is   *)
-(* stated as a type; the theorem attaches the tier to the chain: a    *)
-(* proven sharp face at s = 17 discharges the fallback face at        *)
-(* s = 19 by dyadic monotonicity.                                     *)
+(* The face is born; the theorem below attaches the tier to the       *)
+(* chain: a proven sharp face at s = 17 discharges the fallback face  *)
+(* at s = 19.                                                         *)
 (* ================================================================== *)
 
 Definition sl3_d4_fallback_19n_face : Set :=
@@ -219,9 +228,12 @@ Defined.
 
 Print Assumptions sl3_d4_qpow2_form.
 Print Assumptions sl3_d4_qpow2_le_mono_natT.
+Print Assumptions sl3_d4_gf_allj_qleT_face.
+Print Assumptions sl3_d4_gf_allj_face.
 Print Assumptions sl3_d4_allj_uplift.
 Print Assumptions sl3_d4_face_from_qleT_face.
 Print Assumptions sl3_d4_crude37_qpower_face.
 Print Assumptions sl3_d4_n2c_sharp_via_gf_qleT.
 Print Assumptions sl3_d4_sharp_b2_face_via_gf_qleT.
+Print Assumptions sl3_d4_fallback_19n_face.
 Print Assumptions sl3_d4_fallback_from_sharp.

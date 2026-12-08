@@ -24,7 +24,7 @@
     Constructivity.  All statements are carried by [Set] (the interface carriers
       [req], [lt], [le], [req_minus] with [Not]/[And]/[Or] and [Id] on
       nat/bool/list); proofs are closed term-mode derivations, the decidability
-      lemmas end in [Defined], and no statement is left unproved.
+      lemmas end in [Defined], and no statement is left unproved.  Extraction cure (December 2026): file-top notations re-ground [req]/[lt]/[le] to concrete [real_eq]/[real_lt]/[real_le]; statement faces byte-identical, probe magic=0.
     Build.  [coqc -native-compiler no -q -Q ConstructiveWorld_Live ""
       ConstructiveWorld_Live/UpReqAlignRestB.v] compiles cleanly (exit 0); the
       first eight bytes of the artifact are [436f7121 000160bc]. *)
@@ -59,6 +59,9 @@ Require Import UpReqPropLiftShim.
    to the global Real by the file-top Notation below. Zero Obj.magic, zero Prop
    casts, statement faces preserved verbatim. *)
 Notation R := Real.
+Notation req := real_eq.
+Notation lt := real_lt.
+Notation le := real_le.
 
 (* ============================================================ *)
 (* Section 1. req list-summation machinery (req form of the       *)
@@ -2630,3 +2633,12 @@ Qed.
 
 End ReqKVQuantWorld.
 
+
+(* ---- assumption audit of the five theorems above (end of file) ---- *)
+(* one Print Assumptions line per Theorem, in the sibling PA-block style ---- *)
+(* of UpReqSamplingFeed / UpReqAttnGibbs; no new terms, no new hypotheses. ---- *)
+Print Assumptions req_minp_markov_kernel_normalized.
+Print Assumptions req_topp_markov_kernel_normalized.
+Print Assumptions req_combined_markov_kernel_normalized.
+Print Assumptions req_combined_topk_markov_kernel_normalized.
+Print Assumptions req_db_breaking_bound_eps.
