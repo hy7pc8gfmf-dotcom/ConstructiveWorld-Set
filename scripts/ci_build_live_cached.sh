@@ -180,6 +180,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     s=$((s+1))
     continue
   fi
+  printf '%s compiling %s ...\n' "$(date +%H:%M:%S)" "$f"
   "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
   rc=$?
   echo "$f EXIT=$rc"
