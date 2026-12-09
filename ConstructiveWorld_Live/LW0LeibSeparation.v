@@ -1,5 +1,5 @@
 (* LW0LeibSeparation -- pi_geom separation leaf; five-field header (English).
-   Mission (Purpose): for every rational a/b, the unconditional explicit distance
+   Mission.  (Purpose:) for every rational a/b, the unconditional explicit distance
    separation of pi_geom. This piece closes the whole outer branch of the
    two-branch engine: Q bool exit gate -> Q kernel outer branch (window-distance
    three-point inequality) -> lifting bridges (pi_L metric projection + pi_geom
@@ -9,16 +9,16 @@
    slack chain G4a-d): statement face frozen in the section 4 comments,
    continued by slices S3-S5; no unclosed statement is landed here.
    Source: Main repo Local piece LW0LeibSeparation, md5 prefix eb42d364 (final-form isomorphic), line span 1-5723.
-   Dependencies (Depends): S01_BaseRing, S02_CauchyComplete, S03_QExp,
+   Dependencies.  (Depends:) S01_BaseRing, S02_CauchyComplete, S03_QExp,
    S10_KVQuantTrig, PiEnvelope, UpReqIrrationalCriterion, UpReqAltSumPos,
    LW2TrigBridge, LW0MLicBridge, LW0PiIrrational; Stdlib QArith, Lia, ZArith.
    References: 550 source II.1/III/VI; UpReqIrrationalCriterion.v :237/:242/:247/:277; LW0LicAdapt.v :58/:98.
-   Constructivity: zero axiom declarations, zero proof abandonment; every
+   Constructivity.  zero axiom declarations, zero proof abandonment; every
    closed statement ends with Print Assumptions = Closed; statement face
    Set-carried with no Prop leakage; in-proof Prop (Qlt/Qle) is scaffold only,
    exits return to Set via QltT; witness c := c0 comes from the bool exit gate
    (550 VI.4 special clause).
-   Build: rocq c -native-compiler no -q -Q . "" LW0LeibSeparation.v
+   Build.  rocq c -native-compiler no -q -Q . "" LW0LeibSeparation.v
    (cpu_guard wrapped, flat logical prefix). Gate status: measured in this
    wave -- compile rc=0, PA Closed, probe magic=0, gate4 FAIL=0, CJK zero.
    Custodian: LeibSep seed seat, December 2026. *)

@@ -1,3 +1,20 @@
+(* ========================================================================= *)
+(* Mission.        V-C0-2 uniform star-discrepancy modulus EquidistModulus,  *)
+(*                 digit-frequency modulus NormalModulus, binary counting    *)
+(*                 count_lt/count_lt_acc/count_word, QOrbitOk carrier,       *)
+(*                 grid-to-star and star-to-interval conversions, and the    *)
+(*                 normality-to-equidistribution proxy bridge.               *)
+(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
+(*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
+(*                 C0_DigitStream.                                           *)
+(* References.     ConstructiveWorld-Set architecture spec (V-C0-2,          *)
+(*                 section 2.1 verbatim carrier signatures).                 *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
+(*                 Obj.magic, all definitions and proofs Defined.            *)
+(* Build.          coqc C0_EquidistNormal.v                                  *)
+(* ========================================================================= *)
+
+
 From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
 Require Import C0_SetOrderQ.
 Require Import C0_DigitStream.
@@ -456,22 +473,6 @@ Proof. intros Qm B t Hq Ht0 Ht1 Heq. hyp_QeqS Heq Peq.
 Ltac abs_split Hab Hpe x e A B Ap Bp := destruct (Qabs_le_cases x e Hpe Hab) as [A B]; hyp_Qle A Ap; hyp_Qle B Bp.
 Ltac injZ_nonneg k H := assert (H : QleS 0 (inject_Z (Z.of_N k)))
   by (assert (P : (0 <= inject_Z (Z.of_N k))%Q) by (unfold Qle, inject_Z; cbn [Qnum Qden]; lia); goal_QleS_from P).
-
-(* ========================================================================= *)
-(* Mission.        V-C0-2 uniform star-discrepancy modulus EquidistModulus,  *)
-(*                 digit-frequency modulus NormalModulus, binary counting    *)
-(*                 count_lt/count_lt_acc/count_word, QOrbitOk carrier,       *)
-(*                 grid-to-star and star-to-interval conversions, and the    *)
-(*                 normality-to-equidistribution proxy bridge.               *)
-(* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
-(*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
-(*                 C0_DigitStream.                                           *)
-(* References.     ConstructiveWorld-Set architecture spec (V-C0-2,          *)
-(*                 section 2.1 verbatim carrier signatures).                 *)
-(* Constructivity. Zero assumption imports, zero Prop statements or fields, zero         *)
-(*                 Obj.magic, all definitions and proofs Defined.            *)
-(* Build.          coqc C0_EquidistNormal.v                                  *)
-(* ========================================================================= *)
 
 (* -- Verbatim spec 2.1 carriers: QOrbitOk / EquidistModulus / NormalModulus -- *)
 
