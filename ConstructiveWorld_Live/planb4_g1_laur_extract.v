@@ -99,16 +99,19 @@ Definition planb4_g1_denw (n : nat) : list Q := ppow [10%Q; -1%Q] ((3 * n + 1)%n
 (* A_{n,j} = [w^{3n-j}](N(5-w)/(10-w)^{3n+1}), j = 0..3n, read off the
    Laurent series with the highest w-power first. *)
 Definition planb4_g1_poleA (n : nat) : list Q :=
-  map (fun j => nth ((3 * n - j)%nat)
-             (planb4_g1_laur (planb4_g1_shp n) (planb4_g1_denw n)
-                             ((3 * n + 1)%nat)) 0%Q)
+  (* let-bound once: the map closure must not re-run the Laurent division
+     per element (vm_compute re-evaluates the captured expression at every
+     nth read -- the s2n12-21 hot-loop shape, 100x+ slowdown). *)
+  let L := planb4_g1_laur (planb4_g1_shp n) (planb4_g1_denw n)
+                          ((3 * n + 1)%nat) in
+  map (fun j => nth ((3 * n - j)%nat) L 0%Q)
       (seq 0 ((3 * n + 1)%nat)).
 
 (* B channel, same structure at the antipode (numerator N(w-5)). *)
 Definition planb4_g1_poleB (n : nat) : list Q :=
-  map (fun j => nth ((3 * n - j)%nat)
-             (planb4_g1_laur (planb4_g1_shm n) (planb4_g1_denw n)
-                             ((3 * n + 1)%nat)) 0%Q)
+  let L := planb4_g1_laur (planb4_g1_shm n) (planb4_g1_denw n)
+                          ((3 * n + 1)%nat) in
+  map (fun j => nth ((3 * n - j)%nat) L 0%Q)
       (seq 0 ((3 * n + 1)%nat)).
 
 
