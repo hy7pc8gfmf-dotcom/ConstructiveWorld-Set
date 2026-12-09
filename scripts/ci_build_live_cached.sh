@@ -133,6 +133,21 @@ probe_load_ok() {  # $1 = module; rc 0 when Coq loads $1.vo with a consistent de
   return $rc
 }
 
+# 20261209 per-module landing (user ruling): era guard computed once, then
+# each rc=0 product lands in the dev trust cache within seconds of its
+# compile -- red-furnace products included (per-piece self-certification,
+# whitepaper v1.11 section 20).  The end-of-build green writeback below
+# remains as the belt-and-braces bulk pass.
+PML=0
+pmln=0
+if [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then
+  if ! git -C "$CACHE_WRITEBACK_DIR/.." status --porcelain -- ConstructiveWorld_Live 2>/dev/null | grep -qE "^( M|M )"; then
+    PML=1
+  else
+    echo "PML: dev tree dirty -- per-module landing disabled (era guard)"
+  fi
+fi
+
 while IFS= read -r line || [ -n "$line" ]; do
   f="${line%%\#*}"          # strip trailing #R-anchor
   f="${f%$'\r'}"            # CRLF-safe
@@ -192,6 +207,10 @@ while IFS= read -r line || [ -n "$line" ]; do
     n=$((n+1))
     unset "VOMD5[$m]"
     if [ "$dep_graph" -eq 1 ]; then printf '%s %s\n' "$cur" "$cdig" > "$sc"; else printf '%s\n' "$cur" > "$sc"; fi
+    if [ "$PML" -eq 1 ]; then
+      cp -f "$LIVE/$m.vo" "$CACHE_WRITEBACK_DIR/" 2>/dev/null && pmln=$((pmln+1))
+      cp -f "$sc" "$CACHE_WRITEBACK_DIR/" 2>/dev/null
+    fi
   fi
 done < "$LIVE/order.txt"
 rm -rf "$PROBE_DIR" 2>/dev/null
