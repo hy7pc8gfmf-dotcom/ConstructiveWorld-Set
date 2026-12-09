@@ -324,7 +324,19 @@ def main():
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
             continue
-        rec = run_module(mod, tree, workdir, args.coqc, args.timeout)
+        try:
+            rec = run_module(mod, tree, workdir, args.coqc, args.timeout)
+        except Exception as exc:
+            # One crashed module (external termination, spawn failure, odd
+            # decode) must not kill the whole gate: record it as a
+            # driver_failed entry and keep scanning the remaining modules.
+            print("GATE7 [%d/%d] %s DRIVER-CRASH %s: %s"
+                  % (i, len(modules), mod, exc.__class__.__name__,
+                     str(exc)[:120]))
+            rec = {"names_total": None, "magic_ml": None, "magic_mli": None,
+                   "missing_candidates": [], "driver_rc": -99, "secs": None,
+                   "note": "DRIVER-CRASH (caught; run continues)",
+                   "exclusions": []}
         results[mod] = rec
         print("GATE7 [%d/%d] %s names=%s rc=%s magic=%s/%s missing=%d %s"
               % (i, len(modules), mod, rec["names_total"], rec["driver_rc"],
