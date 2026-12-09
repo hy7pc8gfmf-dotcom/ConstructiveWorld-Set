@@ -12,7 +12,7 @@
 (* Dependencies. S01_BaseRing, S02_CauchyComplete, S03_QExp, DTPT,          *)
 (*            LW0PiIrrational, LW0MLicBridge, S10_KVQuantTrig, PiEnvelope,  *)
 (*            UpReqIrrationalCriterion, UpReqAltSumPos, LW2TrigBridge,      *)
-(*            Local.LW0LeibSeparation (kernel/gates/transport/caps/         *)
+(*            LW0LeibSeparation (kernel/gates/transport/caps/         *)
 (*            contradiction machine/S973); Stdlib QArith, ZArith, Arith,    *)
 (*            Lqa, Extraction.                                              *)
 (* References. LW0LeibSeparation.v :5452 (kernel source), :5484-5635        *)
@@ -44,7 +44,7 @@ Require Import LW2TrigBridge.
 Require Import DTPT.
 Require Import LW0MLicBridge.
 Require Import LW0PiIrrational.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 
 (* Named definition face of the eps2 chain, all Defined transparent; the
    line-by-line correspondence with the kernel set chain holds by delta

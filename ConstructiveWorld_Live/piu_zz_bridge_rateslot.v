@@ -8,11 +8,11 @@
 (*   lw1m_dist_pt q (ck_alpha C0 8 q).                                 *)
 (* Dependencies. piu_zz_bridge_real (18 base lemmas), S01_BaseRing,    *)
 (*   S02_CauchyComplete, S03_QExp, S10_KVQuantTrig, PiEnvelope,        *)
-(*   LW0MLicBridge, LW1PiMeasure, Local.LW0LeibSeparation,             *)
+(*   LW0MLicBridge, LW1PiMeasure, LW0LeibSeparation,             *)
 (*   piu1932_tight_bound_instantiated, piu_mu_criterion; Stdlib        *)
 (*   QArith, Arith, Lia, ZArith, Lqa.                                  *)
 (* References. Main-source piu_zz_bridge_rateslot.v (252 lines); pi    *)
-(*   transport in Local/LW0LeibSeparation; G01 topology ledger.        *)
+(*   transport in LW0LeibSeparation; G01 topology ledger.        *)
 (* Constructivity. Statement faces Set-carried (QltT, QltT', QleT',    *)
 (*   QeqT, real_lt sigT, lw1m_dist_pt sigT). J8 declared rewrites:     *)
 (*   six arrow premises (0 < q)%Q recast as QltT 0 q (Hmu_criterion,   *)
@@ -33,7 +33,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW1PiMeasure.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import piu1932_tight_bound_instantiated.
 Require Import piu_mu_criterion.
 (* Base supply source (merge adjudication, absorbed sites): the halving    *)

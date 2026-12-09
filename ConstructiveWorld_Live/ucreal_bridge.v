@@ -12,7 +12,7 @@
 (* Dependencies.: stdlib QArith Qpower Qabs ZArith Lia Lqa Setoid     *)
 (*           QExtra ConstructiveCauchyReals; library S01_BaseRing     *)
 (*           S02_CauchyComplete S03_QExp S10_KVQuantTrig              *)
-(*           Local.LW0LeibSeparation LW0MLicBridge.                   *)
+(*           LW0LeibSeparation LW0MLicBridge.                   *)
 (* References.: Stdlib.Reals.Cauchy.ConstructiveCauchyReals.          *)
 (* Constructivity.: all statements Set-carried; zero axioms, zero     *)
 (*           admits, zero classical logic; witnesses fully explicit   *)
@@ -35,7 +35,7 @@ Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
 Require Import S03_QExp.
 Require Import S10_KVQuantTrig.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import LW0MLicBridge.
 
 (* ================================================================== *)

@@ -7,7 +7,7 @@
 (*   piu_zz_c0_criterion 8 q)) (real_metric real_pi_geom (real_const q))     *)
 (*   at sigma=12, tau=2, kappa=35831808, c0=1/71663616.                      *)
 (* Dependencies. S01-S03/S10, PiEnvelope, LW0MLicBridge, LW1PiMeasure,       *)
-(*   Local.LW0LeibSeparation, piu1932_tight_bound_instantiated,              *)
+(*   LW0LeibSeparation, piu1932_tight_bound_instantiated,              *)
 (*   piu_mu_criterion, piu_zz_bridge_real, piu_zz_poincare_engine,           *)
 (*   piu_zz_padic_clearing, piu_zz_tau_enclosure_base, piu_zz_mu_assembly.   *)
 (* References. piu_mu_criterion; Zeilberger and Zudilin, Moscow J. Comb.     *)
@@ -36,7 +36,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW1PiMeasure.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import piu1932_tight_bound_instantiated.
 Require Import piu_mu_criterion.
 Require Import piu_zz_bridge_real.

@@ -576,12 +576,21 @@ Proof.
                           (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)).
         { unfold NleS. rewrite Ec. exact (booleq_refl true). }
         hypNlt2 Hgt Pgt.
-        pose proof (cn_total_ge b (cn_owner b (N.pred T))) as Htg2.
         pose proof (cn_total_mono b (cn_owner b (N.pred T))
           (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1) Ecle) as Hmono.
-        hypNle2 Htg2 Htg2b. hypNle2 Hmono Hmono2. hypNle2 Hthr Hthrb. lia.
+        hypNle2 Hmono Hmono2.
+        remember (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)%N as pm eqn:Epm.
+        pose proof (cn_total_ge b (cn_owner b (N.pred T))) as Htg2.
+        hypNle2 Htg2 Htg2b.
+        clear - HTth2 HsT Hmono2 Pgt.
+        rewrite <- HsT, N.add_1_r in HTth2.
+        assert (Hbnd : (cn_total b pm <= N.pred T)%N)
+          by exact (proj2 (N.succ_le_mono (cn_total b pm) (N.pred T)) HTth2).
+        assert (HA : (cn_total b (cn_owner b (N.pred T)) <= N.pred T)%N)
+          by exact (N.le_trans _ _ _ Hmono2 Hbnd).
+        exact (N.lt_irrefl _ (N.le_lt_trans _ _ _ HA Pgt)).
       + apply N.leb_gt in Ec. goalNle2. }
-  assert (Hm1 : (1 <= cn_owner b (N.pred T))%N) by lia.
+  assert (Hm1 : (1 <= cn_owner b (N.pred T))%N) by (hypNle2 Hmpos Hmposb; exact Hmposb).
   assert (Hmin0 : NleS (cn_total b (N.pred (cn_owner b (N.pred T)))) (N.pred T)).
   { destruct (N.eq_dec (cn_owner b (N.pred T)) 1%N) as [Em1 | Ene].
     - rewrite Em1.
@@ -597,7 +606,7 @@ Proof.
     - hypNle2 Hd1 Hd1b. lia.
     - hypNle2 Hd1 Hd1b. apply N.succ_pred_pos. lia. }
   assert (Hq1t : NleS 1%N (N.pos q)) by goalNle2.
-  hypNle2 Hq1t Hq1tb. hypNle2 Pb Pbb.
+  hypNle2 Hq1t Hq1tb.
   assert (Hcl2 : NleS 2%N (cn_len b (cn_owner b (N.pred T)))).
   { assert (Hd02 : NleS 2%N (cn_conv_d0 b (N.pos q))).
     { unfold cn_conv_d0. goalNle2N. }
@@ -627,7 +636,7 @@ Proof.
     pose proof Hdgeb as Hb2. unfold cn_conv_d0 in Hb2. rewrite N.add_1_r in Hb2.
     rewrite <- Hs1pd in Hb2. apply N.succ_le_mono in Hb2. goalNle2. }
   assert (Hpdged : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_len b (cn_owner b (N.pred T)))))
-    by (exact (N.le_trans _ _ _ Hpdge Hpdmono)).
+    by (exact (NleS_trans _ _ _ Hpdge Hpdmono)).
   assert (Hmd : NleS (N.pow b (N.pred (cn_len b (cn_owner b (N.pred T))))) (cn_owner b (N.pred T))).
   { destruct (N.leb (N.pow b (N.pred (cn_len b (cn_owner b (N.pred T))))) (cn_owner b (N.pred T))) eqn:Ec.
     - unfold NleS. rewrite Ec. exact (booleq_refl true).
@@ -645,13 +654,12 @@ Proof.
                            (cn_total b (N.pred (cn_owner b (N.pred T)))))
       by (apply cn_total_mono; goalNle2).
     hypNle2 Hmono3 Hmono3b. lia. }
-  assert (Htblower : NleS ((N.pred (cn_len b (cn_owner b (N.pred T)))))
-                          * ((b - 1) * N.pow b (N.pred (N.pred (cn_len b (cn_owner b (N.pred T)))))) T).
-  { hypNle2 Hcl2 Hcl2b.
-    assert (Hpm1 : NleS 1%N (N.pred (cn_len b (cn_owner b (N.pred T))))) by goalNle2.
+  assert (Htblower : NleS ((N.pred (cn_len b (cn_owner b (N.pred T))))
+                           * ((b - 1) * N.pow b (N.pred (N.pred (cn_len b (cn_owner b (N.pred T))))))) T).
+  { assert (Hpm1 : NleS 1%N (N.pred (cn_len b (cn_owner b (N.pred T))))) by goalNle2.
     pose proof (cn_total_lower_tier b (N.pred (cn_len b (cn_owner b (N.pred T)))) Hb Hpm1) as Hlow.
     unfold tier_len in Hlow.
-    hypNle2 Hlow Hlowb. hypNle2 HctT2 HctT2b. goalNle2. }
+    hypNle2 Hlow Hlowb. goalNle2. }
   assert (HchN : NleS ((N.pred b) * cn_err b T * (N.pos q)) ((N.pos p) * (b * T))).
   { unfold cn_err. rewrite HX.
     assert (Hpb2 : NleS (N.pred b) b) by goalNle2.

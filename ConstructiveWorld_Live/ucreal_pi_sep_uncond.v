@@ -12,7 +12,7 @@
 (* Dependencies. Stdlib QArith, QArith.Qabs, QArith.Qminmax,          *)
 (*   ConstructiveCauchyReals; in-tree S01_BaseRing,                   *)
 (*   S02_CauchyComplete, S03_QExp, S10_KVQuantTrig,                   *)
-(*   Local.LW0LeibSeparation, ucreal_bridge.                          *)
+(*   LW0LeibSeparation, ucreal_bridge.                          *)
 (* References. Stdlib.Reals.Cauchy.ConstructiveCauchyReals.           *)
 (* Constructivity. Zero axioms, zero admissions, zero classical       *)
 (*   logic; witness c and its positivity come from the library        *)
@@ -30,7 +30,7 @@ Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
 Require Import S03_QExp.
 Require Import S10_KVQuantTrig.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import ucreal_bridge.
 
 (* ================================================================== *)

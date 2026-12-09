@@ -10,13 +10,13 @@
 (*            tau-th power cancellation lemma for piu_mu_criterion.         *)
 (* Dependencies. S01_BaseRing, S02_CauchyComplete, S03_QExp, S10_KVQuantTrig,*)
 (*            PiEnvelope, LW0MLicBridge, LW1PiMeasure,                      *)
-(*            Local.LW0LeibSeparation, piu1932_tight_bound_instantiated,     *)
+(*            LW0LeibSeparation, piu1932_tight_bound_instantiated,     *)
 (*            piu_mu_criterion, piu_zz_bridge_real; Stdlib QArith, Qring,    *)
 (*            Lqa, Qpower.                                                  *)
 (* References. Zeilberger-Zudilin, Moscow J. Comb. Number Theory 9 (2020)   *)
 (*            407-419 (arXiv:1912.06345), Lemma 2; real_lt                  *)
 (*            (S02_CauchyComplete), lw1m_dist_pt (LW1PiMeasure),            *)
-(*            leibsep_metric_pi_transport (Local/LW0LeibSeparation).        *)
+(*            leibsep_metric_pi_transport (LW0LeibSeparation).        *)
 (* Constructivity. every named statement is carried in Set (QltT, QltT',    *)
 (*            QeqT, sigT); no unproved goals; no global assumptions; no     *)
 (*            classical logic; definitions transparent; lia/lra only as    *)
@@ -39,7 +39,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW1PiMeasure.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import piu1932_tight_bound_instantiated.
 Require Import piu_mu_criterion.
 Require Import piu_zz_bridge_real.

@@ -18,8 +18,8 @@
    Set-carried with no Prop leakage; in-proof Prop (Qlt/Qle) is scaffold only,
    exits return to Set via QltT; witness c := c0 comes from the bool exit gate
    (550 VI.4 special clause).
-   Build: rocq c -native-compiler no -q -Q . "" Local/LW0LeibSeparation.v
-   (cpu_guard wrapped, Local logical prefix). Gate status: measured in this
+   Build: rocq c -native-compiler no -q -Q . "" LW0LeibSeparation.v
+   (cpu_guard wrapped, flat logical prefix). Gate status: measured in this
    wave -- compile rc=0, PA Closed, probe magic=0, gate4 FAIL=0, CJK zero.
    Custodian: LeibSep seed seat, December 2026. *)
 (* Alignment anchors: UpReqIrrationalCriterion.v :237-280 | LW0MLicBridge.v :16/:20/:28/:72 | LW2TrigBridge.v :132 | S10_KVQuantTrig.v :3038/:8559 | S02_CauchyComplete.v :465/:534/:929. *)

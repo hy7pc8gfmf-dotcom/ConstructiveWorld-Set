@@ -13,7 +13,7 @@
 (* PiEnvelope, UpReqIrrationalCriterion, UpReqAltSumPos, LW2TrigBridge, LW0MLicBridge,            *)
 (* LW0PiIrrational; Stdlib QArith, Qabs, Qminmax, Lia, ZArith, Lqa.                               *)
 (* References. Frozen pi facts real_pi_geom_lt_ten_thirds, real_pi_leibniz_lt_ten_thirds and      *)
-(* real_pi_leibniz_gt_three (S10_KVQuantTrig); ConstructiveWorld_Live/Local/LW0LeibSeparation.v,  *)
+(* real_pi_leibniz_gt_three (S10_KVQuantTrig); ConstructiveWorld_Live/LW0LeibSeparation.v,  *)
 (* source lines 5432-5723.                                                                        *)
 (* Constructivity. All conclusions live in Set (sigT, And, QltT, real_lt); the two assembled      *)
 (* theorems end Defined, the two pure Q-comparison helpers keep their logical faces and end Qed;  *)

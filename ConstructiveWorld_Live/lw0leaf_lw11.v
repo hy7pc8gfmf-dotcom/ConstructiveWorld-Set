@@ -14,7 +14,7 @@
 (* UpReqIrrationalCriterion, UpReqAltSumPos, LW2TrigBridge, LW0MLicBridge (lw0m_xL, lw0m_e),    *)
 (* LW0PiIrrational (lw0_F, lw0_Wb, lw0_niven_f, lw0_n_select, q_fact); Stdlib QArith.QArith,    *)
 (* QArith.Qabs, QArith.Qminmax, Lia, ZArith.                                                    *)
-(* References. Local/LW0LeibSeparation.v source lines 3776-4026, the shore branch of the        *)
+(* References. LW0LeibSeparation.v source lines 3776-4026, the shore branch of the        *)
 (* q-kernel gate; the ten-thirds shore bound q <= 10/3.                                         *)
 (* Constructivity. All conclusions live in Set (QleT', QltT, sigT, Id); proofs are              *)
 (* constructive, every declared statement is closed under the global context, and coqchk        *)

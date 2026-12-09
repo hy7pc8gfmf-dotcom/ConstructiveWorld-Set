@@ -13,7 +13,7 @@
 (*   PiEnvelope, UpReqIrrationalCriterion, UpReqAltSumPos, LW2TrigBridge,   *)
 (*   LW0MLicBridge, LW0PiIrrational; companion modules lw0leaf_lw01 and     *)
 (*   lw0leaf_lw03.                                                          *)
-(* References. ConstructiveWorld_Live/Local/LW0LeibSeparation.v, source     *)
+(* References. ConstructiveWorld_Live/LW0LeibSeparation.v, source     *)
 (*   lines 1043-1660; Bernoulli linear lower bound c^j >= 1 + j*(c-1);      *)
 (*   alternating series remainder estimate.                                 *)
 (* Constructivity. All conclusions live in Set; proofs are constructive,    *)

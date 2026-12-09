@@ -9,7 +9,7 @@
 (* Dependencies. Stdlib QArith/Qabs/Qround/List/Bool/Arith/Setoid/Morphisms/Lia/Qminmax/Extraction; *)
 (*   landed modules S01_BaseRing S02_CauchyComplete S03_QExp PiEnvelope LW0MLicBridge *)
 (*   LW0LeibWindow S10_KVQuantTrig S11_TP3B5 LW5SepComplexity LW0PiIrrational LW1PiMeasure. No name *)
-(*   of this face resolves into Local.LW0LeibSeparation (not landed here), so it is not Required. *)
+(*   of this face resolves into LW0LeibSeparation (not landed here), so it is not Required. *)
 (* References. PiEnvelope.v :85 pie_mag, :52 QltT', :603 pie_modulus, :606 pie_modulus_bound; *)
 (*   LW1PiMeasure.v :187 lw1m_dist_pt, :386 lw1m_dist_outwin; LW5SepComplexity.v :112 lw5n_eps, *)
 (*   :380 lw5n_sep_dec; S01_BaseRing.v :41 Id; S02_CauchyComplete.v :153 QltT_to_Qlt. *)

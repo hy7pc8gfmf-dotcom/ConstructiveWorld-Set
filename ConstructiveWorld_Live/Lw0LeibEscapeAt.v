@@ -11,7 +11,7 @@
 (*            point-distance symmetry is one Qabs step.                     *)
 (* Dependencies. S01_BaseRing (And/NatLe/NatLe_lift), S02_CauchyComplete    *)
 (*            (QltT/QltT_to_Qlt/Qlt_to_QltT), LW0MLicBridge (lw0m_e/        *)
-(*            lw0m_xL/lw0m_vanish_pi), Local.LW0LeibSeparation              *)
+(*            lw0m_xL/lw0m_vanish_pi), LW0LeibSeparation              *)
 (*            (leibsep_q_kernel); Stdlib QArith/Qabs/ZArith/Arith/Bool/     *)
 (*            Lia/Lqa/Extraction.                                           *)
 (* References. UpReqIrrationalCriterion.v :234 (lic_escape_window, the      *)
@@ -35,7 +35,7 @@ From Stdlib Require Import Extraction.
 Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
 Require Import LW0MLicBridge.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 
 Lemma leibsep_escape_window_at :
   forall a b : Q,

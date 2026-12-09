@@ -6,7 +6,7 @@
 (*   (piu1901) are composed; the mu0 = 2, C = 2 rate face is packaged.       *)
 (* Dependencies. S01_BaseRing, S02_CauchyComplete, S03_QExp,                 *)
 (*   S10_KVQuantTrig, PiEnvelope, LW0MLicBridge, LW5SepComplexity,           *)
-(*   Local.LW0LeibSeparation, LW1PiMeasure, piu1887_piL_uniform_window,      *)
+(*   LW0LeibSeparation, LW1PiMeasure, piu1887_piL_uniform_window,      *)
 (*   piu1901_leibsep_q_kernel_closed; Stdlib QArith/Qabs/Arith/Lia/Lqa.      *)
 (* References. lw1m_measure_main_r2, lw1m_b_cert_face, lw1m_escape_face,     *)
 (*   lw1m_escape_to_dist, lw1m_dist_face, lw1m_dom_face;                     *)
@@ -33,7 +33,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW5SepComplexity.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import LW1PiMeasure.
 Require Import piu1887_piL_uniform_window.
 Require Import piu1901_leibsep_q_kernel_closed.

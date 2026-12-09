@@ -11,7 +11,7 @@
 (* S03_QExp; S10_KVQuantTrig; PiEnvelope; UpReqIrrationalCriterion; UpReqAltSumPos;             *)
 (* LW2TrigBridge; LW0MLicBridge; LW0PiIrrational; Stdlib QArith, Qabs, Qminmax, Lia, ZArith,    *)
 (* Lqa.                                                                                         *)
-(* References. ConstructiveWorld_Live/Local/LW0LeibSeparation.v, source lines 4122-4773; the    *)
+(* References. ConstructiveWorld_Live/LW0LeibSeparation.v, source lines 4122-4773; the    *)
 (* geometric majorant of the even terms with ratio B^2/30 and the explicit bound 11/3 on |B|.   *)
 (* Constructivity. Comparison conclusions on the Set face QleT' end Defined; the pure           *)
 (* comparison lemmas on Qeq, Qle and Qlt keep their logical faces and end Qed; proofs are       *)

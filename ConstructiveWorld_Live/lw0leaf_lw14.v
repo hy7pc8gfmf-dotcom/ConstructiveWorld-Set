@@ -13,7 +13,7 @@
 (*   S01_BaseRing, S02_CauchyComplete, S03_QExp, S10_KVQuantTrig, PiEnvelope,                     *)
 (*   UpReqIrrationalCriterion, UpReqAltSumPos, LW2TrigBridge, LW0MLicBridge, LW0PiIrrational;     *)
 (*   leaves lw01, lw04, lw06, lw10, lw11, lw12, lw13 (prefix lw0leaf_).                           *)
-(* References. ConstructiveWorld_Live/Local/LW0LeibSeparation.v, source lines 4114-4121 and       *)
+(* References. ConstructiveWorld_Live/LW0LeibSeparation.v, source lines 4114-4121 and       *)
 (*   4774-5431; S973 frozen in lw0leaf_lw12.                                                      *)
 (* Constructivity. All conclusions live in Set (sigT, And, QleT', QltT); proofs are constructive, *)
 (*   ending Defined; premise-free, assumption-free, no unsafe cast; no classical extensions.      *)

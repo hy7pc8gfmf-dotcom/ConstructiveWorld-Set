@@ -4,7 +4,7 @@
      b1 尾段桥: 判据输出常数 c₀ = t⁷/2⁸ = 1/71663616 的 real 层 μ 证书
        （Section Hypothesis 接口槽承载·P2③ 将供给）经常数折半换算
        （C₀ := 1/10⁹，折半链 Q 算术 vm_compute 双枚验证）与
-       leibsep_metric_pi_transport 复用（Local.LW0LeibSeparation·签名
+       leibsep_metric_pi_transport 复用（LW0LeibSeparation·签名
        probe 实测: ∀q eps, QltT 0 eps -> ∃Nr, ∀m≥Nr,
        |projT1(real_metric π (const q)) m − |xL m − q|| < eps），
        出 lw1m_dist_pt 距离形——正数域半出口双载体:
@@ -19,7 +19,7 @@
    依赖: S01_BaseRing、S02_CauchyComplete、S03_QExp、S10_KVQuantTrig、
      PiEnvelope（QltT'/QltT 互转）、LW0MLicBridge（lw0m_xL/lw0m_tail_bounded_pi）、
      LW1PiMeasure（lw1m_dist_pt/lw1m_height/lw1m_hpow/lw1m_snq_pos）、
-     Local.LW0LeibSeparation（leibsep_metric_pi_transport）、
+     LW0LeibSeparation（leibsep_metric_pi_transport）、
      piu1932_tight_bound_instantiated（ck_alpha 与 Q 桥型引理）、
      piu_mu_criterion（piu_mu_Qinv_nonneg 复用）。
    构造性注记: 零 Axiom/Postulated/Parameter/Conjecture/Abort；接口槽
@@ -44,7 +44,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW1PiMeasure.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import piu1932_tight_bound_instantiated.
 Require Import piu_mu_criterion.
 

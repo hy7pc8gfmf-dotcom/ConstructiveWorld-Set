@@ -11,7 +11,7 @@
      tlw1448_rebase (tlw1448_nsep_rebase); tlw1448_transfer
      (tlw1448_kernel_shape); tlw1459_fold (tlw1459_ckf; import face added);
      tlw1703_nsep_minimal_bexp (tlw1703_rebase_hit_unconditional);
-     uacm_pi_strong_sep_combo (uacm_guard_of_hit); Local.LW0LeibSeparation
+     uacm_pi_strong_sep_combo (uacm_guard_of_hit); LW0LeibSeparation
      (leibsep_q_kernel, leibsep_pi_sep_alpha_guarded).
    References.  uacm_pi_strong_sep_combo.v:229 (guarded combo original);
      tlw1703_nsep_minimal_bexp.v (unconditional hit supply);
@@ -37,7 +37,7 @@ Require Import tlw1448_transfer.
 Require Import tlw1459_fold.
 Require Import tlw1703_nsep_minimal_bexp.
 Require Import uacm_pi_strong_sep_combo.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 
 (* Unconditional combo: the hit premise is removed - the search component is
    the re-based searcher and its hit is supplied by the closed theorem chain. *)

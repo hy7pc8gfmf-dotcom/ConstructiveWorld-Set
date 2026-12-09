@@ -5,14 +5,14 @@
 # step mirrors rm+cp; local runs keep the incremental .vo cache). ".vo newer than
 # .v" skips, everything else truly compiles. Caller wraps in cpu_guard (thermal).
 set -u
-# Toolchain: env-overridable (form A injection, Rocq 9.3 migration wave); defaults keep
-# today's 9.1 platform byte-for-byte. COQLIB/ROCQLIB derive from COQC via the SW2 same-root
-# rule (<root>/bin/coqc.exe -> <root>/lib/coq), so one COQC export moves the whole toolchain.
-COQC="${COQC:-C:/Rocq-Platform~9.1~2026.01/bin/coqc.exe}"
+# Toolchain: env-overridable (form A injection). 20261210 user ruling: Rocq 9.1 is
+# fully retired -- 9.3 is the enforced standard, so the DEFAULT is the 9.3 opam root
+# (same path the workflow exports verbatim; SW2: never rely on inherited runner env).
+COQC="${COQC:-D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe}"
 COQDEP="${COQDEP:-${COQC%/coqc.exe}/coqdep.exe}"
 case "$COQC" in
   */bin/coqc.exe) _root="${COQC%/bin/coqc.exe}"; export COQLIB="${COQLIB:-$_root/lib/coq}"; export ROCQLIB="${ROCQLIB:-$COQLIB}" ;;
-  *) export COQLIB="${COQLIB:-C:/Rocq-Platform~9.1~2026.01/lib/coq}"; export ROCQLIB="${ROCQLIB:-$COQLIB}" ;;
+  *) export COQLIB="${COQLIB:-D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq}"; export ROCQLIB="${ROCQLIB:-$COQLIB}" ;;
 esac
 cd "$(dirname "$0")/.." || exit 1
 fail=0; n=0; s=0; vld=0; stale=0
@@ -58,7 +58,9 @@ done < "$LIVE/order.txt"
 # graph; any batch failure keeps the degraded path fail-loud below.
 dep_out=""
 dep_rc=0
-coqdep_args=("$LIVE"/*.v)
+# 20261210 subdirectory modules: the plain glob misses Local/*.v, so their edges were
+# absent from the fingerprint graph and the ORDER-MISSING precheck could not see them.
+coqdep_args=("$LIVE"/*.v "$LIVE"/*/*.v)
 coqdep_batch=150
 for ((coqdep_i=0; coqdep_i<${#coqdep_args[@]}; coqdep_i+=coqdep_batch)); do
   coqdep_chunk=("${coqdep_args[@]:coqdep_i:coqdep_batch}")
@@ -196,9 +198,18 @@ while IFS= read -r line || [ -n "$line" ]; do
     continue
   fi
   printf '%s compiling %s ...\n' "$(date +%H:%M:%S)" "$f"
+  mkdir -p "$(dirname "$log")"   # 20261210 subdirectory modules (Local/X.v) need the _<dir>/ log dir
   "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
   rc=$?
   echo "$f EXIT=$rc"
+  if [ "$rc" -ne 0 ]; then
+    # 20261210 run-49 lesson: a failed recompile must not leave the seeded (possibly
+    # older-generation) .vo in place -- downstream Requires would silently load the
+    # stale library and die with "reference X not found" pages away from the root.
+    # Remove it so the very next consumer fails loud with "unable to locate library".
+    rm -f "$v" "$v.ok" "$LIVE/$m.vos" "$LIVE/$m.vok" "$LIVE/$m.glob" 2>/dev/null
+    if [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then rm -f "$CACHE_WRITEBACK_DIR/$m.vo" 2>/dev/null; fi
+  fi
   if [ "$rc" -ne 0 ]; then
     fail=1
     echo "----- last 30 lines of $log -----"
@@ -208,8 +219,12 @@ while IFS= read -r line || [ -n "$line" ]; do
     unset "VOMD5[$m]"
     if [ "$dep_graph" -eq 1 ]; then printf '%s %s\n' "$cur" "$cdig" > "$sc"; else printf '%s\n' "$cur" > "$sc"; fi
     if [ "$PML" -eq 1 ]; then
-      cp -f "$LIVE/$m.vo" "$CACHE_WRITEBACK_DIR/" 2>/dev/null && pmln=$((pmln+1))
-      cp -f "$sc" "$CACHE_WRITEBACK_DIR/" 2>/dev/null
+      # 20261210 subdirectory modules land structure-preserving (Local/X.vo keeps Local/)
+      mkdir -p "$CACHE_WRITEBACK_DIR/$(dirname "$m")" 2>/dev/null
+      cp -f "$LIVE/$m.vo" "$CACHE_WRITEBACK_DIR/$m.vo" 2>/dev/null && pmln=$((pmln+1))
+      scdst="$CACHE_WRITEBACK_DIR/${sc#"$LIVE"/}"   # sidecar keeps _<dir>/ layout
+      mkdir -p "$(dirname "$scdst")" 2>/dev/null
+      cp -f "$sc" "$scdst" 2>/dev/null
     fi
   fi
 done < "$LIVE/order.txt"

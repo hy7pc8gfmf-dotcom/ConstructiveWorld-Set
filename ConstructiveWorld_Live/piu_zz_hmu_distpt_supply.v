@@ -3,7 +3,7 @@
 (*   pointwise-distance supply forall q > 0, exists ee > 0, lw1m_dist_pt q   *)
 (*   (ck_alpha c0 8 q + 2*ee) from piu_zz_ec_mu_cond (reverse adapter face). *)
 (* Dependencies. S01_BaseRing, S02_CauchyComplete, S03_QExp, S10_KVQuantTrig,*)
-(*   PiEnvelope, LW0MLicBridge, LW1PiMeasure, Local.LW0LeibSeparation,       *)
+(*   PiEnvelope, LW0MLicBridge, LW1PiMeasure, LW0LeibSeparation,       *)
 (*   piu1932_tight_bound_instantiated, piu_mu_criterion, piu_zz_kernel_sum,  *)
 (*   piu_zz_bridge_real, piu_zz_e_carrier, piu_zz_mu_assembly,               *)
 (*   piu_zz_s2_headledger, piu_zz_ec_escwin_nescD, piu_zz_ec_escwin_bracket *)
@@ -11,7 +11,7 @@
 (*   piu_zz_sigma_decay, piu_zz_nail_mu; Stdlib QArith, Arith, Lia, ZArith,  *)
 (*   Qring, Lqa, Qpower, Extraction.                                         *)
 (* References. Zeilberger and Zudilin, Moscow J. Comb. Number Theory 9       *)
-(*   (2020), 407-419, Lemma 2; pi transport in Local/LW0LeibSeparation.      *)
+(*   (2020), 407-419, Lemma 2; pi transport in LW0LeibSeparation.      *)
 (* Constructivity. Every statement face is Set-carried (Id pins/products,    *)
 (*   QltT, QleT', QeqT, piu_mu_* carriers, sigT, And, sum); Prop reasoning   *)
 (*   stays inside proofs. Declared rewrites: the eight eq/le/conjunction     *)
@@ -37,7 +37,7 @@ Require Import S10_KVQuantTrig.
 Require Import PiEnvelope.
 Require Import LW0MLicBridge.
 Require Import LW1PiMeasure.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import piu1932_tight_bound_instantiated.
 Require Import piu_mu_criterion.
 Require Import piu_zz_kernel_sum.

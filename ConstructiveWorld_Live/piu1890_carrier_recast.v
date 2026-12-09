@@ -14,7 +14,7 @@
 (* Dependencies. Stdlib QArith.QArith QArith.Qabs QArith.Qminmax Lia     *)
 (*            ZArith Arith.Arith; S01_BaseRing S02_CauchyComplete         *)
 (*            S03_QExp S10_KVQuantTrig LW0PiIrrational LW0MLicBridge      *)
-(*            Local.LW0LeibSeparation (leibsep_gate_open family, the      *)
+(*            LW0LeibSeparation (leibsep_gate_open family, the      *)
 (*            guarded kernel limb, the two shore limbs, the false branch  *)
 (*            contradiction); leibsep_band_domain leibsep_band_ck_assembly*)
 (*            piu1886_kbounds piu1880_valve_qchain.                       *)
@@ -37,7 +37,7 @@ Require Import S03_QExp.
 Require Import S10_KVQuantTrig.
 Require Import LW0PiIrrational.
 Require Import LW0MLicBridge.
-Require Import Local.LW0LeibSeparation.
+Require Import LW0LeibSeparation.
 Require Import leibsep_band_domain.
 Require Import leibsep_band_ck_assembly.
 Require Import piu1886_kbounds.
