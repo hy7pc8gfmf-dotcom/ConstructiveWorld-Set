@@ -28,6 +28,7 @@ Require Import S05_AlignmentGRPO.
 Require Import S06_DiffSamplingGibbs.
 Require Import S07_RealSetoidExpLog.
 Require Import S08_RealMainlineDPO.
+Require Import abl_arctan_diff_20.
 Require Import S09_EntropyReal.
 Require Import S10_KVQuantTrig.
 Require Import S11_TP3B5.
@@ -108,26 +109,28 @@ Proof.
                (Qle_to_QleT' (Qabs t) ((1 # 2) * (1 - rho)) Ht)
                (Qle_to_QleT' (Qabs v) 1 Hv)
                (qeq_imp_qeqT ((u - v) * Qinv (1 + u * v))
-                                ((u - v) * Qinv (1 + u * v))
-                                (Qeq_refl ((u - v) * Qinv (1 + u * v))))
+                              ((u - v) * Qinv (1 + u * v))
+                              (Qeq_refl ((u - v) * Qinv (1 + u * v))))
                (qeq_imp_qeqT ((u + t - v) * Qinv (1 + (u + t) * v)
-                                - (u - v) * Qinv (1 + u * v))
-                              ((u + t - v) * Qinv (1 + (u + t) * v)
-                                - (u - v) * Qinv (1 + u * v))
+                               - (u - v) * Qinv (1 + u * v))
+                             ((u + t - v) * Qinv (1 + (u + t) * v)
+                              - (u - v) * Qinv (1 + u * v))
                               (Qeq_refl ((u + t - v) * Qinv (1 + (u + t) * v)
-                                - (u - v) * Qinv (1 + u * v))))
+                               - (u - v) * Qinv (1 + u * v))))
                (Qle_to_QleT' (Qabs ((u - v) * Qinv (1 + u * v))) (1 # 3) Hwu)
-               (abl9b2_qle_transfer_l
-                  (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
-                     - (u - v) * Qinv (1 + u * v)))
+               (abl9_atan_diff_a2_56.abl9b2_qle_transfer_l
+                  (Qabs ((u - v) * Qinv (1 + u * v)
+                           + ((u + t - v) * Qinv (1 + (u + t) * v)
+                              - (u - v) * Qinv (1 + u * v))))
                   (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3)
-                  (Qabs_wd _ _ Hwdeq)
-                  (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
-                                 - (u - v) * Qinv (1 + u * v)))
-                     ((1 # 2) * (1 - (1 # 3)))
-                     (Qle_trans (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
-                                  - (u - v) * Qinv (1 + u * v)))
-                        (abl9b2_dwb rho t) ((1 # 2) * (1 - (1 # 3))) Hdw Hslot13)))) as Hps.
+                  (abl9_Qabs_wd _ _ Hwdeq)
+                  (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3) Hwut))
+               (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
+                            - (u - v) * Qinv (1 + u * v)))
+                  ((1 # 2) * (1 - (1 # 3)))
+                  (Qle_trans (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
+                               - (u - v) * Qinv (1 + u * v)))
+                     (abl9b2_dwb rho t) ((1 # 2) * (1 - (1 # 3))) Hdw Hslot13))) as Hps.
   unfold abl9b2_stepbnd.
   apply (Qle_trans
            (Qabs (arctan_partial n0 (u + t) - arctan_partial n0 u
@@ -169,7 +172,7 @@ Proof.
                       - (u - v) * Qinv (1 + u * v))
                 * q_pow (1 # 3) (2 * Nat.succ n0)
               + Qinv (1 - rho) * (t * t))).
-    + apply QleT'_to_Qle. apply qeq_imp_qle. apply qeq_imp_qeqT. apply Qabs_wd.
+    + apply QleT'_to_Qle. apply qeq_imp_qle. apply qeq_imp_qeqT. apply abl9_Qabs_wd.
       rewrite Harc. ring.
     + exact Hps.
   - apply Qplus_le_compat.

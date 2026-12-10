@@ -88,7 +88,7 @@ Proof. intros W X Z Hp H. assert (Hnz : (~ Z == 0)%Q) by (intro Hc; exfalso; lra
 
 Lemma injN_le : forall a b : N, (a <= b)%N ->
   (inject_Z (Z.of_N a) <= inject_Z (Z.of_N b))%Q.
-Proof. intros a b H. pose proof (ZofN_le a b H) as Hzz. hyp_Zle Hzz Hzzp.
+Proof. intros a b H. pose proof (ZofN_le a b (Nle_le_NleS a b H)) as Hzz. hyp_Zle Hzz Hzzp.
   unfold Qle, inject_Z. cbn [Qnum Qden]. lia. Defined.
 
 Lemma ratio_le_one : forall (u : N -> Q) (N0 : N) (t : Q), (1 <= N0)%N ->
