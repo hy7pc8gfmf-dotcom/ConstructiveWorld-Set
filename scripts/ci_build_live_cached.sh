@@ -60,7 +60,13 @@ dep_out=""
 dep_rc=0
 # 20261210 subdirectory modules: the plain glob misses Local/*.v, so their edges were
 # absent from the fingerprint graph and the ORDER-MISSING precheck could not see them.
-coqdep_args=("$LIVE"/*.v "$LIVE"/*/*.v)
+# 20261210 rerun-furnace lesson: a bash glob with ZERO matches stays literal
+# ("ConstructiveWorld_Live/*/*.v" was passed verbatim to coqdep after the flat-tree
+# ruling, rc!=0, DEP-PRECHECK degraded to own-digest-only -- every stale seed .vo
+# whose upstream recompiled then loaded fine on SKIP and died pages away with
+# "makes inconsistent assumptions").  Existence-filter instead of a bare glob.
+coqdep_args=("$LIVE"/*.v)
+for _f in "$LIVE"/*/*.v; do [ -e "$_f" ] && coqdep_args+=("$_f"); done
 coqdep_batch=150
 for ((coqdep_i=0; coqdep_i<${#coqdep_args[@]}; coqdep_i+=coqdep_batch)); do
   coqdep_chunk=("${coqdep_args[@]:coqdep_i:coqdep_batch}")
@@ -70,8 +76,15 @@ for ((coqdep_i=0; coqdep_i<${#coqdep_args[@]}; coqdep_i+=coqdep_batch)); do
 '
 done
 if [ "$dep_rc" -ne 0 ]; then
-  echo "DEP-PRECHECK-DEGRADED: coqdep rc=$dep_rc -- legacy own-digest skip semantics (no closure fingerprint) for this run"
+  # 20261210 rerun-furnace lesson: degraded fingerprinting is NOT a survivable
+  # fallback anymore -- without the closure digest every stale seed .vo whose
+  # upstream recompiled passes vo-newer+own-digest, loads, and kills a consumer
+  # pages away with "makes inconsistent assumptions over library X".  Fail loud
+  # here; the fix is the coqdep binary/loadpath, not the build loop.
+  echo "BUILD-FAIL: DEP-PRECHECK coqdep rc=$dep_rc -- closure fingerprint unavailable; refusing to run without it (stale-seed .vo would silently load)"
   printf '%s\n' "$dep_out" | tail -10
+  echo "CACHE-BUILD-SUMMARY compiled=0 skipped=0 fail=1"
+  exit 1
 else
   if printf '%s\n' "$dep_out" | grep -q "has not been found in the loadpath"; then
     echo "BUILD-FAIL: MISSING-DEP -- coqdep cannot locate required libraries (batch incomplete; fix the landing set):"
