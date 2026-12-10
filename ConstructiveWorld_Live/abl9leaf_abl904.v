@@ -118,13 +118,13 @@ Proof.
                               (Qeq_refl ((u + t - v) * Qinv (1 + (u + t) * v)
                                - (u - v) * Qinv (1 + u * v))))
                (Qle_to_QleT' (Qabs ((u - v) * Qinv (1 + u * v))) (1 # 3) Hwu)
-               (abl9_atan_diff_a2_56.abl9b2_qle_transfer_l
+               (abl9b2_qle_transfer_l
                   (Qabs ((u - v) * Qinv (1 + u * v)
                            + ((u + t - v) * Qinv (1 + (u + t) * v)
                               - (u - v) * Qinv (1 + u * v))))
                   (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3)
-                  (abl9_Qabs_wd _ _ Hwdeq)
-                  (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v))) (1 # 3) Hwut))
+                  (qeqT_imp_qeq _ _ (abl9_Qabs_wd _ _ Hwdeq))
+                  Hwut)
                (Qle_to_QleT' (Qabs ((u + t - v) * Qinv (1 + (u + t) * v)
                             - (u - v) * Qinv (1 + u * v)))
                   ((1 # 2) * (1 - (1 # 3)))
@@ -172,9 +172,9 @@ Proof.
                       - (u - v) * Qinv (1 + u * v))
                 * q_pow (1 # 3) (2 * Nat.succ n0)
               + Qinv (1 - rho) * (t * t))).
-    + apply QleT'_to_Qle. apply qeq_imp_qle. apply qeq_imp_qeqT. apply abl9_Qabs_wd.
+    + apply QleT'_to_Qle. apply qeq_imp_qle. apply abl9_Qabs_wd.
       rewrite Harc. ring.
-    + exact Hps.
+    + apply QleT'_to_Qle. exact Hps.
   - apply Qplus_le_compat.
     + apply Qplus_le_compat.
       * apply Qplus_le_compat.
@@ -227,7 +227,7 @@ Proof.
       apply (b3_qmult_le_l (t * t) (Qabs t * Qabs t) (Qinv (1 - rho))).
       * apply Qinv_le_0_compat. apply Qlt_le_weak. exact H1mr.
       * apply QleT'_to_Qle. apply qeq_imp_qle. apply qeq_imp_qeqT.
-        exact (Qeq_sym _ _ (abl9b_q_abs_sq t)).
+        exact (Qeq_sym _ _ (qeqT_imp_qeq _ _ (abl9b_q_abs_sq t))).
 Qed.
 
 (* ============================================================ *)

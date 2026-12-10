@@ -86,7 +86,7 @@ Proof.
       - unfold Qlt. simpl. lia.
       - apply (Qlt_le_trans 0 1 (1 + k)).
         + unfold Qlt. simpl. lia.
-        + exact (abl9b_q_self_plus_le 1 k Hk0le). }
+        + exact (QleT'_to_Qle _ _ (abl9b_q_self_plus_le 1 k (Qle_to_QleT' 0 k Hk0le))). }
     assert (Hc2 : Qlt ((1 # 2) * (1 + k)) 1).
     { apply QltT_to_Qlt.
       apply (abl9_Qlt_transfer_r ((1 # 2) * (1 + k)) ((1 # 2) * (1 + 1)) 1).
@@ -194,18 +194,20 @@ Proof.
   assert (HRsum : forall A0 B0 C0 : Q,
     Qle 0 B0 -> Qle 0 C0 -> Qle A0 (1 + A0 + B0 + C0)).
   { intros A0 B0 C0 HB0 HC0.
-    assert (HBC : Qle 0 (B0 + C0)).
-    { apply (Qplus_le_compat 0 B0 0 C0); assumption. }
-    apply (Qle_trans _ (A0 + (1 + B0 + C0)) _).
-    - apply (abl9b_q_self_plus_le A0 (1 + B0 + C0)).
-      apply (Qle_trans _ (1 + B0) _).
-      + apply (Qplus_le_compat 0 1 0 B0); [unfold Qle; simpl; lia | exact HB0].
-      + exact (abl9b_q_self_plus_le (1 + B0) C0 HC0).
-    - apply QleT'_to_Qle.
-      apply (abl9b2_qle_transfer_l (A0 + (1 + B0 + C0))
-               (1 + A0 + B0 + C0) (1 + A0 + B0 + C0)).
-      + ring.
-      + apply Qle_refl. }
+    assert (HB0T : QleT' 0 B0). { exact (Qle_to_QleT' 0 B0 HB0). }
+    assert (HC0T : QleT' 0 C0). { exact (Qle_to_QleT' 0 C0 HC0). }
+    assert (HBCT : QleT' 0 (B0 + C0)).
+    { apply (qleT'_trans 0 B0 (B0 + C0) HB0T
+               (qleT'_plus_nonneg_rT B0 C0 HC0T)). }
+    assert (HBC2 : QleT' 0 (1 + (B0 + C0))).
+    { apply (qleT'_trans 0 1 (1 + (B0 + C0))).
+      - exact Qle_0_1.
+      - apply (qleT'_plus_nonneg_rT 1 (B0 + C0) HBCT). }
+    assert (Hform : (A0 + (1 + (B0 + C0))) == (1 + A0 + B0 + C0)) by ring.
+    apply QleT'_to_Qle.
+    apply (qleT'_trans A0 (A0 + (1 + (B0 + C0))) (1 + A0 + B0 + C0)).
+    - apply (qleT'_plus_nonneg_rT A0 (1 + (B0 + C0)) HBC2).
+    - apply (qeq_imp_qle _ _ (qeq_imp_qeqT _ _ Hform)). }
   assert (Hcomp1 : Qle 0 ((1 # 2) * Qinv (1 - k))).
   { apply (Qmult_le_0_compat (1 # 2) (Qinv (1 - k)));
       [unfold Qle; simpl; lia | exact Hinv1mk0]. }

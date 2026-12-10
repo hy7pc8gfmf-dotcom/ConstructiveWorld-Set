@@ -90,9 +90,16 @@ Proof.
       as [M1 [Nv HM]].
     exists M1. exists Nv. intros m Hm n Hn.
     exact (HM m Hm n Hn). }
+  assert (HconvL : forall d : Q, QltT 0 d ->
+    {M : nat & {Nv : nat & forall m : nat, NatLe M m -> forall n : nat, NatLe Nv n ->
+      QleT' (Qabs (projT1 (abl9b_ext_ws m x h N4 HN4q Hx Hxh) n -
+                   projT1 (abl9b_w x h (abl9b_dom_pos x h Hx Hh4)) n)) d}}).
+  { intros d Hd. destruct (Hconv d Hd) as [M [Nv H]].
+    exists M, Nv. intros m Hm n Hn.
+    exact (H m (NatLe_lift_le M m Hm) n (NatLe_lift_le Nv n Hn)). }
   destruct (abl9b_rhs_close (fun m : nat => abl9b_ext_ws m x h N4 HN4q Hx Hxh)
               (abl9b_w x h (abl9b_dom_pos x h Hx Hh4))
-              Hconv (eps / 3) Ht) as [MR [NR HMR]].
+              HconvL (eps / 3) Ht) as [MR [NR HMR]].
   assert (HML0 : (ML <= Nat.max (Nat.max ML MR) 1)%nat) by lia.
   assert (HMR0 : (MR <= Nat.max (Nat.max ML MR) 1)%nat) by lia.
   assert (Hm01 : NatLe 1 (Nat.max (Nat.max ML MR) 1)) by (apply NatLe_lift; lia).
@@ -508,7 +515,8 @@ Proof.
     reflexivity. }
   (* The three legs in raw form: a = |S - L|, b = |S - W|, c = |W - Z|. *)
   pose proof (HML (Nat.max (Nat.max ML MR) 1) HML0 n HnNL) as HMLleg.
-  pose proof (HMR (Nat.max (Nat.max ML MR) 1) HMR0 n
+  pose proof (HMR (Nat.max (Nat.max ML MR) 1)
+                (NatLe_lift MR (Nat.max (Nat.max ML MR) 1) HMR0) n
                 (NatLe_lift NR n HnNR)) as HMRlegT.
   pose proof (QltT_to_Qlt _ _ HMRlegT) as HMRleg.
   assert (HmM : (MM <= MM)%nat) by (apply Nat.le_refl).
