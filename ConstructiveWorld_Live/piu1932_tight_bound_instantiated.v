@@ -148,10 +148,11 @@ Qed.
 (** 主定理一(l2_escape 实例化):换基搜索停点不超过换形余量的
     S(pie_modulus(·/2)) 窗级——一致型收尾件在填充后的证书族上实例化。 *)
 Theorem piu1932_stop_le_ckwin : forall q : Q,
-  NatLe (tlw1448_nsep_rebase tlw1448_ck q)
+  NatLe (tlw1448_nsep_rebase (piu1932_ck_alpha C0 alpha) q)
         (Datatypes.S (pie_modulus (piu1932_crt C0 alpha q / 2)%Q)).
 Proof.
-  exact (tlw1703_unif_tight_instantiation (piu1932_crt C0 alpha)
+  exact (tlw1703_unif_tight_instantiation
+           (piu1932_ck_alpha C0 alpha) (piu1932_crt C0 alpha)
            piu1932_crt_pos piu1932_crt_dist).
 Qed.
 
@@ -161,14 +162,16 @@ Lemma piu1932_ckwin_le_bpow : forall q : Q,
   (pie_modulus (piu1932_crt C0 alpha q / 2)%Q
      <= tlw1703_unif_bpow_c C0 alpha (lw1m_height q))%nat.
 Proof.
-  exact (tlw1703_unif_modulus_le C0 alpha (piu1932_crt C0 alpha)
-           HC0_pos piu1932_crt_pos piu1932_ck_alpha_le_crt).
+  intro q.
+  exact (NatLe_lift_le _ _
+           (tlw1703_unif_modulus_le C0 alpha (piu1932_crt C0 alpha)
+              HC0_pos piu1932_crt_pos piu1932_ck_alpha_le_crt q)).
 Qed.
 
 (** 主定理二(紧上界合成):换基搜索停点 ≤ 幂率深度选窗级——主定理一
     与换算支经后继单调性合成,展开即 S(S(⌈(8/C0)·h^α⌉)) 形。 *)
 Theorem piu1932_stop_le_bpow : forall q : Q,
-  NatLe (tlw1448_nsep_rebase tlw1448_ck q)
+  NatLe (tlw1448_nsep_rebase (piu1932_ck_alpha C0 alpha) q)
         (Datatypes.S (tlw1703_unif_bpow_c C0 alpha (lw1m_height q))).
 Proof.
   intros q.

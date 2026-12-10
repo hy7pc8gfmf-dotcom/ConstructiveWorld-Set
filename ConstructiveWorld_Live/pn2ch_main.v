@@ -660,6 +660,7 @@ Proof.
     pose proof (cn_total_lower_tier b (N.pred (cn_len b (cn_owner b (N.pred T)))) Hb Hpm1) as Hlow.
     unfold tier_len in Hlow.
     hypNle2 Hlow Hlowb. goalNle2. }
+  remember (b ^ N.pred (N.pred (cn_len b (cn_owner b (N.pred T))))) as Bq eqn:EBq.
   assert (HchN : NleS ((N.pred b) * cn_err b T * (N.pos q)) ((N.pos p) * (b * T))).
   { unfold cn_err. rewrite HX.
     assert (Hpb2 : NleS (N.pred b) b) by goalNle2.
@@ -668,7 +669,11 @@ Proof.
     assert (Hpdg : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_len b (cn_owner b (N.pred T)))))
       by exact Hpdged.
     hypNle2 Hpb2 Pb2b. hypNle2 Hb1p Hb1pb. hypNle2 Hp1p Hp1pb. hypNle2 Hpdg Hpdgb.
+    remember (N.pred (cn_len b (cn_owner b (N.pred T)))) as Lv eqn:ELv.
+    hypNle2 Htblower Htblb.
+    assert (Hq1 : (1 <= N.pos q)%N) by exact Hq1tb.
     goalNle2N. }
+
   assert (HZc : ZleS (Z.of_N ((N.pred b) * cn_err b T * (N.pos q)))
                      (Z.of_N ((N.pos p) * (b * T))))
     by (hypNle2 HchN HchNb. goalZle2.).
