@@ -212,7 +212,13 @@ while IFS= read -r line || [ -n "$line" ]; do
   fi
   printf '%s compiling %s ...\n' "$(date +%H:%M:%S)" "$f"
   mkdir -p "$(dirname "$log")"   # 20261210 subdirectory modules (Local/X.v) need the _<dir>/ log dir
-  "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
+  # 20261210 per-piece timeout: a kernel conversion dead-loop (UpAblMetaEngine
+  # L5846, static-memory coqc for 2.5h+) must not own the whole furnace slot.
+  # Healthy pieces in this tree all finish well under 15min; rc=124 (timeout)
+  # is accounted as an ordinary red and the furnace moves on.
+  PER_FILE_TIMEOUT="${PER_FILE_TIMEOUT:-900}" \
+    timeout "${PER_FILE_TIMEOUT:-900}" \
+    "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
   rc=$?
   echo "$f EXIT=$rc"
   if [ "$rc" -ne 0 ]; then

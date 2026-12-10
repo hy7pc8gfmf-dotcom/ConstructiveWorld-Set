@@ -3907,7 +3907,7 @@ Proof.
     exact (le_id_r zero (mult kappa (mult (req_r_pow kappa m) A))
              (mult (mult kappa (req_r_pow kappa m)) A)
              (mult_assoc kappa (req_r_pow kappa m) A) Hz).
-Defined.
+Qed.
 
 Lemma slm_rpow_tvpow : forall (kappa : Real) (n : nat),
   req (req_r_pow kappa n) (tv_rpow kappa n).
@@ -3917,7 +3917,7 @@ Proof.
   - exact (req_refl (tv_rpow kappa 0%nat)).
   - exact (req_mult_compat kappa kappa (req_r_pow kappa m)
              (tv_rpow kappa m) (req_refl kappa) IH).
-Defined.
+Qed.
 
 Theorem slm_slack_select : forall (rate : nat -> Real) (kappa A budget : Real),
   lt zero kappa -> lt kappa one ->
@@ -5698,7 +5698,7 @@ Proof.
         -- exact (inv_pos_correct f Hf).
         -- exact (req_refl (inv_pos (plus one one) req_two_pos)).
       * exact (req_mult_one_l (inv_pos (plus one one) req_two_pos)).
-Defined.
+Qed.
 
 Definition mtl_fac_t : Real :=
   rsq_exp_pos_fn (mult (inv_pos cf2_temp cf2_temp_pos) one).
@@ -5736,7 +5736,7 @@ Proof.
                                    (cf2_z true s0)))).
     + exact (req_plus_compat _ _ _ _ (req_refl _) (req_refl _)).
   - exact (mtl_row_alg mtl_fac_t mtl_fac_t_pos).
-Defined.
+Qed.
 
 Lemma mtl_kernel_val_f : forall s' : bool, req (cf2_kernel false s') cf2_inv_two.
 Proof.
@@ -5762,7 +5762,7 @@ Proof.
                                    (cf2_z false s0)))).
     + exact (req_plus_compat _ _ _ _ (req_refl _) (req_refl _)).
   - exact (mtl_row_alg mtl_fac_f mtl_fac_f_pos).
-Defined.
+Qed.
 
 Lemma mtl_pt_t : forall s' : bool, req (cf2_k_step cf2_mu0 s') cf2_inv_two.
 Proof.
