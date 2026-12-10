@@ -233,7 +233,7 @@ Definition pin_stats : StatFace pinAt (64 * 64) 1%nat :=
 
 Eval vm_compute in (snd cnPair).
 
-(* 20261210 rerun-furnace: the echo below (64-segment Stoneham digit table
+(* rerun-furnace cure: the echo below (64-segment Stoneham digit table
    materialized through 16^4096-denominator giant-integer divisions, plus 16
    digit-frequency vectors and 17 grid counts re-folded over the same table)
    ran 40min+ of compile-time display with the certification face untouched --
