@@ -24,6 +24,7 @@
 (* ========================================================================= *)
 
 From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa List.
+From Stdlib Require Import Extraction.
 Require Import C0_SetOrderQ pn5cs_base pn5cs_counts pn5cs_intervals pn5cs_extractor pn5cs_windows.
 
 Open Scope Q_scope.
@@ -232,18 +233,15 @@ Definition pin_stats : StatFace pinAt (64 * 64) 1%nat :=
 
 Eval vm_compute in (snd cnPair).
 
-Eval vm_compute in
-  let segs := map pinSeg (seq 0 64) in
-  let digcnt := fun d => Z.of_nat (fold_right (fun l acc => (cntL (fun x => Nat.eqb x d) l + acc)%nat) 0%nat segs) in
-  let gridcnt := fun j => Z.of_nat (fold_right (fun l acc => (cntL (fun x => Nat.ltb x j) l + acc)%nat) 0%nat segs) in
-  (segs,
-   map digcnt (seq 0 16),
-   map (fun d => Qmake (digcnt d) (Pos.of_nat (64 * 64))) (seq 0 16),
-   map gridcnt (seq 0 17),
-   fold_right (fun j acc =>
-     qmax2 (Qabs (Qmake (gridcnt j) (Pos.of_nat (64 * 64))
-                 - Qmake (Z.of_nat j) (pospow16 1))) acc)
-     0%Q (seq 0 17)).
+(* 20261210 rerun-furnace: the echo below (64-segment Stoneham digit table
+   materialized through 16^4096-denominator giant-integer divisions, plus 16
+   digit-frequency vectors and 17 grid counts re-folded over the same table)
+   ran 40min+ of compile-time display with the certification face untouched --
+   pinDigitTotal_eq and pinLtTotal_eq already certify every total against the
+   engine statistics.  Removed per the verification-layering doctrine
+   (display Evals are outside the certification layers; re-add locally with
+   an explicit time budget if the table itself is ever needed). *)
+
 
 (* Section L.  Certified pin faces and assumption audit               *)
 (* -- *)
