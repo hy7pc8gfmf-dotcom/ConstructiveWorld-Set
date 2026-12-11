@@ -23,7 +23,7 @@
 (*                   -Q <sandbox> "" pn2_champernowne.v                     *)
 (* ========================================================================= *)
 
-From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Qfield Lia Lqa.
+From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Qfield Lia Lqa Lra.
 Require Import C0_SetOrderQ C0_DigitStream C0_EquidistNormal.
 
 Open Scope Q_scope.
@@ -2504,26 +2504,38 @@ Proof.
                 / (inject_Z (Z.of_N b) * inject_Z (Z.of_N T))))%Q).
   { destruct (Qlt_le_dec 0 (inject_Z (Z.of_N (digit_count (cn_stream b) T a)) / inject_Z (Z.of_N T)
                         - (1 # 1) / inject_Z (Z.of_N b))) as [Hpf | Hnf].
-    - setoid_rewrite (Qabs_pos _ (Qlt_le_weak _ _ Hpf)).
+    - (* A ≥ 0：分子积/减法/分母积逐段 cast 进 inject_Z 后恰为 Hmidup。
+         inject_Z_mul_eq 陈述为 inject_Z(x*y) == inject_Z x * inject_Z y，
+         故两处积 cast 须用 <- 方向（展开形压回 inject_Z 形）；
+         qfrac_cast 在此不合：其分母积是 x1·x2=b·dc，而本目标分母是 b·T。 *)
+      setoid_rewrite (Qabs_pos _ (Qlt_le_weak _ _ Hpf)).
       setoid_rewrite Hidp.
-      setoid_rewrite (qfrac_cast (Z.of_N b) (Z.of_N (digit_count (cn_stream b) T a)) (Z.of_N T)).
+      setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N (digit_count (cn_stream b) T a))).
+      setoid_rewrite (inject_Z_sub_eq (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a)) (Z.of_N T)).
       setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N T)).
       exact Hmidup.
-    - setoid_rewrite (Qabs_neg _ Hnf).
+    - (* A ≤ 0：同款三段 cast；负号经 Hwopp 搬进分子，再按 Hmidup 同款
+         inj_div_le_S 路线自 HZL2 落地（lra 不吃分母含原子的分式） *)
+      setoid_rewrite (Qabs_neg _ Hnf).
       setoid_rewrite Hidp.
-      setoid_rewrite (qfrac_cast (Z.of_N b) (Z.of_N (digit_count (cn_stream b) T a)) (Z.of_N T)).
+      setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N (digit_count (cn_stream b) T a))).
+      setoid_rewrite (inject_Z_sub_eq (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a)) (Z.of_N T)).
       setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N T)).
-      setoid_rewrite <- (Qopp_involutive (inject_Z (Z.of_N (N.pred b * cn_err b T))
-                                        / inject_Z (Z.of_N b * Z.of_N T))).
-      assert (Hchainp2 : ((- (inject_Z (Z.of_N (N.pred b * cn_err b T))
-                               / inject_Z (Z.of_N b * Z.of_N T)))
-                          <= (inject_Z ((Z.of_N b) * (Z.of_N (digit_count (cn_stream b) T a))
-                            - (Z.of_N T)) / inject_Z (Z.of_N b * Z.of_N T)))%Q).
-      { setoid_rewrite <- Hmunegeq in Hchainp. exact Hchainp. }
-      apply (Qopp_le_compat (- (inject_Z (Z.of_N (N.pred b * cn_err b T))
-        / inject_Z (Z.of_N b * Z.of_N T)))
-        (inject_Z ((Z.of_N b) * (Z.of_N (digit_count (cn_stream b) T a))
-        - (Z.of_N T)) / inject_Z (Z.of_N b * Z.of_N T)) Hchainp2). }
+      assert (Hwopp : (-(inject_Z (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a) - Z.of_N T)
+                          / inject_Z (Z.of_N b * Z.of_N T)))
+                       == (inject_Z (- (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a) - Z.of_N T))
+                          / inject_Z (Z.of_N b * Z.of_N T))).
+      { setoid_rewrite (inject_Z_opp (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a) - Z.of_N T)).
+        field. repeat split; try assumption. }
+      setoid_rewrite Hwopp.
+      assert (Hneg2 : QleS (inject_Z (- (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a) - Z.of_N T))
+                              / inject_Z (Z.of_N b * Z.of_N T))
+                             (inject_Z (Z.of_N (N.pred b * cn_err b T))
+                              / inject_Z (Z.of_N b * Z.of_N T)))
+        by (apply (inj_div_le_S (- (Z.of_N b * Z.of_N (digit_count (cn_stream b) T a) - Z.of_N T))
+                  (Z.of_N (N.pred b * cn_err b T))
+                  (Z.of_N b * Z.of_N T)); [nia | goalZle2]).
+      apply Qle_bool_iff. destruct Hneg2. reflexivity. }
   unfold QleS. destruct (Qle_bool (Qabs
     (inject_Z (Z.of_N (digit_count (cn_stream b) T a)) / inject_Z (Z.of_N T) - (1 # 1) / inject_Z (Z.of_N b)))
     (inject_Z (Z.of_N (N.pred b * cn_err b T)) / (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))) eqn:E.
@@ -2544,43 +2556,25 @@ Proof.
   assert (Hb0 : b <> 0%N) by lia.
   assert (HTpos : (0 < inject_Z (Z.of_N T))%Q) by (unfold Qlt, inject_Z; cbn [Qnum Qden]; lia).
   assert (Hbpos : (0 < inject_Z (Z.of_N b))%Q) by (unfold Qlt, inject_Z; cbn [Qnum Qden]; lia).
-  assert (Hbne : inject_Z (Z.of_N b) <> 0%Q).
-  { intro E0. unfold inject_Z in E0. injection E0 as E1. lia. }
   assert (HDpos : (0 < inject_Z (Z.of_N b) * inject_Z (Z.of_N T))%Q)
     by (apply Qmult_lt_0_compat; assumption).
-  assert (Hdne2 : (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)) <> 0%Q).
-  { intro E0. unfold inject_Z, Qmul in E0. cbn [Qnum Qden] in E0.
-    injection E0 as E1. lia. }
   assert (Hpbn : NleS 1%N (N.pred b)) by goalNle2. hypNle2 Hpbn Hpbn2.
   assert (Hpowge1 : (1 <= N.pow b (N.pred (cn_len b (cn_owner b (N.pred T)))))%N)
     by (pose proof (N.pow_nonzero b (N.pred (cn_len b (cn_owner b (N.pred T)))) Hb0)
         as Hpnz; lia).
   assert (Hp1n : (1 <= N.pred b * cn_err b T)%N) by (unfold cn_err; nia).
   assert (HZp : (1 <= Z.of_N (N.pred b * cn_err b T))%Z)
-    by (apply N2Z.inj_le; exact Hp1n).
+    by (apply (proj1 (N2Z.inj_le 1%N (N.pred b * cn_err b T))); exact Hp1n).
   assert (Hposn : (0 < inject_Z (Z.of_N (N.pred b * cn_err b T)))%Q).
   { unfold Qlt, inject_Z. cbn [Qnum Qden].
     pose proof (proj1 (N2Z.inj_le 1 (N.pred b * cn_err b T)) Hp1n) as Hzp.
     cbn [Qnum Qden] in Hzp. lia. }
-  assert (Hdne : inject_Z (Z.of_N (N.pred b * cn_err b T)) <> 0%Q).
-  { intro E0. unfold inject_Z in E0. injection E0 as E1.
-    pose proof (proj1 (N2Z.inj_le 1 (N.pred b * cn_err b T)) Hp1n) as Hzp2. lia. }
   assert (Hone : (Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))
               * (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)) == 1).
   { rewrite Qmult_comm. apply Qmult_inv_r.
     apply Qnot_eq_sym. apply Qlt_not_eq. exact HDpos. }
-  assert (Hqi : (0 < Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))%Q).
-  { destruct (Qlt_le_dec 0 (Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))) as [Hy | Hn].
-    - exact Hy.
-    - exfalso.
-      assert (Hmul0 : ((Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T))
-                     * (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))
-                  <= (0)%Q * (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))%Q).
-      { apply Qmult_le_compat_r.
-        - apply Qle_bool_iff. destruct Hn. reflexivity.
-        - apply Qle_bool_iff. apply Z.leb_le. lia. }
-      rewrite Hone in Hmul0. rewrite Qmult_0_l in Hmul0.
-      unfold Qle in Hmul0. cbn [Qnum Qden] in Hmul0. lia. }
+  assert (Hqi : (0 < Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))%Q)
+    by (apply Qinv_lt_0_compat; exact HDpos).
   apply (Qmult_lt_0_compat (inject_Z (Z.of_N (N.pred b * cn_err b T)))
     (Qinv (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)))).
   - exact Hposn.
@@ -2598,11 +2592,12 @@ Record IsNormalWithModulus (b : N) (digits : N -> N) : Set := mkIsNormalWithModu
   inm_digit : forall (a T : N), NltS a b -> NleS 1 T ->
     QleS (Qabs (inject_Z (Z.of_N (digit_count digits T a)) / inject_Z (Z.of_N T)
               - (1 # 1) / inject_Z (Z.of_N b)))
-          (inm_mod T).
+          (inm_mod T)
+}.
 End CbINM.
 
 Theorem champernowne_normal_with_modulus : forall b : N, NleS 2 b ->
-  CbINM.IsNormalWithModulus b (cn_stream b) (cn_modulus b).
+  CbINM.IsNormalWithModulus b (cn_stream b).
 Proof.
   intros b Hb.
   apply (CbINM.mkIsNormalWithModulus b (cn_stream b) (cn_modulus b)).
@@ -2615,7 +2610,7 @@ Defined.
 (* [Z.pos p # Z.pos q] is the same rational as the inj-div form; pure     *)
 (* constructor reduction, no field reasoning.                             *)
 Lemma qmake_pos_div_eq : forall (p q : positive),
-  Qeq (Z.pos p # Z.pos q) (inject_Z (Z.pos p) / inject_Z (Z.pos q)).
+  Qeq (Z.pos p # q) (inject_Z (Z.pos p) / inject_Z (Z.pos q)).
 Proof.
   intros p q. unfold Qeq, inject_Z, Qdiv, Qmult, Qinv.
   cbn [Qnum Qden]. lia.
@@ -2627,41 +2622,42 @@ Definition cn_conv_threshold (b q : N) : N :=
   cn_total b (N.pow b (N.pred (cn_conv_d0 b q)) - 1)%N + 1%N.
 
 Lemma cn_modulus_converges : forall (b : N) (p q : positive), NleS 2 b ->
-  forall T : N, NleS (cn_conv_threshold b q) T ->
-  QleS (cn_modulus b T) ((Z.pos p) # (Z.pos q)).
+  forall T : N, NleS (cn_conv_threshold b (N.pos q)) T ->
+  QleS (cn_modulus b T) ((Z.pos p) # q).
 Proof.
   intros b p q Hb T HTth. hypNle2 Hb Pb. hypNle2 HTth HTth2.
+  unfold cn_conv_threshold in HTth2.
   assert (HT1 : NleS 1%N T).
-  { pose proof (cn_total_ge b (N.pow b (N.pred (cn_conv_d0 b q)) - 1)) as Hg.
+  { pose proof (cn_total_ge b (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)) as Hg.
     hypNle2 Hg Hg2. goalNle2. }
   hypNle2 HT1 HT1b.
   pose proof (cn_owner_props b (N.pred T) Hb) as Hown.
   destruct Hown as [Hgt Hmin].
-  assert (HsT : N.succ (N.pred T) = T) by (hypNle2 HT1 HT1b; lia).
+  assert (HsT : N.succ (N.pred T) = T) by lia.
   assert (Hmpos : NleS 1%N (cn_owner b (N.pred T))) by apply cn_owner_pos.
   assert (Hb0 : b <> 0%N) by lia.
   assert (Hd1 : NleS 1%N (cn_len b (cn_owner b (N.pred T)))) by apply cn_len_pos.
-  assert (Hdge : NleS (cn_conv_d0 b q) (cn_len b (cn_owner b (N.pred T)))).
+  assert (Hdge : NleS (cn_conv_d0 b (N.pos q)) (cn_len b (cn_owner b (N.pred T)))).
   { apply cn_len_ge.
     - exact Hb.
     - unfold cn_conv_d0. goalNle2.
-    - assert (HX01 : NleS 1%N (N.pow b (N.pred (cn_conv_d0 b q))))
-        by (pose proof (N.pow_nonzero b (N.pred (cn_conv_d0 b q)) Hb0); goalNle2).
-      assert (Hthr : NleS (N.pow b (N.pred (cn_conv_d0 b q)) - 1) (N.pred T)).
-      { pose proof (cn_total_ge b (N.pow b (N.pred (cn_conv_d0 b q)) - 1)) as Htg.
+    - assert (HX01 : NleS 1%N (N.pow b (N.pred (cn_conv_d0 b (N.pos q)))))
+        by (pose proof (N.pow_nonzero b (N.pred (cn_conv_d0 b (N.pos q))) Hb0); goalNle2).
+      assert (Hthr : NleS (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1) (N.pred T)).
+      { pose proof (cn_total_ge b (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)) as Htg.
         hypNle2 Htg Htgb. unfold cn_conv_threshold in HTth2. goalNle2. }
-      destruct (N.leb (cn_owner b (N.pred T)) (N.pow b (N.pred (cn_conv_d0 b q)) - 1)) eqn:Ec.
+      destruct (N.leb (cn_owner b (N.pred T)) (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)) eqn:Ec.
       + exfalso.
         assert (Ecle : NleS (cn_owner b (N.pred T))
-                          (N.pow b (N.pred (cn_conv_d0 b q)) - 1)).
+                          (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1)).
         { unfold NleS. rewrite Ec. exact (booleq_refl true). }
         hypNlt2 Hgt Pgt.
         pose proof (cn_total_ge b (cn_owner b (N.pred T))) as Htg2.
         pose proof (cn_total_mono b (cn_owner b (N.pred T))
-          (N.pow b (N.pred (cn_conv_d0 b q)) - 1) Ecle) as Hmono.
+          (N.pow b (N.pred (cn_conv_d0 b (N.pos q))) - 1) Ecle) as Hmono.
         hypNle2 Htg2 Htg2b. hypNle2 Hmono Hmono2. hypNle2 Hthr Hthrb. lia.
       + apply N.leb_gt in Ec. goalNle2. }
-  assert (Hm1 : (1 <= cn_owner b (N.pred T))%N) by lia.
+  hypNle2 Hmpos Hm1.
   assert (Hmin0 : NleS (cn_total b (N.pred (cn_owner b (N.pred T)))) (N.pred T)).
   { destruct (N.eq_dec (cn_owner b (N.pred T)) 1%N) as [Em1 | Ene].
     - rewrite Em1.
@@ -2677,9 +2673,9 @@ Proof.
     - hypNle2 Hd1 Hd1b. lia.
     - hypNle2 Hd1 Hd1b. apply N.succ_pred_pos. lia. }
   assert (Hq1t : NleS 1%N (N.pos q)) by goalNle2.
-  hypNle2 Hq1t Hq1tb. hypNle2 Pb Pbb.
+  hypNle2 Hq1t Hq1tb.
   assert (Hcl2 : NleS 2%N (cn_len b (cn_owner b (N.pred T)))).
-  { assert (Hd02 : NleS 2%N (cn_conv_d0 b q)).
+  { assert (Hd02 : NleS 2%N (cn_conv_d0 b (N.pos q))).
     { unfold cn_conv_d0. goalNle2N. }
     hypNle2 Hd02 Hd02b. hypNle2 Hdge Hdgeb. goalNle2. }
   assert (Hclppd : (N.succ (N.pred (N.pred (cn_len b (cn_owner b (N.pred T)))))) = (N.pred (cn_len b (cn_owner b (N.pred T))))).
@@ -2696,18 +2692,18 @@ Proof.
   { rewrite <- Hclppd at 1.
     rewrite (N.pow_succ_r b (N.pred (N.pred (cn_len b (cn_owner b (N.pred T)))))
       (N.le_0_l (N.pred (N.pred (cn_len b (cn_owner b (N.pred T))))))). reflexivity. }
-  assert (Hpdeq : (N.pred (cn_conv_d0 b q))%N = (20 * (N.pos q) * b * b * b)%N).
+  assert (Hpdeq : (N.pred (cn_conv_d0 b (N.pos q)))%N = (20 * (N.pos q) * b * b * b)%N).
   { unfold cn_conv_d0. rewrite N.add_1_r. apply N.pred_succ. }
-  assert (Hd3 : NleS 3%N (cn_conv_d0 b q)).
+  assert (Hd3 : NleS 3%N (cn_conv_d0 b (N.pos q))).
   { unfold cn_conv_d0. goalNle2N. }
-  assert (Hpdge : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_conv_d0 b q)))
+  assert (Hpdge : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_conv_d0 b (N.pos q))))
     by (rewrite Hpdeq; goalNle2).
-  assert (Hpdmono : NleS (N.pred (cn_conv_d0 b q)) (N.pred (cn_len b (cn_owner b (N.pred T))))).
+  assert (Hpdmono : NleS (N.pred (cn_conv_d0 b (N.pos q))) (N.pred (cn_len b (cn_owner b (N.pred T))))).
   { rewrite Hpdeq. hypNle2 Hdge Hdgeb.
     pose proof Hdgeb as Hb2. unfold cn_conv_d0 in Hb2. rewrite N.add_1_r in Hb2.
     rewrite <- Hs1pd in Hb2. apply N.succ_le_mono in Hb2. goalNle2. }
   assert (Hpdged : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_len b (cn_owner b (N.pred T)))))
-    by (exact (N.le_trans _ _ _ Hpdge Hpdmono)).
+    by (hypNle2 Hpdge Hpdgeb; hypNle2 Hpdmono Hpdmonob; goalNle2).
   assert (Hmd : NleS (N.pow b (N.pred (cn_len b (cn_owner b (N.pred T))))) (cn_owner b (N.pred T))).
   { destruct (N.leb (N.pow b (N.pred (cn_len b (cn_owner b (N.pred T))))) (cn_owner b (N.pred T))) eqn:Ec.
     - unfold NleS. rewrite Ec. exact (booleq_refl true).
@@ -2725,13 +2721,14 @@ Proof.
                            (cn_total b (N.pred (cn_owner b (N.pred T)))))
       by (apply cn_total_mono; goalNle2).
     hypNle2 Hmono3 Hmono3b. lia. }
-  assert (Htblower : NleS ((N.pred (cn_len b (cn_owner b (N.pred T)))))
-                          * ((b - 1) * N.pow b (N.pred (N.pred (cn_len b (cn_owner b (N.pred T)))))) T).
+  assert (Htblower : NleS ((N.pred (cn_len b (cn_owner b (N.pred T))))
+                          * ((b - 1) * N.pow b (N.pred (N.pred (cn_len b (cn_owner b (N.pred T))))))) T).
   { hypNle2 Hcl2 Hcl2b.
     assert (Hpm1 : NleS 1%N (N.pred (cn_len b (cn_owner b (N.pred T))))) by goalNle2.
     pose proof (cn_total_lower_tier b (N.pred (cn_len b (cn_owner b (N.pred T)))) Hb Hpm1) as Hlow.
     unfold tier_len in Hlow.
-    hypNle2 Hlow Hlowb. hypNle2 HctT2 HctT2b. goalNle2. }
+    hypNle2 Hlow Hlowb. goalNle2. }
+  remember (b ^ N.pred (N.pred (cn_len b (cn_owner b (N.pred T))))) as Bq eqn:EBq.
   assert (HchN : NleS ((N.pred b) * cn_err b T * (N.pos q)) ((N.pos p) * (b * T))).
   { unfold cn_err. rewrite HX.
     assert (Hpb2 : NleS (N.pred b) b) by goalNle2.
@@ -2740,10 +2737,29 @@ Proof.
     assert (Hpdg : NleS (20 * (N.pos q) * b * b * b) (N.pred (cn_len b (cn_owner b (N.pred T)))))
       by exact Hpdged.
     hypNle2 Hpb2 Pb2b. hypNle2 Hb1p Hb1pb. hypNle2 Hp1p Hp1pb. hypNle2 Hpdg Hpdgb.
-    goalNle2N. }
+    remember (N.pred (cn_len b (cn_owner b (N.pred T)))) as Lv eqn:ELv.
+    hypNle2 Htblower Htblb.
+    assert (Hq1 : (1 <= N.pos q)%N) by exact Hq1tb.
+    assert (Hb11 : (1 <= b - 1)%N) by exact Hb1pb.
+    assert (Hbp1 : (1 <= (b - 1) * N.pos p)%N) by nia.
+    assert (Ht1 : (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q
+                    <= b * (20 * N.pos q * b * b * b) * ((b - 1) * Bq))%N) by nia.
+    assert (Ht2 : (b * (20 * N.pos q * b * b * b) * ((b - 1) * Bq)
+                    <= b * (Lv * ((b - 1) * Bq)))%N) by nia.
+    assert (Ht3 : (b * (Lv * ((b - 1) * Bq)) <= N.pos p * (b * T))%N) by nia.
+    assert (Hfin : (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q
+                     <= N.pos p * (b * T))%N)
+      by exact (N.le_trans _ _ _ Ht1 (N.le_trans _ _ _ Ht2 Ht3)).
+    assert (Hleb : (N.leb (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q)
+                          (N.pos p * (b * T))) = true).
+    { apply (proj2 (N.leb_le _ _)). exact Hfin. }
+    unfold NleS. rewrite Hleb. exact (booleq_refl true). }
   assert (HZc : ZleS (Z.of_N ((N.pred b) * cn_err b T * (N.pos q)))
                      (Z.of_N ((N.pos p) * (b * T))))
-    by (apply N2Z.inj_le; exact HchN).
+    by (hypNle2 HchN HchNb;
+        pose proof (proj1 (N2Z.inj_le ((N.pred b) * cn_err b T * (N.pos q))
+                                       ((N.pos p) * (b * T))) HchNb) as HchZb;
+        goalZle2).
   assert (HbTne : ~ inject_Z (Z.of_N (b * T)) == 0).
   { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hqne : ~ inject_Z (Z.of_N (N.pos q)) == 0).
@@ -2752,41 +2768,78 @@ Proof.
   { intro Hc. apply Hqne.
     exact (Qmult_integral_l (inject_Z (Z.of_N (b * T))) (inject_Z (Z.of_N (N.pos q))) HbTne Hc). }
   assert (HBD0 : ~ (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (HWQ0 : ~ inject_Z (Z.of_N ((b * T) * (N.pos q))) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hzq : ~ inject_Z (Z.pos q) == 0).
   { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. lia. }
   assert (Hzwq : ~ (inject_Z (Z.of_N (b * T)) * inject_Z (Z.pos q)) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hmuf : cn_modulus b T
               == (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q))))
                / (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
-  { unfold cn_modulus. field. repeat split; try assumption. }
-  assert (Htgtf : ((Z.pos p) # (Z.pos q))
+  { unfold cn_modulus.
+    setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N T)).
+    rewrite (N2Z.inj_mul (N.pred b * cn_err b T) (N.pos q)).
+    rewrite (N2Z.inj_mul (b * T) (N.pos q)).
+    setoid_rewrite (inject_Z_mul_eq (Z.of_N (N.pred b * cn_err b T)) (Z.of_N (N.pos q))).
+    setoid_rewrite (inject_Z_mul_eq (Z.of_N (b * T)) (Z.of_N (N.pos q))).
+    unfold Qdiv.
+    rewrite (Qinv_mult_distr (inject_Z (Z.of_N (b * T))) (inject_Z (Z.of_N (N.pos q)))).
+    rewrite <- (Qmult_assoc (inject_Z (Z.of_N (N.pred b * cn_err b T)))
+               (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))) * Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_assoc (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))))
+               (Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_comm (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))))).
+    rewrite <- (Qmult_assoc (Qinv (inject_Z (Z.of_N (b * T))))
+               (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_inv_r (inject_Z (Z.of_N (N.pos q))) Hqne).
+    rewrite Qmult_1_r.
+    rewrite <- (N2Z.inj_mul b T).
+    apply Qeq_refl. }
+  assert (Htgtf : ((Z.pos p) # q)
               == (inject_Z (Z.of_N ((N.pos p) * (b * T))))
                / (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
   { rewrite (qmake_pos_div_eq p q).
     rewrite (N2Z.inj_mul (N.pos p) (b * T)).
     rewrite (N2Z.inj_mul (b * T) (N.pos q)).
     cbn [Z.of_N].
-    field. repeat split; try assumption. }
+    unfold Qdiv.
+    rewrite (Qinv_mult_distr (inject_Z (Z.of_N (b * T))) (inject_Z (Z.pos q))).
+    rewrite <- (Qmult_assoc (inject_Z (Z.pos p)) (inject_Z (Z.of_N (b * T)))
+               (Qinv (inject_Z (Z.of_N (b * T))) * Qinv (inject_Z (Z.pos q)))).
+    rewrite (Qmult_assoc (inject_Z (Z.of_N (b * T)))
+               (Qinv (inject_Z (Z.of_N (b * T))))
+               (Qinv (inject_Z (Z.pos q)))).
+    rewrite (Qmult_inv_r (inject_Z (Z.of_N (b * T))) HbTne).
+    rewrite Qmult_1_l.
+    apply Qeq_refl. }
   assert (HbTpos : (0 < inject_Z (Z.of_N (b * T)))%Q).
   { unfold Qlt, inject_Z. cbn [Qnum Qden].
-    assert (Hbp1 : NleS 1%N (b * T)) by nia.
+    assert (Hbp1 : (1 <= b * T)%N) by nia.
     pose proof (proj1 (N2Z.inj_le 1 (b * T)) Hbp1) as Hz1.
     cbn [Qnum Qden] in Hz1. lia. }
   assert (Hqpos : (0 < inject_Z (Z.of_N (N.pos q)))%Q).
   { unfold Qlt, inject_Z. cbn [Qnum Qden].
-    assert (Hq1 : NleS 1%N (N.pos q)) by goalNle2.
+    assert (Hq1 : (1 <= N.pos q)%N) by lia.
     pose proof (proj1 (N2Z.inj_le 1 (N.pos q)) Hq1) as Hz1.
     cbn [Qnum Qden] in Hz1. lia. }
-  setoid_rewrite Hmuf.
-  setoid_rewrite Htgtf.
-  apply (inj_div_le_S (Z.of_N ((N.pred b * cn_err b T) * (N.pos q)))
-    (Z.of_N ((N.pos p) * (b * T))) (Z.of_N ((b * T) * (N.pos q)))).
-  - nia.
-  - exact HZc.
+  assert (Hfin : (cn_modulus b T <= (Z.pos p) # q)%Q).
+  { setoid_rewrite Hmuf.
+    setoid_rewrite Htgtf.
+    assert (Hraw : QleS (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q)))
+                         / inject_Z (Z.of_N ((b * T) * (N.pos q))))
+                        (inject_Z (Z.of_N ((N.pos p) * (b * T)))
+                         / inject_Z (Z.of_N ((b * T) * (N.pos q)))))
+      by (apply (inj_div_le_S (Z.of_N ((N.pred b * cn_err b T) * (N.pos q)))
+                 (Z.of_N ((N.pos p) * (b * T))) (Z.of_N ((b * T) * (N.pos q))));
+          [nia | exact HZc]).
+    apply Qle_bool_iff. destruct Hraw. reflexivity. }
+  goal_QleS_from Hfin.
 Defined.
 
 (* -- *)
@@ -2808,10 +2861,10 @@ Proof. vm_compute. reflexivity. Defined.
 Example cn_stream_b10_p10 : NeqS (cn_stream 10%N 10%N) 0%N.
 Proof. vm_compute. reflexivity. Defined.
 
-Example champernowne_b2 : CbINM.IsNormalWithModulus 2%N (cn_stream 2%N) (cn_modulus 2%N).
+Example champernowne_b2 : CbINM.IsNormalWithModulus 2%N (cn_stream 2%N).
 Proof. exact (champernowne_normal_with_modulus 2%N (NleS_refl 2%N)). Defined.
 
-Example champernowne_b10 : CbINM.IsNormalWithModulus 10%N (cn_stream 10%N) (cn_modulus 10%N).
+Example champernowne_b10 : CbINM.IsNormalWithModulus 10%N (cn_stream 10%N).
 Proof.
   exact (champernowne_normal_with_modulus 10%N ltac:(apply Nle_le_NleS; lia)).
 Defined.

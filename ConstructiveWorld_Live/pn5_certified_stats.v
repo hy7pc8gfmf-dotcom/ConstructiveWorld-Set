@@ -30,7 +30,7 @@
 (* ========================================================================= *)
 
 
-From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa List.
+From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Qabs Qminmax Lia Lqa List Extraction.
 Require Import C0_SetOrderQ C0_DigitStream C0_EquidistNormal.
 
 Open Scope Q_scope.
@@ -2138,18 +2138,16 @@ Definition pin_stats : StatFace pinAt (64 * 64) 1%nat :=
 
 Eval vm_compute in (snd cnPair).
 
-Eval vm_compute in
-  let segs := map pinSeg (seq 0 64) in
-  let digcnt := fun d => Z.of_nat (fold_right (fun l acc => (cntL (fun x => Nat.eqb x d) l + acc)%nat) 0%nat segs) in
-  let gridcnt := fun j => Z.of_nat (fold_right (fun l acc => (cntL (fun x => Nat.ltb x j) l + acc)%nat) 0%nat segs) in
-  (segs,
-   map digcnt (seq 0 16),
-   map (fun d => Qmake (digcnt d) (Pos.of_nat (64 * 64))) (seq 0 16),
-   map gridcnt (seq 0 17),
-   fold_right (fun j acc =>
-     qmax2 (Qabs (Qmake (gridcnt j) (Pos.of_nat (64 * 64))
-                 - Qmake (Z.of_nat j) (pospow16 1))) acc)
-     0%Q (seq 0 17)).
+(* rerun-furnace cure: the echo below (the 64-segment digit table
+   materialized through the shared let-bound computation, plus 16 per-digit
+   count vectors, their Q frequency faces and 17 grid counts re-folded over
+   the same table) dominated the compile-time display budget with the
+   certification face untouched -- pinDigitTotal_eq and pinLtTotal_eq already
+   certify every total against the engine statistics, and the pn5cs_* leaf
+   family carries the segment decomposition.  Removed per the
+   verification-layering doctrine (display Evals are outside the
+   certification layers; re-add locally with an explicit time budget if the
+   table itself is ever needed). *)
 
 (* Section L.  Certified pin faces and assumption audit               *)
 (* -- *)

@@ -1425,15 +1425,12 @@ Proof.
     pn1_hyp_Qeq HBBS PHBB.
     assert (HrhoB : Bq * ((2 # 1) / Qpow_N bq (N + K)%N) == (2 # 1) * (BM * (1 / BK))).
     { transitivity (Qmult (2 # 1) (Bq * (Qmult 1 (Qinv (Qpow_N bq (N + K)%N))))).
-      { ring. }
+      (* ring 不识 Qdiv（除法非环操作）：先 unfold Qdiv 化为 Qmult/Qinv 形 *)
+      { unfold Qdiv. ring. }
       { transitivity (Qmult (2 # 1) (Bq * (1 / Qpow_N bq (N + K)%N))).
-        { exact (Qmult_comp (2 # 1) (2 # 1) (Qeq_refl (2 # 1))
-                   (Bq * (Qmult 1 (Qinv (Qpow_N bq (N + K)%N))))
-                   (Bq * (1 / Qpow_N bq (N + K)%N))
-                   (Qmult_comp Bq Bq (Qeq_refl Bq)
-                      (Qmult 1 (Qinv (Qpow_N bq (N + K)%N)))
-                      (Qinv (Qpow_N bq (N + K)%N))
-                      (Qmult_1_l 1 (Qinv (Qpow_N bq (N + K)%N))))). }
+        (* 1 / X 经 delta 与 Qmult 1 (Qinv X) 同一项，整段自反 *)
+        { exact (Qeq_refl (Qmult (2 # 1)
+                     (Bq * (Qmult 1 (Qinv (Qpow_N bq (N + K)%N)))))). }
         { exact (Qmult_comp (2 # 1) (2 # 1) (Qeq_refl (2 # 1))
                    (Bq * (1 / Qpow_N bq (N + K)%N)) (BM * (1 / BK)) HBB). } } }
     assert (HrhoBS : QeqS (Bq * ((2 # 1) / Qpow_N bq (N + K)%N)) ((2 # 1) * (BM * (1 / BK)))) by (apply qeqS_intro; exact HrhoB).
@@ -1445,14 +1442,15 @@ Proof.
     assert (Hsum3 : BM * Qabs (os - frac) + Bq * qpow2_neg kbig <
                     (2 # 1) * (BM * (1 / BK))).
     { rewrite HBB in Hb2q.
-      rewrite <- Htwo.
+      change ((2 # 1) * (BM * (1 / BK))) with (((1 # 1) + (1 # 1))%Q * (BM * (1 / BK))).
+      rewrite Qmult_plus_distr_l, Qmult_1_l.
       apply Qplus_lt_compat; [exact Hb1 | exact Hb2q]. }
     assert (Hsum4 : Bq * (Qabs (qr_approx x kbig - tQ) + qpow2_neg kbig) <
                     (2 # 1) * (BM * (1 / BK))).
     { rewrite (Qmult_plus_distr_r Bq (Qabs (qr_approx x kbig - tQ)) (qpow2_neg kbig)).
       rewrite (Qmult_comm Bq (Qabs (qr_approx x kbig - tQ))).
       rewrite Psc1.
-      rewrite <- HBMabs.
+      rewrite HBMabs.
       exact Hsum3. }
     assert (Hfin : Qabs (qr_approx x kbig - tQ) + qpow2_neg kbig <
                    (2 # 1) / Qpow_N bq (N + K)%N).
@@ -1464,17 +1462,23 @@ Proof.
                       Bq * (Qabs (qr_approx x kbig - tQ) + qpow2_neg kbig)).
         { rewrite (Qmult_comm Bq ((2 # 1) / Qpow_N bq (N + K)%N)).
           rewrite (Qmult_comm Bq (Qabs (qr_approx x kbig - tQ) + qpow2_neg kbig)).
-          apply Qmult_le_compat_r; [exact Hge0 | exact HBq_pos]. }
+          apply Qmult_le_compat_r; [exact Hge0 | apply Qlt_le_weak; exact HBq_pos]. }
         rewrite HrhoB in Hge.
-        rewrite <- Hsum4 in Hge.
+        (* Hsum4 是 Qlt 非 eq，不可作 rewrite 规则；Hge 经 HrhoB 改写后
+           已恰为 Hsum4.RHS <= Hsum4.LHS，直接矛盾收口 *)
         exact (Qlt_not_le _ _ Hsum4 Hge). }
     assert (Hhitp : struct_hit x pstar qpos kbig ((2 # 1) / Qpow_N bq (N + K)%N)).
     { unfold struct_hit.
-      rewrite (Qmake_Qdiv (Z.of_N (scaled_floor b x W N) * bpow_Z b m
-                           + ((bpow_Z b N * j) mod bpow_Z b m)%Z) qpos).
-      goal_QltS_from Hfin. }
+      (* 目标的 (pstar#qpos) 与 Hfin 的 tQ 非 convertible，先在假设侧桥：
+         Hfinq 以展开形断言（tQ 的 delta 可转换性闭合），setoid_rewrite
+         走 Qminus/Qabs/Qplus/Qlt 的纯 Q 层 morphism 链（无 QltS 屏障） *)
+      assert (Hfinq : Qabs (qr_approx x kbig - inject_Z pstar / inject_Z (Z.pos qpos))
+                      + qpow2_neg kbig < 2 / Qpow_N bq (N + K)%N) by exact Hfin.
+      pose proof (Qmake_Qdiv pstar qpos) as Hmqd.
+      setoid_rewrite <- Hmqd in Hfinq.
+      goal_QltS_from Hfinq. }
     assert (Hqpow : NeqS (N.pos qpos) (N.pow b (N + m)%N)) by (goal_NeqS_from Hqz).
-    exact (mkFaceBHit qpos Hqpow Hhitp).
+    exact (mkFaceBHit b x W j m N K w qpos Hqpow Hhitp).
 Defined.
 
 Theorem faceB_forbidden :
@@ -1500,11 +1504,14 @@ Proof.
   pn1_hyp_Qeq inject_two_Q Pinj2.
   assert (Hrad : QleS ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K)%N)
                       (inject_Z (Z.of_N 2%N) / Qpow_N (inject_Z (Z.of_N b)) (N + K)%N)).
-  { rewrite Pinj2. apply Qle_refl. }
+  { assert (Hradq : (2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K)%N
+                    <= inject_Z (Z.of_N 2%N) / Qpow_N (inject_Z (Z.of_N b)) (N + K)%N).
+    { rewrite Pinj2. apply Qle_refl. }
+    goal_QleS_from Hradq. }
   assert (Hrp : NleS 2%N (N.pow b 1%N)).
-  { rewrite N.pow_1_r. assert (H : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pb. exact Pb). apply pwle_intro. exact H. }
+  { rewrite N.pow_1_r. assert (H : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pb; exact Pb). apply pwle_intro. exact H. }
   pose proof (mu_forbidden_structures b x nu c0
-                (Z.of_N (scaled_floor b x W N) * bpow_Z b m
+                (scaled_floor b x W N * bpow_Z b m
                  + ((bpow_Z b N * j) mod bpow_Z b m)%Z)%Z
                 qpos (faceB_precision b x W N K)
                 (N + m)%N (N + K)%N 2%N 1%N
@@ -1519,26 +1526,31 @@ Defined.
 
 Definition faceC_repeat (b : N) (x : QReal) (W : NonBadicWitness b x)
          (N L K w : N) : Set :=
-  forall i : N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w.
+  forall i : BinNums.N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w.
 
-Record FaceCHit (b : N) (x : QReal) (W : NonBadicWitness b x) (N L K w : N) : Set :=
+Record FaceCHit (b : N) (x : QReal) (W : NonBadicWitness b x) (Nn L K w : N) : Set :=
   mkFaceCHit {
     fch_q     : positive;
-    fch_q_pow : NeqS (N.pos fch_q) (N.pow b N * (N.pow b L - 1)%N);
+    fch_q_pow : NeqS (N.pos fch_q) (N.pow b Nn * (N.pow b L - 1)%N);
     fch_k     : N;
-    fch_dom   : forall j : N, NleS j (K * L)%N ->
-                NleS (nbw_prec b (N + j)%N (nbw_gap b x W (N + j)%N)) fch_k;
+    fch_dom   : forall j : BinNums.N, NleS j (K * L)%N ->
+                NleS (nbw_prec b (Nn + j)%N (nbw_gap b x W (Nn + j)%N)) fch_k;
     fch_hit   : struct_hit x
-                  (Z.of_N (scaled_floor b x W N) * Z.of_N (N.pow b L - 1)%N
+                  (scaled_floor b x W Nn * Z.of_N (N.pow b L - 1)%N
                    + Z.of_N w)%Z
                   fch_q fch_k
-                  ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N)
+                  ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (Nn + K * L)%N)
   }.
 
 Lemma Qinv_mul_cancel_r : forall u v : Q, ~ v == 0 -> Qinv (u * v) * v == Qinv u.
 Proof.
   intros u v Hv.
-  rewrite Qmult_comm, Qinv_mult_distr, Qmult_assoc, (Qmult_inv_r v Hv), Qmult_1_l.
+  setoid_rewrite (Qmult_comm (Qinv (u * v)) v).
+  setoid_rewrite Qinv_mult_distr.
+  setoid_rewrite (Qmult_comm (Qinv u) (Qinv v)).
+  setoid_rewrite Qmult_assoc.
+  setoid_rewrite (Qmult_inv_r v Hv).
+  setoid_rewrite Qmult_1_l.
   reflexivity.
 Defined.
 
@@ -1548,8 +1560,8 @@ Theorem faceC_repeat_struct_hit :
     NleS 1%N L ->
     NltS w (N.pow b L) ->
     NleS 1%N K ->
-    (forall i : N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w) ->
-    (forall j : N, NleS j (K * L)%N ->
+    (forall i : BinNums.N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w) ->
+    (forall j : BinNums.N, NleS j (K * L)%N ->
        NleS (nbw_prec b (N + j)%N (nbw_gap b x W (N + j)%N)) k) ->
     FaceCHit b x W N L K w.
 Proof.
@@ -1557,7 +1569,8 @@ Proof.
   pose proof (nbw_base_ge2 b x W) as Hb2. hyp_Nle Hb2 Pb.
   hyp_Nlt Hwt Pwt.
   assert (Hb1N : NleS 1%N (N + K * L)%N).
-  { assert (H : (1 <= N + K * L)%N) by lia. apply pwle_intro. exact H. }
+  { hyp_Nle HK PK. hyp_Nle HL PL.
+    assert (H : (1 <= N + K * L)%N) by lia. apply pwle_intro. exact H. }
   set (bq := inject_Z (Z.of_N b)) in *.
   set (BN := Qpow_N bq N) in *.
   set (BL := Qpow_N bq L) in *.
@@ -1573,8 +1586,8 @@ Proof.
   { unfold BL. apply Qpower_0_lt. unfold bq, Qlt, inject_Z. cbn [Qnum Qden]. lia. }
   assert (HBL_nz : ~ BL == 0) by (apply Qnot_eq_sym; apply Qlt_not_eq; exact HBL_pos).
   assert (H2L : (2 <= N.pow b L)%N).
-  { assert (H1 : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pb. exact Pb).
-    assert (H2s : (2 ^ 1 <= 2 ^ L)%N) by (apply N.pow_le_mono_r; lia).
+  { assert (H1 : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pbge; exact Pbge).
+    assert (H2s : (2 ^ 1 <= 2 ^ L)%N) by (pose proof (pwle_elim _ _ HL) as PL2; apply N.pow_le_mono_r; lia).
     rewrite N.pow_1_r in H2s.
     pose proof (N.pow_le_mono_l 2 b L H1) as H3.
     lia. }
@@ -1583,32 +1596,34 @@ Proof.
   assert (HC_nz : ~ inject_Z bm1Z == 0).
   { intro Hc. unfold Qeq, inject_Z, bm1Z in Hc. simpl in Hc. lia. }
   assert (Hwle : QleS winj (inject_Z bm1Z)).
-  { unfold QleS. apply Qle_bool_iff.
-    unfold Qle, inject_Z, bm1Z, winj. simpl.
-    assert (Hn : (w <= N.pow b L - 1)%N) by lia.
-    lia. }
+  { assert (Hq : (winj <= inject_Z bm1Z)%Q).
+    { unfold Qle, inject_Z, bm1Z, winj. simpl.
+      assert (Hn : (w <= N.pow b L - 1)%N) by lia.
+      lia. }
+    goal_QleS_from Hq. }
   pn1_hyp_Qle Hwle PwleQ.
   assert (HBLm1 : inject_Z bm1Z == BL - 1).
-  { apply Qeq_bool_iff.
-    change (Z.of_N (N.pow b L) - 1)%Z with (Z.of_N (N.pow b L) + (-1))%Z.
+  { pose proof (Qpow_N_inject_Z (Z.of_N b) L) as Hi.
+    pn1_hyp_Qeq Hi PiL.
+    change bm1Z with (Z.of_N (N.pow b L) + (-1))%Z.
     rewrite inject_Z_plus.
     change (inject_Z (-1)%Z) with (-1)%Q.
-    pose proof (Qpow_N_inject_Z (Z.of_N b) L) as Hi.
-    pn1_hyp_Qeq Hi PiL. rewrite N2Z.inj_pow in PiL.
-    rewrite PiL. reflexivity. }
+    rewrite N2Z.inj_pow.
+    rewrite <- PiL.
+    reflexivity. }
   assert (HBLm1S : QeqS (inject_Z bm1Z) (BL - 1)) by (apply qeqS_intro; exact HBLm1).
   pn1_hyp_Qeq HBLm1S PHBLm1.
   assert (HtauD : tau * inject_Z bm1Z == winj).
   { unfold tau.
-    rewrite (Qmult_comm winj (Qinv (inject_Z bm1Z))).
+    setoid_rewrite (Qmult_comm (winj / inject_Z bm1Z) (inject_Z bm1Z)).
     rewrite (Qmult_div_r winj (inject_Z bm1Z) HC_nz).
     reflexivity. }
   assert (HtauDS : QeqS (tau * inject_Z bm1Z) (winj)) by (apply qeqS_intro; exact HtauD).
   pn1_hyp_Qeq HtauDS PtauD.
-  assert (HmulL : forall i j : N, NleS i j -> NleS (i * L)%N (j * L)%N).
+  assert (HmulL : forall i j : BinNums.N, NleS i j -> NleS (i * L)%N (j * L)%N).
   { intros i j Hij.
     apply pwle_intro. apply N.mul_le_mono_r. apply pwle_elim. exact Hij. }
-  assert (Hrec : forall i : N, NltS i K ->
+  assert (Hrec : forall i : BinNums.N, NltS i K ->
            orbit_shift b x W k (N + i * L)%N * BL
            == orbit_shift b x W k (N + N.succ i * L)%N + winj).
   { intros i Hi.
@@ -1618,6 +1633,7 @@ Proof.
     { assert (H : (N.succ i <= K)%N) by (hyp_Nlt Hi Pi; lia). apply pwle_intro. exact H. }
     pose proof (Hdom (i * L)%N (HmulL i K Hik)) as Hdmi.
     pose proof (Hdom (N.succ i * L)%N (HmulL (N.succ i) K Hik1)) as Hdmi1.
+    rewrite N.mul_succ_l, N.add_assoc in Hdmi1.
     destruct (word_window b x W (N + i * L)%N L w k HL (Hrep i Hi) Hdmi Hdmi1)
       as [Hzid_i _].
     pn1_hyp_Zeq Hzid_i Hzid.
@@ -1627,39 +1643,47 @@ Proof.
     assert (HBLZS : QeqS (BL) (inject_Z (Z.of_N (N.pow b L)))) by (apply qeqS_intro; exact HBLZ).
     pn1_hyp_Qeq HBLZS PBLZ.
     assert (Hexp : (N + N.succ i * L)%N = ((N + i * L)%N + L)%N).
-    { rewrite N.mul_add_distr_l, N.mul_1_l. reflexivity. }
+    { rewrite N.mul_succ_l, N.add_assoc. reflexivity. }
+    rewrite <- Hexp in Hzid.
     pose proof (Qpow_N_add bq (N + i * L)%N L) as Hpa.
     pn1_hyp_Qeq Hpa Ppa.
     assert (Hpowi : Qpow_N bq (N + i * L)%N * BL == Qpow_N bq (N + N.succ i * L)%N).
-    { rewrite Hexp. rewrite <- Ppa. reflexivity. }
+    { rewrite Hexp. unfold BL. rewrite <- Ppa. reflexivity. }
     assert (HpowiS : QeqS (Qpow_N bq (N + i * L)%N * BL) (Qpow_N bq (N + N.succ i * L)%N)) by (apply qeqS_intro; exact Hpowi).
     pn1_hyp_Qeq HpowiS Ppowi.
     unfold orbit_shift.
+    change (inject_Z (Z.of_N b)) with bq.
     rewrite Hzid.
     rewrite inject_Z_plus, inject_Z_mult.
+    change (inject_Z (Z.of_N w)) with winj.
     rewrite <- PBLZ, <- Ppowi.
     generalize (Qpow_N bq (N + i * L)%N) (qr_approx x k)
       (inject_Z (scaled_floor b x W (N + i * L)%N)) winj BL. clear.
     intros u t v s c. unfold Qminus. ring. }
-  assert (HT : forall i : N, NleS i (K - 1)%N ->
+  assert (HT : forall i : BinNums.N, NleS i (K - 1)%N ->
            (os0 - tau) * Qpow_N bq (i * L)%N
            == orbit_shift b x W k (N + i * L)%N - tau).
   { intro i0. induction i0 as [| i0 IH] using N.peano_ind.
     - intros _.
-      rewrite N.mul_0_l.
+      rewrite N.mul_0_l, N.add_0_r.
       change (Qpow_N bq 0%N) with 1%Q.
-      rewrite Qmult_1_r. reflexivity.
+      rewrite Qmult_1_r.
+      change (orbit_shift b x W k N) with os0.
+      reflexivity.
     - intros Hi.
-      assert (Hile : NleS i0 (K - 1)%N) by lia.
+      hyp_Nle Hi PHi.
+      assert (Hile : NleS i0 (K - 1)%N).
+      { assert (H : (i0 <= K - 1)%N) by lia. apply pwle_intro. exact H. }
       assert (Hik : NltS i0 K).
       { assert (H : (i0 < K)%N) by lia. goal_NltS_from H. }
       assert (Hexp : (N.succ i0 * L = i0 * L + L)%N).
-      { rewrite N.mul_add_distr_l, N.mul_1_l. reflexivity. }
+      { rewrite N.mul_succ_l. reflexivity. }
       rewrite Hexp.
       pose proof (Qpow_N_add bq (i0 * L)%N L) as Hpa.
       pn1_hyp_Qeq Hpa Ppa.
       rewrite Ppa.
-      rewrite (Qmult_assoc (os0 - tau) (Qpow_N bq (i0 * L)%N) BL).
+      change (Qpow_N bq L) with BL.
+      setoid_rewrite (Qmult_assoc (os0 - tau) (Qpow_N bq (i0 * L)%N) BL).
       rewrite (IH Hile).
       pose proof (Hrec i0 Hik) as Hrc.
       assert (Hstep : (orbit_shift b x W k (N + i0 * L)%N - tau) * BL
@@ -1670,89 +1694,180 @@ Proof.
               intros u c v; unfold Qminus; ring).
         rewrite Hd1, Hrc.
         rewrite <- HtauD.
-        generalize (orbit_shift b x W k (N + N.succ i0 * L)%N) tau (inject_Z bm1Z) BL.
-        clear. intros u c t v. unfold Qminus. ring. }
+        rewrite HBLm1.
+        generalize (orbit_shift b x W k (N + N.succ i0 * L)%N) tau BL.
+        clear. intros u c v. unfold Qminus. ring. }
       rewrite Hstep.
+      rewrite <- Hexp.
       reflexivity. }
   assert (HltKm1 : NltS (K - 1)%N K).
-  { assert (H : ((K - 1) < K)%N) by lia. goal_NltS_from H. }
+  { hyp_Nle HK PK. assert (H : ((K - 1) < K)%N) by lia. goal_NltS_from H. }
   assert (HdK1 : NleS ((K - 1) * L)%N (K * L)%N).
   { assert (Hk : NleS (K - 1)%N K).
     { assert (H : ((K - 1) <= K)%N) by lia. apply pwle_intro. exact H. }
     exact (HmulL (K - 1)%N K Hk). }
   assert (HdKK : NleS (K * L)%N (K * L)%N).
   { assert (H : ((K * L) <= K * L)%N) by lia. apply pwle_intro. exact H. }
+  assert (HdomK : NleS (nbw_prec b (N + (K - 1) * L + L)%N
+                             (nbw_gap b x W (N + (K - 1) * L + L)%N)) k).
+  { hyp_Nle HK PK.
+    assert (HKeq : (N.succ (K - 1) = K)%N) by lia.
+    assert (Hml : ((K - 1) * L + L = K * L)%N).
+    { rewrite <- (N.mul_succ_l (K - 1) L). rewrite HKeq. reflexivity. }
+    rewrite <- N.add_assoc, Hml.
+    exact (Hdom (K * L)%N HdKK). }
   destruct (word_window b x W (N + (K - 1) * L)%N L w k HL
               (Hrep (K - 1)%N HltKm1) (Hdom ((K - 1) * L)%N HdK1)
-              (Hdom (K * L)%N HdKK)) as [_ [HloK HhiK]].
+              HdomK) as [_ [HloK HhiK]].
   pn1_hyp_Qle HloK PloK. hyp_Qlt HhiK PhiK.
   set (osK := orbit_shift b x W k (N + (K - 1) * L)%N) in *.
   assert (Hle_tau : winj / BL <= tau).
-  { assert (Hrecip : 1 / BL <= 1 / inject_Z bm1Z).
-    { rewrite PHBLm1.
-      apply (Qle_shift_inv_l (1 / BL) (inject_Z bm1Z)).
-      - exact HC_pos.
-      - rewrite Qmult_comm, PHBLm1.
-        apply Qmult_le_compat_r; [exact PwleQ | apply Qlt_le_weak; exact HBL_pos]. }
-    pn1_hyp_Qle Hrecip Prel.
-    assert (Ha : winj / BL * (1 / inject_Z bm1Z) <= winj * (1 / inject_Z bm1Z)).
-    { apply Qmult_le_compat_r; [exact Prel |].
-      apply Qlt_le_weak. exact HC_pos. }
-    rewrite <- Qmult_assoc in Ha.
-    rewrite (Qmult_div_r winj (inject_Z bm1Z) HC_nz) in Ha.
-    unfold tau. exact Ha. }
-  pn1_hyp_Qle Hle_tau Pleta.
+  { assert (Hbm1leBL : inject_Z bm1Z <= BL).
+    { pose proof (Qpow_N_inject_Z (Z.of_N b) L) as Hi2.
+      pn1_hyp_Qeq Hi2 Pi2.
+      assert (HleS1 : QleS (inject_Z bm1Z) (inject_Z (Z.of_N b ^ Z.of_N L)%Z)).
+      { unfold QleS.
+        destruct (Qle_bool (inject_Z bm1Z) (inject_Z (Z.of_N b ^ Z.of_N L)%Z)) eqn:Eqb1.
+        - exact (booleq_refl true).
+        - exfalso.
+          assert (Hle : inject_Z bm1Z <= inject_Z (Z.of_N b ^ Z.of_N L)%Z).
+          { unfold Qle, inject_Z, bm1Z.
+            rewrite N2Z.inj_pow.
+            cbn [Qle_bool Qnum Qden]. apply Z.leb_le. lia. }
+          apply Qle_bool_iff in Hle.
+          rewrite Hle in Eqb1. discriminate Eqb1. }
+      assert (HleS2 : QleS (inject_Z (Z.of_N b ^ Z.of_N L)%Z) (Qpow_N (inject_Z (Z.of_N b)) L)).
+      { apply QeqS_leS. apply QeqS_sym. exact Hi2. }
+      pose proof (QleS_trans _ _ _ HleS1 HleS2) as HleS3.
+      pn1_hyp_Qle HleS3 Pbm1.
+      exact Pbm1. }
+    assert (Hrecip : 1 / BL <= 1 / inject_Z bm1Z).
+    { assert (Hsh : 1 / BL <= Qinv (inject_Z bm1Z)).
+      { apply (Qle_shift_inv_l (1 / BL) (inject_Z bm1Z)).
+        - exact HC_pos.
+        - rewrite (Qmult_comm (1 / BL) (inject_Z bm1Z)).
+          apply (Qle_trans (inject_Z bm1Z * (1 / BL)) (BL * (1 / BL)) (1 # 1)).
+          + apply Qmult_le_compat_r.
+            * exact Hbm1leBL.
+            * assert (Hp : 0 < Qinv BL)
+                by (apply (Qinv_lt_0_compat BL); exact HBL_pos).
+              apply Qlt_le_weak.
+              unfold Qdiv. rewrite Qmult_1_l. exact Hp.
+          + unfold Qdiv. rewrite Qmult_1_l.
+            rewrite <- (Qmult_inv_r BL HBL_nz).
+            apply Qle_refl. }
+      assert (Hq : Qinv (inject_Z bm1Z) == 1 / inject_Z bm1Z)
+        by (unfold Qdiv; rewrite Qmult_1_l; reflexivity).
+      rewrite <- Hq. exact Hsh. }
+    assert (HrecipS : QleS (1 / BL) (1 / inject_Z bm1Z)) by (goal_QleS_from Hrecip).
+    pn1_hyp_Qle HrecipS Prel.
+    assert (Hw0 : 0 <= winj).
+    { unfold winj, inject_Z, Qle. simpl.
+      pose proof (proj1 (N2Z.inj_le 0%N w) (N.le_0_l w)) as Hwz.
+      change (Z.of_N 0%N) with 0%Z in Hwz.
+      lia. }
+    unfold tau, Qdiv in *.
+    rewrite !Qmult_1_l in Prel.
+    apply (pw_Qmult_le_l winj (Qinv BL) (Qinv (inject_Z bm1Z)) Hw0 Prel). }
+  assert (Hle_tauS : QleS (winj / BL) tau) by (goal_QleS_from Hle_tau).
+  pn1_hyp_Qle Hle_tauS Pleta.
   assert (Hdwn : tau - osK <= 1 / BL).
-  { hyp_Qlt HC_pos PCpos.
-    apply (Qmult_lt_0_le_reg_r tau (winj + 1) (inject_Z bm1Z) PCpos).
-    rewrite PtauD.
-    assert (Hw1 : winj * 1 <= (winj + 1) * inject_Z bm1Z).
-    { rewrite Qmult_1_r.
-      apply Qmult_le_compat_r.
-      - assert (H : winj <= winj + 1).
-        { unfold Qle, inject_Z, winj in *. simpl. lia. }
-        exact H.
-      - apply Qlt_le_weak. exact HC_pos. }
-    exact Hw1. }
+  { pose proof HC_pos as PCpos.
+    assert (Hmono : tau - osK <= tau - winj / BL).
+    { change (tau - osK) with (tau + (- osK)).
+      change (tau - winj / BL) with (tau + (- (winj / BL))).
+      apply Qplus_le_compat.
+      - apply Qle_refl.
+      - apply Qopp_le_compat. exact PloK. }
+    apply (Qle_trans (tau - osK) (tau - winj / BL) (1 / BL)).
+    - exact Hmono.
+    - apply (Qmult_lt_0_le_reg_r (tau - winj / BL) (1 / BL) (inject_Z bm1Z * BL)).
+      + apply Qmult_lt_0_compat; [exact PCpos | exact HBL_pos].
+      + assert (Hqeqle : forall u v : Q, u == v -> u <= v)
+          by (intros u v Hu; rewrite Hu; apply Qle_refl).
+        assert (Hid2 : (tau - winj / BL) * (inject_Z bm1Z * BL)
+                       == winj * BL - winj * inject_Z bm1Z).
+        { unfold Qminus.
+          rewrite (Qmult_plus_distr_l tau (- (winj / BL)) (inject_Z bm1Z * BL)).
+          assert (HS1 : tau * (inject_Z bm1Z * BL) == winj * BL).
+          { transitivity ((tau * inject_Z bm1Z) * BL).
+            - ring.
+            - rewrite PtauD. reflexivity. }
+          assert (HS2 : (- (winj / BL)) * (inject_Z bm1Z * BL)
+                        == - (winj * inject_Z bm1Z)).
+          { transitivity (- ((winj / BL) * (inject_Z bm1Z * BL))).
+            - ring.
+            - assert (Hk : (winj / BL) * (inject_Z bm1Z * BL)
+                           == winj * inject_Z bm1Z).
+              { transitivity (inject_Z bm1Z * (BL * (winj / BL))).
+                - ring.
+                - rewrite (Qmult_div_r winj BL HBL_nz).
+                  rewrite (Qmult_comm (inject_Z bm1Z) winj). reflexivity. }
+              rewrite Hk. reflexivity. }
+          rewrite HS1, HS2. reflexivity. }
+        assert (Hid3 : (1 / BL) * (inject_Z bm1Z * BL) == inject_Z bm1Z).
+        { transitivity (inject_Z bm1Z * (BL * (1 / BL))).
+          - ring.
+          - rewrite (Qmult_div_r 1 BL HBL_nz), Qmult_1_r. reflexivity. }
+        assert (Hid4 : winj * BL - winj * inject_Z bm1Z
+                       == winj * (BL - inject_Z bm1Z)) by ring.
+        assert (Hid5 : winj * (BL - inject_Z bm1Z) == winj * 1).
+        { rewrite PHBLm1.
+          assert (Hone1 : BL - (BL - 1) == 1) by ring.
+          rewrite Hone1. reflexivity. }
+        assert (Hid45 : winj * BL - winj * inject_Z bm1Z == winj * 1)
+          by (rewrite Hid4, Hid5; reflexivity).
+        assert (Hid6 : winj * 1 == winj) by ring.
+        apply (Qle_trans ((tau - winj / BL) * (inject_Z bm1Z * BL))
+                         (inject_Z bm1Z)
+                         ((1 / BL) * (inject_Z bm1Z * BL))).
+        * apply (Qle_trans ((tau - winj / BL) * (inject_Z bm1Z * BL))
+                           (winj * BL - winj * inject_Z bm1Z)
+                           (inject_Z bm1Z)).
+          -- apply Hqeqle. exact Hid2.
+          -- apply (Qle_trans (winj * BL - winj * inject_Z bm1Z) (winj * 1)
+                             (inject_Z bm1Z)).
+             ++ apply Hqeqle. exact Hid45.
+             ++ apply (Qle_trans (winj * 1) winj (inject_Z bm1Z)).
+                ** apply Hqeqle. exact Hid6.
+                ** exact PwleQ.
+        * apply Hqeqle. apply Qeq_sym. exact Hid3. }
   assert (Hup : osK - tau < 1 / BL).
   { assert (Hle1 : winj / BL - tau <= 0).
     { assert (Hz : tau + - tau == 0).
       { generalize tau. clear. intros t. unfold Qminus, Qdiv. ring. }
       rewrite <- Hz.
-      apply (proj2 (Qplus_le_l tau (winj / BL) (- tau))).
-      exact Pa1. }
-    assert (Hdeco : (winj + 1) / BL == 1 / BL + (winj / BL - tau)).
-    { generalize (winj / BL) tau (1 / BL). clear. intros a t b.
-      unfold Qminus, Qdiv. ring. }
-    rewrite Hdeco in PhiK.
-    rewrite <- (Qplus_0_r (1 / BL)).
-    eapply Qlt_le_trans; [exact PhiK |].
-    apply (proj2 (Qplus_le_l (1 / BL) (1 / BL) (winj / BL - tau))).
-    - apply Qle_refl.
-    - exact Hle1. }
+      apply (proj2 (Qplus_le_l (winj / BL) tau (- tau))).
+      exact Pleta. }
+    assert (Hdeco2 : (winj + 1) / BL - tau == 1 / BL + (winj / BL - tau)).
+    { unfold Qminus, Qdiv. ring. }
+    apply (Qlt_le_trans (osK - tau) ((winj + 1) / BL - tau) (1 / BL)).
+    - apply (proj2 (Qplus_lt_l osK ((winj + 1) / BL) (- tau))).
+      exact PhiK.
+    - rewrite Hdeco2.
+      apply (Qle_trans (1 / BL + (winj / BL - tau)) (1 / BL + 0) (1 / BL)).
+      + apply (Qplus_le_compat (1 / BL) (1 / BL) (winj / BL - tau) 0).
+        * apply Qle_refl.
+        * exact Hle1.
+      + rewrite Qplus_0_r. apply Qle_refl. }
+  assert (Hz2 : - (osK - tau) == tau - osK).
+  { generalize osK tau. clear. intros u t. unfold Qminus. ring. }
   assert (HabK : Qabs (osK - tau) <= 1 / BL).
-  { destruct (Qlt_le_dec (osK - tau) 0) as [Hneg | Hpos].
-    - assert (Hc := Qabs_case (osK - tau)).
-      destruct Hc as [He | He].
-      + rewrite He. apply Qlt_le_weak. exact Hneg.
-      + rewrite <- He.
-        assert (Hz2 : - (osK - tau) == tau - osK)
-          by (generalize osK tau; clear; intros u t; unfold Qminus; ring).
-        rewrite Hz2.
-        apply Qlt_le_weak. exact Hdwn.
-    - assert (Hc := Qabs_case (osK - tau)).
-      destruct Hc as [He | He].
-      + rewrite He. apply Qlt_le_weak. exact Hpos.
-      + rewrite <- He.
-        assert (Hz2 : - (osK - tau) == tau - osK)
-          by (generalize osK tau; clear; intros u t; unfold Qminus; ring).
-        rewrite Hz2.
-        exact Hdwn. }
-  pn1_hyp_Qle HabK PabK.
+  { pose proof (Qabs_case (osK - tau) (fun z => (z <= 1 / BL)%Q)) as Hc.
+    apply Hc.
+    - intro Hz0. exact (Qlt_le_weak _ _ Hup).
+    - intro Hz0. rewrite Hz2. exact Hdwn. }
+  assert (HabKS : QleS (Qabs (osK - tau)) (1 / BL)) by (goal_QleS_from HabK).
+  pn1_hyp_Qle HabKS PabK.
   assert (HpowK1 : Qpow_N bq ((K - 1) * L)%N * BL == Qpow_N bq (K * L)%N).
-  { assert (Hexp : ((K - 1) * L + L = K * L)%N) by lia.
+  { assert (Hexp : ((K - 1) * L + L = K * L)%N).
+    { pose proof (pwle_elim 1%N K HK) as HK1.
+      pose proof (N.mul_le_mono_r 1%N K L HK1) as Hm.
+      rewrite N.mul_1_l in Hm.
+      rewrite N.mul_sub_distr_r.
+      lia. }
     pose proof (Qpow_N_add bq ((K - 1) * L)%N L) as Hpa.
-    pn1_hyp_Qeq Hpa Ppa. rewrite <- Ppa, Hexp. reflexivity. }
+    pn1_hyp_Qeq Hpa Ppa. unfold BL. rewrite <- Ppa, Hexp. reflexivity. }
   assert (HpowK1S : QeqS (Qpow_N bq ((K - 1) * L)%N * BL) (Qpow_N bq (K * L)%N)) by (apply qeqS_intro; exact HpowK1).
   pn1_hyp_Qeq HpowK1S PpowK1.
   assert (HK1pos : 0 < Qpow_N bq ((K - 1) * L)%N).
@@ -1762,35 +1877,42 @@ Proof.
   assert (HreflK1 : NleS (K - 1)%N (K - 1)%N).
   { assert (H : ((K - 1) <= K - 1)%N) by lia. apply pwle_intro. exact H. }
   pose proof (HT (K - 1)%N HreflK1) as HTk.
+  assert (Habscong : forall u v : Q, u == v -> Qabs u == Qabs v).
+  { intros u v Huv. rewrite <- Huv. reflexivity. }
   assert (HabsT : Qabs ((os0 - tau) * Qpow_N bq ((K - 1) * L)%N) == Qabs (osK - tau)).
-  { rewrite <- HTk. reflexivity. }
+  { apply Habscong. exact HTk. }
   assert (Habs0 : Qabs (os0 - tau) == Qabs (osK - tau) * (1 / Qpow_N bq ((K - 1) * L)%N)).
   { rewrite <- HabsT.
     rewrite Qabs_Qmult.
     rewrite (Qabs_pos (Qpow_N bq ((K - 1) * L)%N) (Qlt_le_weak _ _ HK1pos)).
-    rewrite (Qmult_comm (Qpow_N bq ((K - 1) * L)%N) (1 / Qpow_N bq ((K - 1) * L)%N)).
-    rewrite Qmult_1_l.
-    rewrite (Qmult_comm (Qinv (Qpow_N bq ((K - 1) * L)%N)) (Qpow_N bq ((K - 1) * L)%N)).
-    rewrite (Qmult_inv_r (Qpow_N bq ((K - 1) * L)%N) HK1nz).
+    rewrite <- (Qmult_assoc (Qabs (os0 - tau)) (Qpow_N bq ((K - 1) * L)%N)
+                            (1 / Qpow_N bq ((K - 1) * L)%N)).
+    rewrite (Qmult_div_r 1 (Qpow_N bq ((K - 1) * L)%N) HK1nz).
     rewrite Qmult_1_r.
     reflexivity. }
   assert (Habs0le : Qabs (os0 - tau) <= 1 / Qpow_N bq (K * L)%N).
   { rewrite Habs0.
-    rewrite Qmult_1_l.
-    rewrite <- (Qinv_mult_distr BL (Qpow_N bq ((K - 1) * L)%N)).
-    rewrite <- PpowK1.
-    apply Qmult_le_compat_r.
-    - pn1_hyp_Qle PabK Pa1.
-      rewrite Qmult_1_l in Pa1.
-      exact Pa1.
-    - unfold Qlt in HK1pos. apply Qlt_le_weak. exact HK1pos. }
+    assert (HpowK1C : BL * Qpow_N bq ((K - 1) * L)%N == Qpow_N bq (K * L)%N).
+    { rewrite (Qmult_comm BL (Qpow_N bq ((K - 1) * L)%N)). exact PpowK1. }
+    apply (Qle_trans (Qabs (osK - tau) * (1 / Qpow_N bq ((K - 1) * L)%N))
+                     ((1 / BL) * (1 / Qpow_N bq ((K - 1) * L)%N))
+                     (1 / Qpow_N bq (K * L)%N)).
+    - apply Qmult_le_compat_r.
+      + exact PabK.
+      + apply Qlt_le_weak. unfold Qdiv. rewrite Qmult_1_l.
+        apply (Qinv_lt_0_compat (Qpow_N bq ((K - 1) * L)%N)). exact HK1pos.
+    - rewrite <- HpowK1C.
+      unfold Qdiv.
+      rewrite !Qmult_1_l.
+      rewrite <- (Qinv_mult_distr BL (Qpow_N bq ((K - 1) * L)%N)).
+      apply Qle_refl. }
   (* the pc/qcp target, the scaled identity, and the final strict bound *)
-  destruct (N.pow b N * (N.pow b L - 1)%N) as [| qcp] eqn:Eqc.
+  destruct ((N.pow b N * (N.pow b L - 1))%N) as [| qcp] eqn:Eqc.
   - exfalso.
     assert (H1n : (1 <= N.pow b N)%N).
     { assert (Hnz : (N.pow b N <> 0)%N) by (apply N.pow_nonzero; lia). lia. }
     lia.
-  - assert (Hqz : N.pos qcp = N.pow b N * (N.pow b L - 1)%N) by (symmetry; exact Eqc).
+  - assert (Hqz : (N.pos qcp = N.pow b N * (N.pow b L - 1))%N) by (symmetry; exact Eqc).
     assert (Hqz_nz : ~ inject_Z (Z.pos qcp) == 0).
     { intro Hc.
       change (Z.pos qcp) with (Z.of_N (N.pos qcp)) in Hc.
@@ -1804,57 +1926,57 @@ Proof.
     assert (HBNZS : QeqS (BN) (inject_Z (Z.of_N (N.pow b N)))) by (apply qeqS_intro; exact HBNZ).
     pn1_hyp_Qeq HBNZS PBNZ.
     assert (HqQC : inject_Z (Z.pos qcp) == BN * inject_Z bm1Z).
-    { apply Qeq_bool_iff.
-      change (Z.pos qcp) with (Z.of_N (N.pos qcp)).
-      rewrite Hqz, N.pow_mul_r by lia.
-      rewrite N2Z.inj_mul, <- PBNZ.
+    { change (Z.pos qcp) with (Z.of_N (N.pos qcp)).
+      rewrite Hqz, N2Z.inj_mul, inject_Z_mult.
+      rewrite N2Z.inj_sub by lia.
+      rewrite <- PBNZ.
       unfold bm1Z. reflexivity. }
-    pn1_hyp_Qeq HqQC PqQC.
+    pose proof HqQC as PqQC.
     set (Bq := inject_Z (Z.pos qcp)) in *.
-    set (pc := (Z.of_N mN * bm1Z + Z.of_N w)%Z) in *.
+    set (pc := (mN * bm1Z + Z.of_N w)%Z) in *.
     set (tQ := inject_Z pc / inject_Z (Z.pos qcp)) in *.
     assert (HTc : BN * tQ == inject_Z mN + tau).
-    { unfold tQ, pc.
+    { unfold tQ.
+      change (inject_Z (Z.pos qcp)) with Bq.
       rewrite PqQC.
-      rewrite (Qmult_comm (inject_Z pc / (BN * inject_Z bm1Z)) BN).
+      rewrite <- (Qmult_comm (inject_Z pc / (BN * inject_Z bm1Z)) BN).
+      unfold Qdiv.
       rewrite <- Qmult_assoc.
-      rewrite (Qinv_mul_cancel_l BN (inject_Z bm1Z)).
-      rewrite (inject_Z_plus (Z.of_N mN * bm1Z) (Z.of_N w)).
-      rewrite (inject_Z_mult (Z.of_N mN) bm1Z).
-      rewrite (Qmult_plus_distr_l (inject_Z mN * inject_Z bm1Z) (inject_Z w) (Qinv (inject_Z bm1Z))).
+      rewrite (Qinv_mul_cancel_l BN (inject_Z bm1Z) HBN_nz).
+      unfold pc.
+      rewrite (inject_Z_plus (mN * bm1Z) (Z.of_N w)).
+      rewrite (inject_Z_mult mN bm1Z).
+      rewrite (Qmult_plus_distr_l (inject_Z mN * inject_Z bm1Z) (inject_Z (Z.of_N w)) (Qinv (inject_Z bm1Z))).
       rewrite <- (Qmult_assoc (inject_Z mN) (inject_Z bm1Z) (Qinv (inject_Z bm1Z))).
       rewrite (Qmult_inv_r (inject_Z bm1Z) HC_nz).
       rewrite Qmult_1_r.
-      generalize (inject_Z mN) (inject_Z w * Qinv (inject_Z bm1Z)). clear.
-      intros u v. reflexivity. }
+      reflexivity. }
     assert (Hbt0 : BN * (qr_approx x k - tQ) == os0 - tau).
-    { rewrite (Qmult_plus_distr_r BN (qr_approx x k) (- tQ)).
-      rewrite (Qmult_comm BN (- tQ)).
-      rewrite pw_Qopp_mult, (Qmult_comm tQ BN).
-      rewrite <- HTc.
-      generalize (BN * qr_approx x k) (inject_Z mN) tau. clear.
-      intros u v t. unfold Qminus. ring. }
+    { change os0 with ((BN * qr_approx x k - inject_Z mN)%Q).
+      transitivity (BN * qr_approx x k - BN * tQ).
+      { unfold Qminus. ring. }
+      { rewrite HTc. unfold Qminus. ring. } }
     assert (HbtL : BN * (qr_approx x k - tQ) * Qpow_N bq (K * L)%N == BL * (osK - tau)).
     { rewrite Hbt0.
       rewrite (Qmult_comm (os0 - tau) (Qpow_N bq (K * L)%N)).
       rewrite <- PpowK1.
+      rewrite (Qmult_comm (Qpow_N bq ((K - 1) * L)%N) BL).
       rewrite <- (Qmult_assoc BL (Qpow_N bq ((K - 1) * L)%N) (os0 - tau)).
       rewrite (Qmult_comm (Qpow_N bq ((K - 1) * L)%N) (os0 - tau)).
       rewrite HTk.
       reflexivity. }
     assert (HKL_pos : 0 < Qpow_N bq (K * L)%N).
-    { rewrite <- PpowK1. apply Qmult_lt_compat; [apply Qlt_le_weak; exact HBL_pos |].
-      unfold Qlt in HK1pos. apply Qlt_le_weak. exact HK1pos. }
+    { rewrite <- PpowK1. apply Qmult_lt_0_compat; [exact HK1pos | exact HBL_pos]. }
     assert (HabB : Qabs (BN * (qr_approx x k - tQ) * Qpow_N bq (K * L)%N)
                    == BL * Qabs (osK - tau)).
     { rewrite HbtL, Qabs_Qmult, (Qabs_pos BL (Qlt_le_weak _ _ HBL_pos)). reflexivity. }
     assert (HabsB : Qabs (BN * (qr_approx x k - tQ) * Qpow_N bq (K * L)%N)
                     == BN * Qpow_N bq (K * L)%N * Qabs (qr_approx x k - tQ)).
-    { rewrite (Qabs_Qmult BN (qr_approx x k - tQ)).
+    { rewrite (Qabs_Qmult (BN * (qr_approx x k - tQ)) (Qpow_N bq (K * L)%N)).
+      rewrite (Qabs_Qmult BN (qr_approx x k - tQ)).
       rewrite (Qabs_pos BN (Qlt_le_weak _ _ HBN_pos)).
       rewrite (Qabs_pos (Qpow_N bq (K * L)%N) (Qlt_le_weak _ _ HKL_pos)).
-      rewrite (Qmult_comm (Qabs (qr_approx x k - tQ)) (Qpow_N bq (K * L)%N)).
-      reflexivity. }
+      ring. }
     assert (HabB2 : BN * Qpow_N bq (K * L)%N * Qabs (qr_approx x k - tQ)
                     == BL * Qabs (osK - tau)).
     { rewrite <- HabsB. rewrite HabB. reflexivity. }
@@ -1862,46 +1984,71 @@ Proof.
                       == BL * Qabs (osK - tau) + BN * Qpow_N bq (K * L)%N * qpow2_neg k).
     { rewrite (Qmult_plus_distr_r (BN * Qpow_N bq (K * L)%N) (Qabs (qr_approx x k - tQ)) (qpow2_neg k)).
       rewrite HabB2. reflexivity. }
+    assert (PHBqE : BN * Qpow_N bq (K * L)%N == Qpow_N bq (N + K * L)%N).
+    { pose proof (Qpow_N_add bq N (K * L)%N) as Hpa.
+      pn1_hyp_Qeq Hpa Ppa.
+      symmetry. exact Ppa. }
     assert (HNKLpos : 0 < Qpow_N bq (N + K * L)%N).
-    { rewrite <- PHBqE. apply Qmult_lt_compat.
-      - hyp_Qlt HBN_pos PBN0. exact PBN0.
-      - hyp_Qlt HKL_pos PHKL0. exact PHKL0. }
+    { rewrite <- PHBqE. apply Qmult_lt_0_compat.
+      - exact HBN_pos.
+      - exact HKL_pos. }
     assert (HNKL_nz : ~ Qpow_N bq (N + K * L)%N == 0).
     { apply Qnot_eq_sym. apply Qlt_not_eq. exact HNKLpos. }
     assert (HBNKL_nz : ~ BN * Qpow_N bq (K * L)%N == 0).
-    { intro Hc.
-      assert (Hcancel : BN * Qpow_N bq (K * L)%N * Qinv (Qpow_N bq (K * L)%N)
-                        == 0 * Qinv (Qpow_N bq (K * L)%N)).
-      { rewrite Hc. reflexivity. }
-      rewrite Qmult_assoc, (Qmult_inv_r (Qpow_N bq (K * L)%N) HBL_nz),
-              Qmult_1_r, Qmult_0_l in Hcancel.
-      exact (HBN_nz Hcancel). }
+    { assert (HKL_nz : ~ Qpow_N bq (K * L)%N == 0)
+        by (apply Qnot_eq_sym; apply Qlt_not_eq; exact HKL_pos).
+      intro Hc.
+      destruct (Qmult_integral BN (Qpow_N bq (K * L)%N) Hc) as [Hd | Hd].
+      - exact (HBN_nz Hd).
+      - exact (HKL_nz Hd). }
     assert (HrhoB : BN * Qpow_N bq (K * L)%N
                     * ((2 # 1) / Qpow_N bq (N + K * L)%N) == (2 # 1)).
-    { rewrite PHBqE.
-      rewrite <- (Qmult_assoc (2 # 1) (Qinv (BN * Qpow_N bq (K * L)%N)) (BN * Qpow_N bq (K * L)%N)).
-      rewrite (Qmult_comm (Qinv (BN * Qpow_N bq (K * L)%N)) (BN * Qpow_N bq (K * L)%N)).
-      rewrite (Qmult_inv_r (BN * Qpow_N bq (K * L)%N) HBNKL_nz).
-      rewrite Qmult_1_r. reflexivity. }
+    { transitivity (Qpow_N bq (N + K * L)%N * ((2 # 1) / Qpow_N bq (N + K * L)%N)).
+      { exact (Qmult_comp (BN * Qpow_N bq (K * L)%N)
+                          (Qpow_N bq (N + K * L)%N) PHBqE
+                          ((2 # 1) / Qpow_N bq (N + K * L)%N)
+                          ((2 # 1) / Qpow_N bq (N + K * L)%N)
+                          (Qeq_refl ((2 # 1) / Qpow_N bq (N + K * L)%N))). }
+      apply (Qmult_div_r (2 # 1) (Qpow_N bq (N + K * L)%N) HNKL_nz). }
     assert (HrhoBS : QeqS (BN * Qpow_N bq (K * L)%N * ((2 # 1) / Qpow_N bq (N + K * L)%N)) ((2 # 1))) by (apply qeqS_intro; exact HrhoB).
     pn1_hyp_Qeq HrhoBS PHrhoB.
-    assert (Hk2lt : QltS (qpow2_neg k) (Qinv (Qpow_N bq (N + K * L)%N))).
-    { exact (qpow2_neg_lt_inv_bpow b (N + K * L)%N k Hb Hb1N (Hdom (K * L)%N HdKK)). }
-    pn1_hyp_Qle Hk2lt Pk2.
+    assert (Hprec : NleS ((N + K * L)%N * N.size b) k).
+    { pose proof (Hdom (K * L)%N HdKK) as HpK.
+      assert (P2 : (nbw_prec b (N + K * L)%N
+                       (nbw_gap b x W (N + K * L)%N) <= k)%N)
+        by (apply N.leb_le; destruct HpK; reflexivity).
+      assert (Hch : ((N + K * L)%N * N.size b <= k)%N).
+      { unfold nbw_prec in P2. lia. }
+      goal_NleS_from Hch. }
+    assert (Hk2lt : qpow2_neg k < 1 / Qpow_N bq (N + K * L)%N).
+    { pose proof (qpow2_neg_lt_inv_bpow b (N + K * L)%N k Hb Hb1N Hprec) as Hk2.
+      hyp_Qlt Hk2 PHk2. exact PHk2. }
+    assert (Pk2 : qpow2_neg k <= 1 / Qpow_N bq (N + K * L)%N)
+      by (apply Qlt_le_weak; exact Hk2lt).
+    assert (HoneA : BN * Qpow_N bq (K * L)%N * (1 / Qpow_N bq (N + K * L)%N) == 1).
+    { rewrite PHBqE. apply Qmult_div_r. exact HNKL_nz. }
     assert (Hbd : BN * Qpow_N bq (K * L)%N * (Qabs (qr_approx x k - tQ) + qpow2_neg k) < (2 # 1)).
     { rewrite Hscaled.
       change (2 # 1) with ((1 # 1) + (1 # 1))%Q.
+      rewrite <- HoneA.
+      rewrite (Qplus_comm (BL * Qabs (osK - tau))
+                          (BN * Qpow_N bq (K * L)%N * qpow2_neg k)).
       apply Qplus_lt_le_compat.
-      - rewrite <- (Qmult_div_r 1 BL HBL_nz).
-        rewrite (Qmult_comm (1 / BL) BL).
+      - rewrite (Qmult_comm (BN * Qpow_N bq (K * L)%N) (qpow2_neg k)).
+        rewrite (Qmult_comm (BN * Qpow_N bq (K * L)%N)
+                            (1 / Qpow_N bq (N + K * L)%N)).
+        apply Qmult_lt_compat_r.
+        + apply Qmult_lt_0_compat.
+          * exact HBN_pos.
+          * exact HKL_pos.
+        + exact Hk2lt.
+      - rewrite HoneA.
+        rewrite <- (Qmult_div_r 1 BL HBL_nz).
+        rewrite (Qmult_comm BL (Qabs (osK - tau))).
+        rewrite (Qmult_comm BL (1 / BL)).
         apply Qmult_le_compat_r.
-        + pn1_hyp_Qle PabK Pa1. exact Pa1.
-        + apply Qlt_le_weak. exact HBL_pos.
-      - rewrite PHBqE.
-        rewrite (Qmult_comm (Qpow_N bq (N + K * L)%N) (qpow2_neg k)).
-        apply Qmult_le_compat_r.
-        + exact Pk2.
-        + apply Qlt_le_weak. exact HNKLpos. }
+        + exact PabK.
+        + apply Qlt_le_weak. exact HBL_pos. }
     assert (Hfin : Qabs (qr_approx x k - tQ) + qpow2_neg k < (2 # 1) / Qpow_N bq (N + K * L)%N).
     { destruct (Qlt_le_dec (Qabs (qr_approx x k - tQ) + qpow2_neg k)
                 ((2 # 1) / Qpow_N bq (N + K * L)%N)) as [Hle0 | Hge0].
@@ -1909,15 +2056,32 @@ Proof.
       - exfalso.
         assert (Hge : BN * Qpow_N bq (K * L)%N * ((2 # 1) / Qpow_N bq (N + K * L)%N) <=
                       BN * Qpow_N bq (K * L)%N * (Qabs (qr_approx x k - tQ) + qpow2_neg k)).
-        { apply Qmult_le_compat_r; [exact Hge0 | apply Qlt_le_weak; exact HBq_pos]. }
+        { rewrite (Qmult_comm (BN * Qpow_N bq (K * L)%N)
+                              ((2 # 1) / Qpow_N bq (N + K * L)%N)).
+          rewrite (Qmult_comm (BN * Qpow_N bq (K * L)%N)
+                              (Qabs (qr_approx x k - tQ) + qpow2_neg k)).
+          apply Qmult_le_compat_r.
+          + exact Hge0.
+          + apply Qlt_le_weak. apply Qmult_lt_0_compat.
+            * exact HBN_pos.
+            * exact HKL_pos. }
         rewrite HrhoB in Hge.
         exact (Qlt_not_le _ _ Hbd Hge). }
     assert (Hhitc : struct_hit x pc qcp k ((2 # 1) / Qpow_N bq (N + K * L)%N)).
-    { unfold struct_hit.
-      rewrite (Qmake_Qdiv (Z.of_N (scaled_floor b x W N) * bm1Z + Z.of_N w) qcp).
-      goal_QltS_from Hfin. }
+    { assert (Hdir : Qabs (qr_approx x k - (pc # qcp)) + qpow2_neg k <
+                     (2 # 1) / Qpow_N bq (N + K * L)%N).
+      { rewrite (Qmake_Qdiv pc qcp).
+        exact Hfin. }
+      unfold struct_hit.
+      goal_QltS_from Hdir. }
     assert (Hqpowc : NeqS (N.pos qcp) (N.pow b N * (N.pow b L - 1)%N)) by (goal_NeqS_from Hqz).
-    exact (mkFaceCHit qcp Hqpowc k Hdom Hhitc).
+    (* pc 用 Z 层减法 bm1Z=(Z.of_N (b^L)-1)，而 Record 字段 fch_hit 用 N 层
+       减法 Z.of_N (b^L-1)；两者仅命题相等（需 1<=b^L），转换不可达。
+       先证 Z 等式 HpcE（N2Z.inj_sub 同 1931 行已验证形态），再改写 Hhitc 对齐字段型 *)
+    assert (HpcE : pc = (mN * Z.of_N (N.pow b L - 1)%N + Z.of_N w)%Z).
+    { unfold pc, bm1Z. rewrite N2Z.inj_sub by lia. reflexivity. }
+    rewrite HpcE in Hhitc.
+    exact (mkFaceCHit b x W N L K w qcp Hqpowc k Hdom Hhitc).
 Defined.
 
 Theorem faceC_forbidden :
@@ -1930,8 +2094,10 @@ Theorem faceC_forbidden :
     NleS 1%N L ->
     NltS w (N.pow b L) ->
     NleS 1%N K ->
-    (forall i : N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w) ->
-    (forall j : N, NleS j (K * L)%N ->
+    (* N 已被 (N L K w k : N) 绑定遮蔽 BinNums.N：类型位必须写 BinNums.N
+       （同 faceC_repeat_struct_hit 1563-1565 已验证形态），项位 N 照用 *)
+    (forall i : BinNums.N, NltS i K -> NeqS (word_at b x W (N + i * L)%N L) w) ->
+    (forall j : BinNums.N, NleS j (K * L)%N ->
        NleS (nbw_prec b (N + j)%N (nbw_gap b x W (N + j)%N)) k) ->
     NleS ((N + K * L)%N * nu_den nu)%N
          ((N + L)%N * nu_m1_num nu + (run_const_N b c0 + 1) * nu_den nu)%N.
@@ -1939,18 +2105,29 @@ Proof.
   intros b x W nu c0 N L K w k Hb Hnu Hc0 Hsep HL Hwt HK Hrep Hdom.
   pose proof (faceC_repeat_struct_hit b x W N L K w k Hb HL Hwt HK Hrep Hdom) as Hhit.
   destruct Hhit as [qcp Hqpow k' Hdom' Hst].
-  assert (Hqz : N.pos qcp = N.pow b N * (N.pow b L - 1)%N)
+  (* 作用域叠加病：ambient Q_scope(:38) 下裸 * 会咬成 Qmult，
+     等式整体须 %N 标注（同 :1915 已验证形态） *)
+  assert (Hqz : (N.pos qcp = N.pow b N * (N.pow b L - 1))%N)
     by (apply N.eqb_eq; destruct Hqpow; reflexivity).
-  assert (HqN : NleS (N.pos qcp) (N.pow b N * (N.pow b L - 1)%N)).
-  { rewrite <- Hqz. apply pwle_intro. apply N.le_refl. }
+  (* mu_forbidden_structures 以 s=(N+L) 实例化，N.pos q 前提须 b^(N+L)：
+     qcp=b^N*(b^L-1) <= b^N*b^L=b^(N+L)（N.pow_add_r + N.mul_le_mono_l），
+     同 faceB :1502 的 (N+m) 实例化形态 *)
+  assert (HqN : NleS (N.pos qcp) (N.pow b (N + L)%N)).
+  { rewrite Hqz, N.pow_add_r. apply pwle_intro.
+    assert (H : (N.pow b L - 1 <= N.pow b L)%N) by lia.
+    apply N.mul_le_mono_l. exact H. }
   pn1_hyp_Qeq inject_two_Q Pinj2.
   assert (Hrad : QleS ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N)
                       (inject_Z (Z.of_N 2%N) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N)).
-  { rewrite Pinj2. apply Qle_refl. }
+  { assert (Hradq : (2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N
+                    <= inject_Z (Z.of_N 2%N) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N).
+    { rewrite Pinj2. apply Qle_refl. }
+    goal_QleS_from Hradq. }
   assert (Hrp : NleS 2%N (N.pow b 1%N)).
-  { rewrite N.pow_1_r. assert (H : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pb. exact Pb). apply pwle_intro. exact H. }
+  { rewrite N.pow_1_r. assert (H : (2 <= b)%N) by (pose proof (pwle_elim _ _ Hb) as Pb; exact Pb). apply pwle_intro. exact H. }
+  (* Z.of_N 套 Z 项病（经验卡：scaled_floor 已是 Z）；剥包裹后中心与 Hst 同型 *)
   pose proof (mu_forbidden_structures b x nu c0
-                (Z.of_N (scaled_floor b x W N) * Z.of_N (N.pow b L - 1)%N
+                (scaled_floor b x W N * Z.of_N (N.pow b L - 1)%N
                  + Z.of_N w)%Z
                 qcp k' (N + L)%N (N + K * L)%N 2%N 1%N
                 ((2 # 1) / Qpow_N (inject_Z (Z.of_N b)) (N + K * L)%N)
@@ -1988,18 +2165,34 @@ Proof.
   intros b Hb x IM N0.
   pose proof (infinite_two_digits b Hb x IM N0) as Hw.
   destruct Hw as [wpos wdig wge wle wval wdiff].
-  apply (mkTwoDigitGap wpos wge wle).
+  (* 构造子参数位错位病：mkTwoDigitGap 前五个槽是 Record 参数
+     (b Hb x IM N0)，原调用只给 3 实致 wpos/wge/wle 滑入参数位、
+     wge 撞上 NleS 2 槽（经验卡：补全参数位）；DigitStream≡digit_at 可转换 *)
+  apply (mkTwoDigitGap b Hb x IM N0 wpos wge wle).
   destruct (N.eqb (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) wpos)
                   (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) N0)) eqn:Eqx.
-  - exfalso.
-    pose proof (pweq_elim _ _ wval) as Hveq.
+  - (* wdiff 原始形态是 BoolEq (wdig =? DigitStream .. N0) false——Record
+       ddw_diff 用的是 ddw_digit（pn1_witness :219 实锤），不是 f ddw_pos；
+       man1 日志里的 DigitStream 形是 rewrite <- 之后的形态。先经
+       pn1_hyp_Neq（pn1_runlength :53 定义，man1 已证产出
+       Hveq : DigitStream .. wpos = wdig）再 rewrite <- Hveq in wdiff 把
+       wdig 落回 DigitStream 形，与 Hbx 的 digit_at 头 delta 对齐
+       （DigitStream := digit_at，C0_DigitStream :322） *)
+    (* BoolEq_sym 是三参版（b1 b2 H，C0_SetOrderQ :24）；Eqx 是 plain eq
+       须先 rewrite 落载体（pn2ch_main :769 正典）；收口用 destruct
+       Empty_set（pn1_runlength :50 正典：exfalso 后目标是 False，
+       exact 需 Empty_set ≡ False 不同归纳型必炸，destruct 0 子目标闭任意目标） *)
+    pn1_hyp_Neq wval Hveq.
     rewrite <- Hveq in wdiff.
-    exact (BoolEq_false_true_empty
-             (BoolEq_trans false
-                (N.eqb (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) wpos)
-                       (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) N0))
-                true (BoolEq_sym wdiff) Eqx)).
-  - rewrite Eqx. exact (booleq_refl false).
+    pose proof (BoolEq_sym _ _ wdiff) as Hwd2.
+    assert (Hbx : BoolEq (N.eqb (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) wpos)
+                                (digit_at b x (irrat_measure_to_nonbadic b Hb x IM) N0))
+                         true).
+    { rewrite Eqx. exact (booleq_refl true). }
+    destruct (BoolEq_false_true_empty (BoolEq_trans _ _ _ Hwd2 Hbx)).
+  - (* destruct eqn: 已把目标里的 eqb 项替换为 false——目标即 BoolEq false false，
+       无 eqb 子式可咬，rewrite Eqx 必空报；直接 refl 收口 *)
+    exact (booleq_refl false).
 Defined.
 
 (* -- *)

@@ -672,11 +672,31 @@ Proof.
     remember (N.pred (cn_len b (cn_owner b (N.pred T)))) as Lv eqn:ELv.
     hypNle2 Htblower Htblb.
     assert (Hq1 : (1 <= N.pos q)%N) by exact Hq1tb.
-    goalNle2N. }
+    assert (Hb11 : (1 <= b - 1)%N) by exact Hb1pb.
+    (* 目标 NleS 是 BoolEq 界面，goalNle2 的 lia 见证搜不出这条非线性链；
+       改走 plain-≤ 面 nia 闭合，再经 N.leb_le 上桥回 NleS。
+       数链：pred_b·20b³Bq·q ≤ b·20b³Bq·q，而右端
+       p·b·T ≥ b·T ≥ b·Lv(b−1)Bq ≥ 20qb⁴(b−1)Bq ≥ 20qb⁴Bq，
+       (b−1)≥1 恰好吃掉左端的 q，pred_b≤b 收尾。 *)
+    assert (Hbp1 : (1 <= (b - 1) * N.pos p)%N) by nia.
+    (* nia 单跳证书超深度，拆三个 ≤2 事实乘积的中间跳：
+       Ht1 吃 pred_b≤b 与 1≤b−1；Ht2 吃 Hpdgb；Ht3 吃 Htblb×b 与 1≤p *)
+    assert (Ht1 : (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q
+                    <= b * (20 * N.pos q * b * b * b) * ((b - 1) * Bq))%N) by nia.
+    assert (Ht2 : (b * (20 * N.pos q * b * b * b) * ((b - 1) * Bq)
+                    <= b * (Lv * ((b - 1) * Bq)))%N) by nia.
+    assert (Ht3 : (b * (Lv * ((b - 1) * Bq)) <= N.pos p * (b * T))%N) by nia.
+    assert (Hfin : (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q
+                     <= N.pos p * (b * T))%N)
+      by exact (N.le_trans _ _ _ Ht1 (N.le_trans _ _ _ Ht2 Ht3)).
+    assert (Hleb : (N.leb (N.pred b * (20 * (b * b) * (b * Bq)) * N.pos q)
+                          (N.pos p * (b * T))) = true).
+    { apply (proj2 (N.leb_le _ _)). exact Hfin. }
+    unfold NleS. rewrite Hleb. exact (booleq_refl true). }
 
   assert (HZc : ZleS (Z.of_N ((N.pred b) * cn_err b T * (N.pos q)))
-                     (Z.of_N ((N.pos p) * (b * T))))
-    by (hypNle2 HchN HchNb. goalZle2.).
+                     (Z.of_N ((N.pos p) * (b * T)))).
+  { hypNle2 HchN HchNb. goalZle2. }
   assert (HbTne : ~ inject_Z (Z.of_N (b * T)) == 0).
   { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hqne : ~ inject_Z (Z.of_N (N.pos q)) == 0).
@@ -685,17 +705,42 @@ Proof.
   { intro Hc. apply Hqne.
     exact (Qmult_integral_l (inject_Z (Z.of_N (b * T))) (inject_Z (Z.of_N (N.pos q))) HbTne Hc). }
   assert (HBD0 : ~ (inject_Z (Z.of_N b) * inject_Z (Z.of_N T)) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (HWQ0 : ~ inject_Z (Z.of_N ((b * T) * (N.pos q))) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hzq : ~ inject_Z (Z.pos q) == 0).
   { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. lia. }
   assert (Hzwq : ~ (inject_Z (Z.of_N (b * T)) * inject_Z (Z.pos q)) == 0).
-  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn [Qnum Qden]. nia. }
+  { apply Qnot_eq_sym; apply Qlt_not_eq. unfold Qlt, inject_Z. cbn. nia. }
   assert (Hmuf : cn_modulus b T
               == (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q))))
                / (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
-  { unfold cn_modulus. field. repeat split; try assumption. }
+  { (* field 的非平凡分式目标在本地不可用；改走 N2Z.inj_mul 桥 +
+       Qdiv 展开 + Qinv_mult_distr + Qmult_inv_r 的确定性重写 *)
+    unfold cn_modulus.
+    setoid_rewrite <- (inject_Z_mul_eq (Z.of_N b) (Z.of_N T)).
+    rewrite (N2Z.inj_mul (N.pred b * cn_err b T) (N.pos q)).
+    rewrite (N2Z.inj_mul (b * T) (N.pos q)).
+    setoid_rewrite (inject_Z_mul_eq (Z.of_N (N.pred b * cn_err b T)) (Z.of_N (N.pos q))).
+    setoid_rewrite (inject_Z_mul_eq (Z.of_N (b * T)) (Z.of_N (N.pos q))).
+    unfold Qdiv.
+    rewrite (Qinv_mult_distr (inject_Z (Z.of_N (b * T))) (inject_Z (Z.of_N (N.pos q)))).
+    rewrite <- (Qmult_assoc (inject_Z (Z.of_N (N.pred b * cn_err b T)))
+               (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))) * Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_assoc (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))))
+               (Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_comm (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (b * T))))).
+    rewrite <- (Qmult_assoc (Qinv (inject_Z (Z.of_N (b * T))))
+               (inject_Z (Z.of_N (N.pos q)))
+               (Qinv (inject_Z (Z.of_N (N.pos q))))).
+    rewrite (Qmult_inv_r (inject_Z (Z.of_N (N.pos q))) Hqne).
+    rewrite Qmult_1_r.
+    (* 两侧 Qinv 参数的 Z 层归一：Z.of_N b * Z.of_N T 压回 Z.of_N (b*T) *)
+    rewrite <- (N2Z.inj_mul b T).
+    apply Qeq_refl. }
   assert (Htgtf : ((Z.pos p) # q)
               == (inject_Z (Z.of_N ((N.pos p) * (b * T))))
                / (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
@@ -703,23 +748,52 @@ Proof.
     rewrite (N2Z.inj_mul (N.pos p) (b * T)).
     rewrite (N2Z.inj_mul (b * T) (N.pos q)).
     cbn [Z.of_N].
-    field. repeat split; try assumption. }
+    (* field 的非平凡分式目标本地不可用；同 Hmuf 的确定性重写 *)
+    unfold Qdiv.
+    rewrite (Qinv_mult_distr (inject_Z (Z.of_N (b * T))) (inject_Z (Z.pos q))).
+    rewrite <- (Qmult_assoc (inject_Z (Z.pos p)) (inject_Z (Z.of_N (b * T)))
+               (Qinv (inject_Z (Z.of_N (b * T))) * Qinv (inject_Z (Z.pos q)))).
+    rewrite (Qmult_assoc (inject_Z (Z.of_N (b * T))) (Qinv (inject_Z (Z.of_N (b * T))))
+               (Qinv (inject_Z (Z.pos q)))).
+    rewrite (Qmult_inv_r (inject_Z (Z.of_N (b * T))) HbTne).
+    rewrite Qmult_1_l.
+    apply Qeq_refl. }
   assert (HbTpos : (0 < inject_Z (Z.of_N (b * T)))%Q).
   { unfold Qlt, inject_Z. cbn [Qnum Qden].
-    assert (Hbp1 : NleS 1%N (b * T)) by nia.
+    assert (Hbp1 : (1 <= b * T)%N) by nia.
     pose proof (proj1 (N2Z.inj_le 1 (b * T)) Hbp1) as Hz1.
     cbn [Qnum Qden] in Hz1. lia. }
   assert (Hqpos : (0 < inject_Z (Z.of_N (N.pos q)))%Q).
   { unfold Qlt, inject_Z. cbn [Qnum Qden].
-    assert (Hq1 : NleS 1%N (N.pos q)) by goalNle2.
+    assert (Hq1 : (1 <= N.pos q)%N) by lia.
     pose proof (proj1 (N2Z.inj_le 1 (N.pos q)) Hq1) as Hz1.
     cbn [Qnum Qden] in Hz1. lia. }
-  setoid_rewrite Hmuf.
-  setoid_rewrite Htgtf.
-  apply (inj_div_le_S (Z.of_N ((N.pred b * cn_err b T) * (N.pos q)))
-    (Z.of_N ((N.pos p) * (b * T))) (Z.of_N ((b * T) * (N.pos q)))).
-  - nia.
-  - exact HZc.
+  assert (Hle : (cn_modulus b T <= ((Z.pos p) # q))%Q).
+  { unfold cn_modulus.
+    assert (Hd : (0 < inject_Z (Z.of_N ((b * T) * (N.pos q))))%Q)
+      by (unfold Qlt, inject_Z; cbn [Qnum Qden]; lia).
+    assert (Hnz : ~ inject_Z (Z.of_N ((b * T) * (N.pos q))) == 0)
+      by (apply Qnot_eq_sym; apply Qlt_not_eq; exact Hd).
+    hyp_Zle HZc HZcb.
+    unfold Qle, inject_Z in HZcb. cbn [Qnum Qden] in HZcb.
+    (* 目标在 772 行被 unfold 成裸分式，与 Hmuf/Htgtf 的折叠形态失配；
+       把 Hmuf 同步 unfold 后 setoid_rewrite 两侧，凑成 apply 所需的公分母形 *)
+    unfold cn_modulus in Hmuf. setoid_rewrite Hmuf. setoid_rewrite Htgtf.
+    apply (Qmult_lt_0_le_reg_r (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q))) / inject_Z (Z.of_N ((b * T) * (N.pos q))))
+             (inject_Z (Z.of_N (N.pos p * (b * T))) / inject_Z (Z.of_N ((b * T) * (N.pos q))))
+             (inject_Z (Z.of_N ((b * T) * (N.pos q)))) Hd).
+    rewrite (Qmult_comm (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q))) / inject_Z (Z.of_N ((b * T) * (N.pos q)))) (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
+    rewrite (Qmult_div_r (inject_Z (Z.of_N ((N.pred b * cn_err b T) * (N.pos q)))) (inject_Z (Z.of_N ((b * T) * (N.pos q)))) Hnz).
+    rewrite (Qmult_comm (inject_Z (Z.of_N (N.pos p * (b * T))) / inject_Z (Z.of_N ((b * T) * (N.pos q)))) (inject_Z (Z.of_N ((b * T) * (N.pos q))))).
+    rewrite (Qmult_div_r (inject_Z (Z.of_N (N.pos p * (b * T)))) (inject_Z (Z.of_N ((b * T) * (N.pos q)))) Hnz).
+    unfold Qle, inject_Z. cbn [Qnum Qden].
+    rewrite (Z.mul_1_r (Z.of_N (N.pred b * cn_err b T * N.pos q))).
+    rewrite (Z.mul_1_r (Z.of_N (N.pos p * (b * T)))).
+    exact HZcb. }
+  unfold QleS.
+  destruct (Qle_bool (cn_modulus b T) ((Z.pos p) # q)) eqn:Eqg.
+  - exact (booleq_refl true).
+  - exfalso. apply Qle_bool_iff in Hle. rewrite Hle in Eqg. discriminate Eqg.
 Defined.
 
 (* -- *)

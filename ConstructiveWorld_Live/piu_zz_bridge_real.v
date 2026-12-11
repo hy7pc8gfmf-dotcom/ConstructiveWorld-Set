@@ -248,12 +248,14 @@ Proof.
   { pose proof (NatLe_drop piu_zz_Nw k Hk) as Hk0. lia. }
   pose proof (lw0m_tail_bounded_pi piu_zz_Nw k HNw1 Hkge) as Hwin.
   pose proof (QltT_to_Qlt _ _ Hwin) as HwinQ.
-  assert (Hepos : Qlt 0 (lw0m_e piu_zz_Nw)).
-  { assert (Hb : Qlt_bool 0 (lw0m_e piu_zz_Nw) = true)
+  assert (Hepos : QltT 0 (lw0m_e piu_zz_Nw)).
+  { apply (Qlt_to_QltT 0 (lw0m_e piu_zz_Nw)).
+    assert (Hb : Qlt_bool 0 (lw0m_e piu_zz_Nw) = true)
       by (vm_compute; reflexivity).
     apply (proj1 (Z.ltb_lt _ _)). exact Hb. }
   pose proof (q_abs_gt_neg (lw0m_xL k - lw0m_xL piu_zz_Nw)%Q
-                (lw0m_e piu_zz_Nw) Hepos HwinQ) as HwinL.
+                (lw0m_e piu_zz_Nw) Hepos Hwin) as HwinLT.
+  pose proof (QltT_to_Qlt _ _ HwinLT) as HwinL.
   pose proof (QltT_to_Qlt _ _ piu_zz_pi3_witness) as Hwit.
   assert (Hxk : Qlt 3 (lw0m_xL k)) by lra.
   apply Qlt_to_QltT'.
@@ -315,7 +317,8 @@ Lemma piu_zz_thresh_nat_pos : forall q : Q, (0 < q)%Q ->
   QltT 0 ((piu_zz_C0 / (Z.of_nat (lw1m_hpow q 8) # 1))%Q).
 Proof.
   intros q Hq. apply piu1932_div_pos.
-  - exact (QltT'_to_Qlt _ _ piu_zz_C0_pos).
+  - (* QltT'_to_Qlt 实际产 QltT（名不副实），再串 QltT_to_Qlt 落 Qlt *)
+    exact (QltT_to_Qlt 0 piu_zz_C0 (QltT'_to_Qlt _ _ piu_zz_C0_pos)).
   - apply piu_zz_znat1_pos.
     apply Nat.leb_le.
     apply piu_zz_hpow_ge1.
@@ -372,7 +375,7 @@ Proof.
     pose proof (qeqT_imp_qeq _ _ (piu_zz_nat_hpow_qpow q a)) as Hnp.
     rewrite <- Hnp.
     apply Qle_refl.
-  - exact (QltT'_to_Qlt _ _ (HN k Hk)).
+  - exact (QltT_to_Qlt _ _ (QltT'_to_Qlt _ _ (HN k Hk))).
 Qed.
 
 (* —— T 终端供体形出口（G01 总图对表） —— *)

@@ -101,18 +101,15 @@ Print Assumptions window_geo_mu_twoinone.
 Print Assumptions pin_table_sound.
 
 (* ------------------------------------------------------------------------- *)
-(* 4. First-K = 4096 digit statistics pin, executed in vm_compute.           *)
-(*    The full digit table is bound once by let (single shared evaluation    *)
-(*    of concat (map pinSeg (seq 0 64))); each of the 16 digit counts then   *)
-(*    reads the same table.  The pair records the table length (4096) and    *)
-(*    the per-digit count vector over the base-16 Champernowne prefix.       *)
+(* 4. First-K = 4096 digit statistics pin: certified face only.              *)
+(*    The raw vm_compute echo of the digit table (concat over 64 segments,   *)
+(*    N.pos big-integer arithmetic) blew the 20-minute compile cap —         *)
+(*    vm_compute recomputation blowup, same disease cut from                 *)
+(*    pn5_certified_stats per the 20261211 砍Print work order.  The pin      *)
+(*    lives here as its certified theorem faces: pin_table_sound (the        *)
+(*    table satisfies the audit contract) and pinDigitTotal_eq (the          *)
+(*    per-digit totals equal the engine statistics).  A raw echo is          *)
+(*    numerical evidence, not a theorem face, and is not re-printed here.    *)
 (* ------------------------------------------------------------------------- *)
-
-Eval vm_compute in
-  let tbl := concat (map pinSeg (seq 0 64)) in
-    (length tbl, map (fun d => cntL (fun x => Nat.eqb x d) tbl) (seq 0 16)).
-
-(* The certified per-digit totals (equal to the engine statistics by        *)
-(* pinDigitTotal_eq), and the first-segment raw digits for spot checking.   *)
-Eval vm_compute in map pinDigitTotal (seq 0 16).
-Eval vm_compute in (pinSeg 0, pinSeg 63).
+Check pin_table_sound.
+Check pinDigitTotal_eq.

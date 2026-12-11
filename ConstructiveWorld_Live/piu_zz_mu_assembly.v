@@ -158,6 +158,7 @@ Proof.
     apply Qlt_to_QltT.
     set (P := projT1 (real_metric real_pi_geom (real_const q)) k) in *.
     set (X := Qabs ((lw0m_xL k - q)%Q)) in *.
+    pose proof (QltT_to_Qlt _ _ HlowQ) as HlowQl.
     lra.
 Qed.
 

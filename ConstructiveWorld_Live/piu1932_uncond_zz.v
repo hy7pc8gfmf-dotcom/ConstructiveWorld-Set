@@ -46,6 +46,12 @@ Require Import piu_zz_e_carrier.
 (* Pre-flight vernacular check against the pinned pool statement. *)
 Check tlw1703_unif_rebase_le_Sbpowc.
 
+(** Kernel unit: the wrapped adapter face of the criterion threshold
+    (tlw1448_transfer takes an explicit kernel_shape; precedent
+    piu1932_tight_bound_instantiated :51 piu1932_ck_alpha).  Header J8:
+    the corollary call gains this arg. *)
+Definition piu1932_ck_of_q (q : Q) : Q := piu1932_ck_alpha piu_zz_C0 8 q.
+
 (* ==== Section 1. Four-slot direct supply from the six-premise chain ==== *)
 
 Section Piu1932Instantiation.
