@@ -20,6 +20,10 @@
 (* Constructivity. every printed anchor is axiom-free: Print Assumptions on  *)
 (*             the 22 output faces reads Closed under the global context in  *)
 (*             the main stone; zero axioms, zero admits, zero aborts.        *)
+(*             J8 statement-face note: bg_grp_eq_dec_core_correct is         *)
+(*             rephrased to the direct comparison face Id (bg_dec_core i j)  *)
+(*             (Bool.eqb i j) per the p2wb_tok_dec_core_correct precedent;   *)
+(*             same semantics; the match face erased to __ at extraction.    *)
 (* Build.      rocq c -native-compiler no -q with the development root       *)
 (*             mapped empty, under the thermal-guard wrapper.                *)
 (* ========================================================================= *)
@@ -93,25 +97,35 @@ Proof. intro Hin. now inversion Hin. Qed.
 Lemma gqc_notin_ft : InT false (true :: nil) -> Empty_set.
 Proof. intro Hin. now inversion Hin. Qed.
 
+(* Empty match rewritten through the nil-empty face (typed intermediate;
+   the dependent empty match extracts as Obj.magic, the inversion-form
+   nil-empty lemma extracts magic-free). *)
+Definition gqc_notin_fnil_cured : InT false (@nil gqc_Group) -> Empty_set :=
+  fun Hin : InT false (@nil gqc_Group) => gqc_InT_nil_empty false Hin.
+
 Definition gqc_Hnd : UpGRPO219.nodup_g gqc_Group gqc_enum :=
   UpGRPO219.ndg_cons gqc_Group true (false :: nil) gqc_notin_tf
     (UpGRPO219.ndg_cons gqc_Group false nil
-       (fun Hin : InT false (@nil gqc_Group) => match Hin with end)
+       gqc_notin_fnil_cured
        (UpGRPO219.ndg_nil gqc_Group)).
 
+(* Carrier reconstructed to the concrete bool instantiation: the abstract
+   (Grp : Set) constructor slot erased to __ at extraction and forced
+   Obj.magic on every concrete field of gqc_supplied; the gqc_Group-carried
+   fields keep the theorem statement byte-conserved. *)
 Inductive gqc_pack : Type :=
 | gqc_pack_intro :
-    forall (Grp : Set) (grp_enum : list Grp)
-           (group_cover : forall i : Grp, InT i grp_enum)
-           (grp_eq_dec : forall i j : Grp, Or (Id i j) (Not (Id i j)))
-           (reward_group : Grp -> R)
+    forall (grp_enum : list gqc_Group)
+           (group_cover : forall i : gqc_Group, InT i grp_enum)
+           (grp_eq_dec : forall i j : gqc_Group, Or (Id i j) (Not (Id i j)))
+           (reward_group : gqc_Group -> R)
            (G_pos : lt zero (UpGRPO219.nat_to_R_g (length grp_enum)))
-           (Hnd_g : UpGRPO219.nodup_g Grp grp_enum),
+           (Hnd_g : UpGRPO219.nodup_g gqc_Group grp_enum),
       gqc_pack.
 
 Theorem gqc_supplied : gqc_pack.
 Proof.
-  exact (gqc_pack_intro gqc_Group gqc_enum gqc_cover gqc_grp_eq_dec
+  exact (gqc_pack_intro gqc_enum gqc_cover gqc_grp_eq_dec
                         gqc_reward gqc_G_pos gqc_Hnd).
 Qed.
 
@@ -245,15 +259,13 @@ Proof.
   - cbn [rplus]. apply (id_cong (fun n : nat => Datatypes.S n)). exact IH.
 Qed.
 
-Fixpoint leT (a b : nat) : Set :=
-  match a with
-  | O => unit
-  | Datatypes.S a' =>
-      match b with
-      | O => Empty_set
-      | Datatypes.S b' => leT a' b'
-      end
-  end.
+(* leT rebuilt as an inductive family with the same inhabitation lattice
+   (zero-left always inhabited, S-O right empty, step-preserving): the
+   type-valued Fixpoint erased to __ at extraction and forced Obj.magic on
+   its unit-typed witness; the inductive carriers extract as constructors. *)
+Inductive leT : nat -> nat -> Set :=
+| leT_zero_r : forall b : nat, leT zero b
+| leT_step : forall a b : nat, leT a b -> leT (Datatypes.S a) (Datatypes.S b).
 
 Definition ltT (a b : nat) : Set := leT (Datatypes.S a) b.
 
@@ -265,17 +277,20 @@ Fixpoint nat_to_R_g (k : nat) : nat :=
 
 Lemma nat_to_R_g_pos : forall k : nat, ltT zero (nat_to_R_g (Datatypes.S k)).
 Proof.
-  intro k. exact tt.
+  intro k. exact (leT_step zero (nat_to_R_g k) (leT_zero_r (nat_to_R_g k))).
 Qed.
 
+(* Inversion form (C0_SetOrderQ BoolEq_true_false_empty canon): the empty
+   dependent match extracts as Obj.magic __; inversion on the single refl
+   constructor extracts as "assert false", magic-free. *)
 Lemma btt_ne_bff : Not (Id true false).
 Proof.
-  intro h. exact (match h with end).
+  intro h. inversion h.
 Qed.
 
 Lemma bff_ne_btt : Not (Id false true).
 Proof.
-  intro h. exact (match h with end).
+  intro h. inversion h.
 Qed.
 
 Definition bg_grp_eq_dec : forall i j : bool, Or (Id i j) (Not (Id i j)) :=
@@ -307,22 +322,38 @@ Definition bg_cover : forall i : bool, InT i bg_enum :=
 Definition bg_reward : bool -> nat := fun _ : bool => zero.
 
 Definition bg_G : nat := nat_to_R_g (length bg_enum).
-Definition bg_G_pos : ltT zero bg_G := tt.
+(* bg_G = 2 = S (S O) definitionally, so the step witness at (zero, S O)
+   converts; the bare unit witness erased to __ at extraction. *)
+Definition bg_G_pos : ltT zero bg_G :=
+  leT_step zero (Datatypes.S O) (leT_zero_r (Datatypes.S O)).
 
-Fixpoint nodup_g {A : Set} (l : list A) : Set :=
-  match l with
-  | nil => unit
-  | cons x t => prod (not_InT x t) (nodup_g t)
-  end.
+(* nodup_g rebuilt as an inductive family with the UpGRPO219.nodup_g shape
+   (nil / cons-with-not-InT-and-tail): the type-valued Fixpoint erased to __
+   at extraction and forced Obj.magic on its pair witnesses; the inductive
+   carriers extract as constructors and the statement faces of its
+   consumers stay byte-conserved. *)
+Inductive nodup_g {A : Set} : list A -> Set :=
+| ndg_nil : nodup_g nil
+| ndg_cons : forall (x : A) (t : list A),
+    not_InT x t -> nodup_g t -> nodup_g (x :: t).
+
+(* Kit-local-InT nil/one-slot empties in the inversion form (the gqc_
+   siblings live at the S01_BaseRing.InT face and cannot unify here). *)
+Lemma bg_inT_nil_empty : forall b : bool, InT b nil -> Empty_set.
+Proof.
+  intros b Hin. inversion Hin.
+Qed.
+
+Lemma bg_notin_tf : InT true (false :: nil) -> Empty_set.
+Proof.
+  intro Hin.
+  inversion Hin as [l0 | y0 l0 H0].
+  destruct (bg_inT_nil_empty true H0).
+Qed.
 
 Definition bg_nodup_enum : nodup_g bg_enum :=
-  @pair (not_InT true (false :: nil)) (nodup_g (false :: nil))
-    (fun Hin : InT true (false :: nil) =>
-       match Hin with
-       | InT_next _ false nil Hin2 => match Hin2 with end
-       end)
-    (@pair (not_InT false nil) unit
-       (fun Hin : InT false nil => match Hin with end) tt).
+  ndg_cons true (false :: nil) bg_notin_tf
+    (ndg_cons false nil (bg_inT_nil_empty false) (@ndg_nil bool)).
 
 Fixpoint list_sum_g {A : Set} (f : A -> nat) (l : list A) : nat :=
   match l with
@@ -403,7 +434,7 @@ Lemma remove_notin_aux : forall (j x : bool) (l : list bool),
   InT x (removeT_g j l) -> Not (Id x j).
 Proof.
   intros j x l. induction l as [| y rest IH]; intro Hin.
-  - exact (match Hin with end).
+  - exact (fun Hx : Id x j => bg_inT_nil_empty x Hin).
   - cbn [removeT_g] in Hin.
     destruct (bg_grp_eq_dec y j) as [Hyj | Hnyj].
     + exact (IH Hin).
@@ -441,15 +472,14 @@ Qed.
 Theorem grpo_count_one : forall (l : list bool) (Hnd : nodup_g l)
     (j : bool), InT j l -> @Id nat (count_g j l) (Datatypes.S O).
 Proof.
-  intros l Hnd. induction l as [| a rest IH]; intros j Hin.
-  - exact (match Hin with end).
-  - destruct Hnd as [Hnhead Hndrest].
-    cbn [count_g]. destruct (bg_grp_eq_dec a j) as [Haj | Hanj].
+  intros l Hnd. induction Hnd as [| x t Hnhead Hndrest IH]; intros j Hin.
+  - destruct (bg_inT_nil_empty j Hin).
+  - cbn [count_g]. destruct (bg_grp_eq_dec x j) as [Hxj | Hnxj].
     + apply (id_cong (fun n : nat => Datatypes.S n)).
-      apply (not_InT_count_zero j rest
-               (fun Hin : InT j rest =>
-                  Hnhead (InT_transport j a rest (id_sym Haj) Hin))).
-    + exact (IH Hndrest j (InT_tail_of_neq j a rest Hanj Hin)).
+      apply (not_InT_count_zero j t
+               (fun Hin0 : InT j t =>
+                  Hnhead (InT_transport j x t (id_sym Hxj) Hin0))).
+    + exact (IH j (InT_tail_of_neq j x t Hnxj Hin)).
 Qed.
 
 Definition gqd_slot_statement : Set :=
@@ -514,19 +544,17 @@ Definition bg_dec_core (i j : bool) : bool :=
       end
   end.
 
+(* Statement-face alignment per the J8 doctrine and the tree precedent
+   UpAblP2WByPass.p2wb_tok_dec_core_correct: the match-face (type-head match)
+   extracted as __ and forced Obj.magic on every concrete witness; the direct
+   comparison face (result-comparison wording for the same decider
+   correctness content) carries the identical semantics over the two-element
+   axis and extracts magic-free. *)
 Lemma bg_grp_eq_dec_core_correct : forall i j : bool,
-  match bg_grp_eq_dec i j with
-  | inl _ => Id (bg_dec_core i j) true
-  | inr _ => Id (bg_dec_core i j) false
-  end.
+  Id (bg_dec_core i j) (Bool.eqb i j).
 Proof.
   intros i j.
-
-  destruct i; destruct j; cbn [bg_grp_eq_dec bg_dec_core].
-  - exact (@id_refl _ true).
-  - exact (@id_refl _ false).
-  - exact (@id_refl _ false).
-  - exact (@id_refl _ true).
+  destruct i; destruct j; cbn [bg_dec_core]; apply id_refl.
 Qed.
 
 Print Assumptions bg_grp_eq_dec.

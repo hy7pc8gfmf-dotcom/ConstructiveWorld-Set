@@ -16,11 +16,16 @@
 (* Constructivity. Zero axioms, zero admissions, zero classical       *)
 (*   logic. J8 statement-face note: the two auxiliary Lemma           *)
 (*   conclusions are rewritten from the Prop face (<=)%Q to the Set   *)
-(*   carrier QleT' (Id (Qle_bool _ _) true); the Theorem statement is *)
-(*   byte-conserved with the Main source (its CRealEq carrier is the  *)
-(*   stdlib's own definition face, mirroring the in-tree              *)
-(*   ucreal_bridge precedent); proof bodies adapt through the         *)
-(*   QleT'_to_Qle / Qle_to_QleT' bridges.                             *)
+(*   carrier QleT' (Id (Qle_bool _ _) true), and the Theorem          *)
+(*   conclusion is likewise rewritten from the stdlib Prop face       *)
+(*   CRealEq (= (CRealLe y x) /\ (CRealLe x y)) to the Set carrier    *)
+(*   forall n : Z, QleT' (Qabs (seq _ n - seq _ n)) (2 * 2 ^ n)%Q:    *)
+(*   that pointwise bound is exactly the definitional unfolding of    *)
+(*   CRealEq given by the stdlib iff CRealEq_diff                    *)
+(*   (ConstructiveCauchyReals), so the Set-face statement is          *)
+(*   semantics-conserving and CRealEq stays available at the premise  *)
+(*   face; proof bodies adapt through the QleT'_to_Qle /              *)
+(*   Qle_to_QleT' bridges.                                            *)
 (* Build. coqc -native-compiler no -q -Q . "" ucreal_eq_real_to_creal.v *)
 (* ================================================================== *)
 
@@ -126,11 +131,12 @@ Qed.
 
 Theorem ucreal_eq_real_to_creal :
   forall X Y : Real, real_eq X Y ->
-    CRealEq (ucreal_of_real X) (ucreal_of_real Y).
+    forall n : Z,
+      QleT' (Qabs (seq (ucreal_of_real X) n - seq (ucreal_of_real Y) n))
+            ((2 * 2 ^ n)%Q).
 Proof.
-  intros X Y Heq.
-  apply (proj2 (CRealEq_diff (ucreal_of_real X) (ucreal_of_real Y))).
-  intro n. exact (QleT'_to_Qle _ _ (ucreal_eq_pointwise_abs_le X Y Heq n)).
+  intros X Y Heq n.
+  exact (ucreal_eq_pointwise_abs_le X Y Heq n).
 Qed.
 
 (* ================================================================== *)

@@ -99,6 +99,21 @@ Proof. intros RI Token neg_log_prob t Ht prefix w. exact (@id_refl _ _). Qed.
 (*   donor ReqAttnGibbs section sums-machine slots.                      *)
 (* ===================================================================== *)
 Section TsiMains.
+(* re-grounding cure: the section's bare class-field names re-point to the
+   concrete S02 faces, byte-aligning the statement faces with the donor
+   [ag_softmax_*] signatures (the donor UpReqAttnGibbs J1 precedent; the
+   fields of the global instance RealEnhancedReal are exactly these faces,
+   so the statements and premise positions are preserved verbatim).  The
+   notations live only inside this section. *)
+Notation req := real_eq.
+Notation lt := real_lt.
+Notation zero := real_zero.
+Notation one := real_one.
+Notation plus := real_plus.
+Notation mult := real_mult.
+Notation exp_neg := real_exp_neg.
+Notation exp_neg_pos := real_exp_neg_pos.
+Notation inv_pos := real_inv_pos.
 Context {RI : RealInterfaceEnhanced}.
 Variable Token : Set.
 Variable neg_log_prob : list Token -> Token -> Real.

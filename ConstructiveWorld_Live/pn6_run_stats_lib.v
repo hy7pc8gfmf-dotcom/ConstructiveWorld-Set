@@ -225,15 +225,20 @@ Definition verdictTable (digitAt : nat -> nat) (N L fuel : nat) : list bool :=
 (* per-position decision table: the reported count IS the table's     *)
 (* true count by construction, the strongest anti-fake-green form of *)
 (* the counting certificate, immune to count/table atom mismatches.   *)
+(* The table predicate is the concretely bool-typed identity lambda,  *)
+(* not the stdlib polymorphic id: the extractor materializes that id  *)
+(* as an Obj.magic cast, while this lambda carries the same content   *)
+(* and extracts cast-free (the registered _drv_pn6 canon).            *)
 Definition countRunsGe (digitAt : nat -> nat) (N L fuel : nat) : nat :=
-  length (filter id (verdictTable digitAt N L fuel)).
+  length (filter (fun b : bool => b) (verdictTable digitAt N L fuel)).
 
 (* Pointwise certificate: stated over the unfolded table, the equation *)
 (* between the reported count and the true-verdict count is checked by *)
 (* conversion.                                                         *)
 Theorem stats_sound_counts : forall digitAt N L fuel,
   BoolEq (Nat.eqb (countRunsGe digitAt N L fuel)
-                  (length (filter id (verdictTable digitAt N L fuel)))) true.
+                  (length (filter (fun b : bool => b)
+                                  (verdictTable digitAt N L fuel)))) true.
 Proof.
   intros digitAt N L fuel. apply eqb_true_intro.
   unfold countRunsGe, verdictTable. reflexivity.

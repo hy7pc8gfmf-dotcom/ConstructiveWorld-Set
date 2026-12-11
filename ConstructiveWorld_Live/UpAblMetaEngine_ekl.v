@@ -18,11 +18,20 @@
 (*             development; no leaf dependencies.                            *)
 (* References. ConstructiveWorld_Live/UpAblMetaEngine.v lines 1-585, first  *)
 (*             contiguous band: shared header Requires 32-43, zpd 44-125,   *)
-(*             e49m 126-280, ydle 282-395, ydll 397-585; carried verbatim   *)
-(*             with all fixes; no statement or proof edits.                  *)
-(* Constructivity. every statement is Set-carried verbatim from the stone;  *)
-(*             Print Assumptions anchors each named lemma/theorem face;     *)
-(*             compile and PA gating is run by the main loop (not run in    *)
+(*             e49m 126-280, ydle 282-395, ydll 397-585; proof bodies       *)
+(*             carried verbatim. Statement-face note: the zpd and ydle      *)
+(*             statements spell their order/equality premises through the   *)
+(*             class projections (lt/req/zero/one and the @lt/@req/@log/    *)
+(*             @one spellings); the instance RealEnhancedReal sets          *)
+(*             lt := real_lt, req := real_eq, zero := real_zero,            *)
+(*             one := real_one, so those statements here align to the       *)
+(*             global faces (real_lt real_zero, real_eq, real_log,          *)
+(*             real_plus x (real_opp real_one)) -- unfold-verbatim          *)
+(*             convertible to the stone face, semantics zero-change,        *)
+(*             proof bodies untouched.                                      *)
+(* Constructivity. every statement is Set-carried; Print Assumptions        *)
+(*             anchors each named lemma/theorem face; compile and PA        *)
+(*             gating is run by the main loop (not run in                   *)
 (*             this session).                                               *)
 (* Build.      rocq c -native-compiler no -q with the development root      *)
 (*             mapped empty, under the thermal-guard wrapper; fired by the  *)
@@ -60,7 +69,7 @@ Import RealInterfaceEnhancedMod.
 (* ---- Z_align slot dissolution on the real-layer list sum: verbatim instance body, normalization transport from Id to real_eq, and positivity discharge ---- *)
 
 Definition zpd_slot_Z_align (X : Set) (l : list X)
-  (reward : X -> Real) (beta : Real) (beta_pos : lt zero beta)
+  (reward : X -> Real) (beta : Real) (beta_pos : real_lt real_zero beta)
   (pi_ref : X -> Real) : Real :=
   real_list_sum X (fun s => mult (pi_ref s)
     (exp_neg (opp (mult (inv_pos beta beta_pos) (reward s))))) l.
@@ -91,8 +100,8 @@ Qed.
 Theorem zpd_sum_over_S_pos_slot :
   forall (X : Set) (f : X -> Real) (l : list X),
     Not (Id l nil) ->
-    (forall s : X, lt zero (f s)) ->
-    lt zero (real_list_sum X f l).
+    (forall s : X, real_lt real_zero (f s)) ->
+    real_lt real_zero (real_list_sum X f l).
 Proof.
   intros X f l Hnn Hf.
   exact (zabr_sum_over_S_pos X f l Hnn Hf).
@@ -100,10 +109,10 @@ Qed.
 
 Theorem zpd_Z_align_pos_slot :
   forall (X : Set) (l : list X) (reward : X -> Real) (beta : Real)
-         (beta_pos : lt zero beta) (pi_ref : X -> Real),
-    (forall s : X, lt zero (pi_ref s)) ->
+         (beta_pos : real_lt real_zero beta) (pi_ref : X -> Real),
+    (forall s : X, real_lt real_zero (pi_ref s)) ->
     Id (real_list_sum X pi_ref l) one ->
-    lt zero (zpd_slot_Z_align X l reward beta beta_pos pi_ref).
+    real_lt real_zero (zpd_slot_Z_align X l reward beta beta_pos pi_ref).
 Proof.
   intros X l reward beta beta_pos pi_ref Hrefpos Hnorm.
   unfold zpd_slot_Z_align.
@@ -267,8 +276,8 @@ Qed.
 
 (* ---- eq-side closure faces of the log-equals-linear family: main lemma, short-chain reproof, fully explicit instance forms, concrete-layer twin certificates ---- *)
 
-Lemma ydle_dist_log_eq_linear_short : forall (x : Real) (Hx : lt zero x),
-  req (log x Hx) (req_minus x one) -> req x one.
+Lemma ydle_dist_log_eq_linear_short : forall (x : Real) (Hx : real_lt real_zero x),
+  real_eq (real_log x Hx) (real_plus x (real_opp real_one)) -> real_eq x real_one.
 Proof.
   intros x Hx Heqlin.
 
@@ -302,8 +311,8 @@ Proof.
                              Htan)).
 Qed.
 
-Lemma ydle_dist_log_eq_linear : forall (x : Real) (Hx : lt zero x),
-  req (log x Hx) (req_minus x one) -> req x one.
+Lemma ydle_dist_log_eq_linear : forall (x : Real) (Hx : real_lt real_zero x),
+  real_eq (real_log x Hx) (real_plus x (real_opp real_one)) -> real_eq x real_one.
 Proof.
   intros x Hx Heqlin.
   exact (t1_log_eq_linear_inject x Hx Heqlin).
@@ -311,11 +320,9 @@ Qed.
 
 Lemma ydle_dist_log_eq_linear_ex :
   forall (x : Real)
-         (Hx : @lt RealEnhancedReal (@zero RealEnhancedReal) x),
-    @req RealEnhancedReal
-         (@log RealEnhancedReal x Hx)
-         (req_minus x (@one RealEnhancedReal)) ->
-    @req RealEnhancedReal x (@one RealEnhancedReal).
+         (Hx : real_lt real_zero x),
+    real_eq (real_log x Hx) (real_plus x (real_opp real_one)) ->
+    real_eq x real_one.
 Proof.
   intros x Hx Heqlin.
   exact (ydle_dist_log_eq_linear x Hx Heqlin).

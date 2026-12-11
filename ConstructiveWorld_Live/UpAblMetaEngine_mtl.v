@@ -88,7 +88,7 @@ Require Import UpReqSampling.
 Require Import UpReqConcFin2.
 Import RealInterfaceEnhancedMod.
 
-Lemma mtl_mult_zero_l : forall a : Real, req (mult zero a) zero.
+Lemma mtl_mult_zero_l : forall a : Real, real_eq (mult zero a) zero.
 Proof.
   intro a.
   apply (req_trans _ (mult a zero) zero).
@@ -97,7 +97,7 @@ Proof.
 Defined.
 
 Lemma mtl_sum2 : forall g : bool -> Real,
-  req (cf2_sumf g) (plus (g true) (g false)).
+  real_eq (cf2_sumf g) (plus (g true) (g false)).
 Proof.
   intro g.
   apply (req_trans _ (plus (g true) (plus (g false) zero)) _).
@@ -106,8 +106,8 @@ Proof.
              (req_refl (g true)) (plus_zero (g false))).
 Defined.
 
-Lemma mtl_row_alg : forall (f : Real) (Hf : lt zero f),
-  req (mult f (inv_pos (plus f f) (plus_positive f f Hf Hf))) cf2_inv_two.
+Lemma mtl_row_alg : forall (f : Real) (Hf : real_lt zero f),
+  real_eq (mult f (inv_pos (plus f f) (plus_positive f f Hf Hf))) cf2_inv_two.
 Proof.
   intros f Hf.
   apply (req_trans _
@@ -143,13 +143,13 @@ Definition mtl_fac_t : Real :=
 Definition mtl_fac_f : Real :=
   rsq_exp_pos_fn (mult (inv_pos cf2_temp cf2_temp_pos) (opp one)).
 
-Lemma mtl_fac_t_pos : lt zero mtl_fac_t.
+Lemma mtl_fac_t_pos : real_lt zero mtl_fac_t.
 Proof. exact (epp_pos (mult (inv_pos cf2_temp cf2_temp_pos) one)). Defined.
 
-Lemma mtl_fac_f_pos : lt zero mtl_fac_f.
+Lemma mtl_fac_f_pos : real_lt zero mtl_fac_f.
 Proof. exact (epp_pos (mult (inv_pos cf2_temp cf2_temp_pos) (opp one))). Defined.
 
-Lemma mtl_kernel_val_t : forall s' : bool, req (cf2_kernel true s') cf2_inv_two.
+Lemma mtl_kernel_val_t : forall s' : bool, real_eq (cf2_kernel true s') cf2_inv_two.
 Proof.
   intro s'.
   apply (req_trans _
@@ -175,7 +175,7 @@ Proof.
   - exact (mtl_row_alg mtl_fac_t mtl_fac_t_pos).
 Qed.
 
-Lemma mtl_kernel_val_f : forall s' : bool, req (cf2_kernel false s') cf2_inv_two.
+Lemma mtl_kernel_val_f : forall s' : bool, real_eq (cf2_kernel false s') cf2_inv_two.
 Proof.
   intro s'.
   apply (req_trans _
@@ -201,7 +201,7 @@ Proof.
   - exact (mtl_row_alg mtl_fac_f mtl_fac_f_pos).
 Qed.
 
-Lemma mtl_pt_t : forall s' : bool, req (cf2_k_step cf2_mu0 s') cf2_inv_two.
+Lemma mtl_pt_t : forall s' : bool, real_eq (cf2_k_step cf2_mu0 s') cf2_inv_two.
 Proof.
   intro s'.
   apply (req_trans _
@@ -222,7 +222,7 @@ Proof.
         -- exact (mtl_kernel_val_t s').
 Defined.
 
-Lemma mtl_pt_n : forall s' : bool, req (cf2_k_step cf2_nu0 s') cf2_inv_two.
+Lemma mtl_pt_n : forall s' : bool, real_eq (cf2_k_step cf2_nu0 s') cf2_inv_two.
 Proof.
   intro s'.
   apply (req_trans _
@@ -244,18 +244,18 @@ Proof.
         -- exact (mtl_kernel_val_f s').
 Defined.
 
-Lemma mtl_t1_t : forall s' : bool, req (cf2_titer 1%nat cf2_mu0 s') cf2_inv_two.
+Lemma mtl_t1_t : forall s' : bool, real_eq (cf2_titer 1%nat cf2_mu0 s') cf2_inv_two.
 Proof. intro s'. exact (mtl_pt_t s'). Defined.
 
-Lemma mtl_t1_n : forall s' : bool, req (cf2_titer 1%nat cf2_nu0 s') cf2_inv_two.
+Lemma mtl_t1_n : forall s' : bool, real_eq (cf2_titer 1%nat cf2_nu0 s') cf2_inv_two.
 Proof. intro s'. exact (mtl_pt_n s'). Defined.
 
 Lemma mtl_pt_abs : forall s : bool,
-  req (abs (req_minus (cf2_titer 1%nat cf2_mu0 s) (cf2_titer 1%nat cf2_nu0 s)))
+  real_eq (abs (req_minus (cf2_titer 1%nat cf2_mu0 s) (cf2_titer 1%nat cf2_nu0 s)))
       zero.
 Proof.
   intro s.
-  assert (Hd : req (req_minus (cf2_titer 1%nat cf2_mu0 s)
+  assert (Hd : real_eq (req_minus (cf2_titer 1%nat cf2_mu0 s)
                               (cf2_titer 1%nat cf2_nu0 s)) zero).
   { apply (req_trans _ (req_minus cf2_inv_two cf2_inv_two) zero).
     - exact (reqd_minus_compat _ _ _ _ (mtl_t1_t s) (mtl_t1_n s)).
@@ -268,7 +268,7 @@ Proof.
 Qed.
 
 Lemma mtl_tv_one_zero :
-  req (cf2_tv (cf2_titer 1%nat cf2_mu0) (cf2_titer 1%nat cf2_nu0)) zero.
+  real_eq (cf2_tv (cf2_titer 1%nat cf2_mu0) (cf2_titer 1%nat cf2_nu0)) zero.
 Proof.
   apply (req_trans _
            (mult cf2_inv_two
@@ -280,7 +280,7 @@ Proof.
                 (cf2_sumf (fun s : bool =>
                      abs (req_minus (cf2_titer 1%nat cf2_mu0 s)
                                     (cf2_titer 1%nat cf2_nu0 s)))))).
-  - assert (HX : req
+  - assert (HX : real_eq
                    (cf2_sumf (fun s : bool =>
                         abs (req_minus (cf2_titer 1%nat cf2_mu0 s)
                                        (cf2_titer 1%nat cf2_nu0 s))))
@@ -313,12 +313,12 @@ Proof.
                      zero
                      (mtl_pt_abs true) (mtl_pt_abs false))
                   (req_plus_zero_l zero))). }
-    assert (HZ : req (cf2_sumf (fun _ : bool => zero)) zero).
+    assert (HZ : real_eq (cf2_sumf (fun _ : bool => zero)) zero).
     { exact (req_trans (cf2_sumf (fun _ : bool => zero))
                (plus zero zero) zero
                (mtl_sum2 (fun _ : bool => zero))
                (req_plus_zero_l zero)). }
-    assert (HJ : req
+    assert (HJ : real_eq
                    (cf2_sumf (fun s : bool =>
                         abs (req_minus (cf2_titer 1%nat cf2_mu0 s)
                                        (cf2_titer 1%nat cf2_nu0 s))))
@@ -354,7 +354,7 @@ Proof.
                 (mult_zero cf2_inv_two))).
 Defined.
 
-Lemma mtl_tv0_one : req (cf2_tv cf2_mu0 cf2_nu0) one.
+Lemma mtl_tv0_one : real_eq (cf2_tv cf2_mu0 cf2_nu0) one.
 Proof.
   apply (req_trans _ (mult cf2_inv_two (plus one one)) one).
   - exact (req_mult_compat cf2_inv_two cf2_inv_two
@@ -366,7 +366,7 @@ Proof.
     + exact (inv_pos_correct (plus one one) req_two_pos).
 Defined.
 
-Lemma mtl_rpow1_omd : req (req_r_pow cf2_omd 1%nat) cf2_omd.
+Lemma mtl_rpow1_omd : real_eq (req_r_pow cf2_omd 1%nat) cf2_omd.
 Proof.
   apply (req_trans _ (mult cf2_omd (req_r_pow cf2_omd 0%nat)) cf2_omd).
   - exact (req_refl _).
@@ -376,14 +376,14 @@ Defined.
 Definition mtl_W : Real :=
   mult (req_r_pow cf2_omd 1%nat) (cf2_tv cf2_mu0 cf2_nu0).
 
-Lemma mtl_W_omd : req mtl_W cf2_omd.
+Lemma mtl_W_omd : real_eq mtl_W cf2_omd.
 Proof.
   apply (req_trans _ (mult cf2_omd one) cf2_omd).
   - exact (req_mult_compat _ _ _ _ mtl_rpow1_omd mtl_tv0_one).
   - exact (req_mult_one_r cf2_omd).
 Defined.
 
-Lemma mtl_W_pos : lt zero mtl_W.
+Lemma mtl_W_pos : real_lt zero mtl_W.
 Proof.
   exact (mult_positive _ _
            (lt_id_r zero cf2_omd (req_r_pow cf2_omd 1%nat)
@@ -391,20 +391,20 @@ Proof.
            cf2_tv_pos).
 Defined.
 
-Lemma mtl_B_lt_W : lt (mult cf2_delta_star mtl_W) mtl_W.
+Lemma mtl_B_lt_W : real_lt (mult cf2_delta_star mtl_W) mtl_W.
 Proof.
   exact (lt_id_r (mult cf2_delta_star mtl_W) (mult one mtl_W) mtl_W
            (req_mult_one_l mtl_W)
            (lt_mult_compat cf2_delta_star one mtl_W mtl_W_pos cf2_ds_lt_one)).
 Defined.
 
-Lemma mtl_B_pos : lt zero (mult cf2_delta_star mtl_W).
+Lemma mtl_B_pos : real_lt zero (mult cf2_delta_star mtl_W).
 Proof.
   exact (mult_positive cf2_delta_star mtl_W cf2_ds_pos mtl_W_pos).
 Defined.
 
 Theorem mtl_refute_lower :
-  Not (le (mult (req_r_pow cf2_omd 1%nat) (cf2_tv cf2_mu0 cf2_nu0))
+  Not (real_le (mult (req_r_pow cf2_omd 1%nat) (cf2_tv cf2_mu0 cf2_nu0))
           (cf2_tv (cf2_titer 1%nat cf2_mu0) (cf2_titer 1%nat cf2_nu0))).
 Proof.
   intro H.
@@ -440,8 +440,8 @@ Defined.
 
 Theorem mtl_no_mixing_refuted :
   Not (forall (n : nat) (B : Real),
-    lt B (mult (req_r_pow cf2_omd n) (cf2_tv cf2_mu0 cf2_nu0)) ->
-    lt B (cf2_tv (cf2_titer n cf2_mu0) (cf2_titer n cf2_nu0))).
+    real_lt B (mult (req_r_pow cf2_omd n) (cf2_tv cf2_mu0 cf2_nu0)) ->
+    real_lt B (cf2_tv (cf2_titer n cf2_mu0) (cf2_titer n cf2_nu0))).
 Proof.
   intro H.
   assert (Hc : lt (mult cf2_delta_star mtl_W)
