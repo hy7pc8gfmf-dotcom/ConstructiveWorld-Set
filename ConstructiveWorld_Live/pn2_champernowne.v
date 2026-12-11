@@ -23,7 +23,7 @@
 (*                   -Q <sandbox> "" pn2_champernowne.v                     *)
 (* ========================================================================= *)
 
-From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Qfield Lia Lqa Lra.
+From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Qfield Lia Lqa.
 Require Import C0_SetOrderQ C0_DigitStream C0_EquidistNormal.
 
 Open Scope Q_scope.
