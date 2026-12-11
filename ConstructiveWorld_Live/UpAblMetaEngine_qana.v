@@ -25,7 +25,7 @@
 (*             UpAblAbsSumLeB2 and UpAblAbsQFeed of this development.        *)
 (*             No sibling leaf of the UpAblMetaEngine decomposition is       *)
 (*             required (dispatch: dependency leaves: none).                 *)
-(* Constructivity. no Axiom/Admitted/Abort anywhere; every output face is    *)
+(* Constructivity. zero axioms, zero admits, zero aborts; every output face  *)
 (*             to be gated by Print Assumptions (46 named-theorem lines at   *)
 (*             the tail) reading Closed under the global context; the gate   *)
 (*             compile is run by the main loop, not by this seat.            *)

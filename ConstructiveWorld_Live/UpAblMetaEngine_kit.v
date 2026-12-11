@@ -19,7 +19,7 @@
 (*             inside the uap_* proofs (checked against the source .glob).   *)
 (* Constructivity. every printed anchor is axiom-free: Print Assumptions on  *)
 (*             the 22 output faces reads Closed under the global context in  *)
-(*             the main stone; no Axiom/Admitted/Abort anywhere.             *)
+(*             the main stone; zero axioms, zero admits, zero aborts.        *)
 (* Build.      rocq c -native-compiler no -q with the development root       *)
 (*             mapped empty, under the thermal-guard wrapper.                *)
 (* ========================================================================= *)

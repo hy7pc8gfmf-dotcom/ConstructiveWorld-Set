@@ -1465,7 +1465,7 @@ Proof.
           apply Qmult_le_compat_r; [exact Hge0 | apply Qlt_le_weak; exact HBq_pos]. }
         rewrite HrhoB in Hge.
         (* Hsum4 是 Qlt 非 eq，不可作 rewrite 规则；Hge 经 HrhoB 改写后
-           已恰为 Hsum4.RHS <= Hsum4.LHS，直接矛盾收口 *)
+           已恰为 Hsum4.RHS <= Hsum4.LHS，直接矛盾闭断 *)
         exact (Qlt_not_le _ _ Hsum4 Hge). }
     assert (Hhitp : struct_hit x pstar qpos kbig ((2 # 1) / Qpow_N bq (N + K)%N)).
     { unfold struct_hit.
@@ -2179,7 +2179,7 @@ Proof.
        wdig 落回 DigitStream 形，与 Hbx 的 digit_at 头 delta 对齐
        （DigitStream := digit_at，C0_DigitStream :322） *)
     (* BoolEq_sym 是三参版（b1 b2 H，C0_SetOrderQ :24）；Eqx 是 plain eq
-       须先 rewrite 落载体（pn2ch_main :769 正典）；收口用 destruct
+       须先 rewrite 落载体（pn2ch_main :769 正典）；闭合用 destruct
        Empty_set（pn1_runlength :50 正典：exfalso 后目标是 False，
        exact 需 Empty_set ≡ False 不同归纳型必炸，destruct 0 子目标闭任意目标） *)
     pn1_hyp_Neq wval Hveq.
@@ -2191,7 +2191,7 @@ Proof.
     { rewrite Eqx. exact (booleq_refl true). }
     destruct (BoolEq_false_true_empty (BoolEq_trans _ _ _ Hwd2 Hbx)).
   - (* destruct eqn: 已把目标里的 eqb 项替换为 false——目标即 BoolEq false false，
-       无 eqb 子式可咬，rewrite Eqx 必空报；直接 refl 收口 *)
+       无 eqb 子式可咬，rewrite Eqx 必空报；直接 refl 闭合 *)
     exact (booleq_refl false).
 Defined.
 

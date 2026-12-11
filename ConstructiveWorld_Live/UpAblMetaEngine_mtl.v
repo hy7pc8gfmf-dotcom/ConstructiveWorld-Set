@@ -39,7 +39,7 @@ Require Import S08_RealMainlineDPO.
 Require Import UpReqExpPos.
 Require Import UpAblZposReal.
 From Stdlib Require Import List.
-(* r7 fix (20261211 leaf seat): mtl_tv_one_zero's single nested exact term
+(* r7 fix (leaf seat): mtl_tv_one_zero's single nested exact term
    carried four mutually dependent evar slots on the eps-setoid real_eq
    family; elaboration exploded (rocqworker delta-CPU full burn, 900s+,
    zero output — probe rounds r2/r4b localized the burn to bullet 2). The
