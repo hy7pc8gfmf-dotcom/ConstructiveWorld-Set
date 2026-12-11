@@ -16,7 +16,7 @@
 set -u
 # Form A (Rocq 9.3 migration wave, 20261102): COQCHK env-overridable, COQLIB/ROCQLIB
 # derive via the SW2 same-root rule. Defaults keep the 9.1 platform byte-for-byte.
-COQCHK="${COQCHK:-C:/Rocq-Platform~9.1~2026.01/bin/coqchk.exe}"
+COQCHK="${COQCHK:-D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqchk.exe}"
 case "$COQCHK" in
   */bin/coqchk.exe) _root="${COQCHK%/bin/coqchk.exe}"; export COQLIB="${COQLIB:-$_root/lib/coq}"; export ROCQLIB="${ROCQLIB:-$COQLIB}" ;;
   *) export COQLIB="${COQLIB:-C:/Rocq-Platform~9.1~2026.01/lib/coq}"; export ROCQLIB="${ROCQLIB:-$COQLIB}" ;;
@@ -34,7 +34,7 @@ if [ "${#mods[@]}" -eq 0 ]; then
   echo "COQCHK-FAIL: zero certifiable modules"
   exit 1
 fi
-K="${SET_CHK_JOBS:-1}"
+K="${SET_CHK_JOBS:-10}"
 case "$K" in ''|*[!0-9]*) K=1 ;; esac
 [ "$K" -ge 1 ] || K=1
 n="${#mods[@]}"
@@ -51,7 +51,7 @@ if [ "$K" -le 1 ] || [ "$K" -ge "$n" ]; then
   tail -30 "$log"
   exit 1
 fi
-# ---- parallel path (K lanes, round-robin partition, -admit the rest) ----
+# ---- parallel path (K lanes, round-robin partition, -norec targets, deps admitted) ----
 echo "coqchk parallel: modules=${n} lanes=${K} (SET_CHK_JOBS)"
 lane_dir="ConstructiveWorld_Live/_chk_lanes"
 rm -rf "$lane_dir"; mkdir -p "$lane_dir"
@@ -59,18 +59,18 @@ pids=()
 lane_rc=()
 g=0
 while [ "$g" -lt "$K" ]; do
-  targets=(); admits=()
+  targets=()
   i=0
   for m in "${mods[@]}"; do
-    if [ $(( i % K )) -eq "$g" ]; then targets+=("$m"); else admits+=("$m"); fi
+    if [ $(( i % K )) -eq "$g" ]; then targets+=("$m"); fi
     i=$(( i + 1 ))
   done
   [ "${#targets[@]}" -eq 0 ] && { g=$(( g + 1 )); continue; }
   ll="$lane_dir/lane_$g.log"
   (
-    adm=""
-    for a in "${admits[@]}"; do adm="$adm -admit $a"; done
-    "$COQCHK" -o -bytecode-compiler yes -Q "ConstructiveWorld_Live" "" $adm "${targets[@]}" > "$ll" 2>&1
+    nr=()
+    for t in "${targets[@]}"; do nr+=(-norec "$t"); done
+    "$COQCHK" -o -bytecode-compiler yes -Q "ConstructiveWorld_Live" "" "${nr[@]}" > "$ll" 2>&1
     echo "$?" > "$ll.rc"
   ) &
   pids+=("$!")
