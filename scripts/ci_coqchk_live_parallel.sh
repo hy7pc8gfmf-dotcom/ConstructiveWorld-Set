@@ -77,11 +77,35 @@ while [ "$g" -lt "$K" ]; do
   lane_rc+=("$ll")
   g=$(( g + 1 ))
 done
+# WATCH-BEGIN (heartbeat-only progress line; the parent loop stays the sole console
+# writer during the lane wait window, lanes keep writing only their own lane_*.log).
+# Counter = pre-existing per-lane .rc markers written by the untouched lane worker
+# below: zero new files, zero worker edits, zero checker-output parsing.
+watch_total="${#lane_rc[@]}"
+(
+  watch_done=0
+  while [ "$watch_done" -lt "$watch_total" ]; do
+    watch_done=0
+    j=0
+    while [ "$j" -lt "$watch_total" ]; do
+      [ -e "${lane_rc[$j]}.rc" ] && watch_done=$(( watch_done + 1 ))
+      j=$(( j + 1 ))
+    done
+    echo "[watch] t=+${SECONDS}s done=${watch_done}/${watch_total}"
+    sleep 60
+  done
+) &
+watch_pid=$!
+# WATCH-SPAWN-DONE (closeout kill sits right after the lane reap loop)
 fail=0
 for j in "${!pids[@]}"; do
   wait "${pids[$j]}"; r="$(cat "${lane_rc[$j]}.rc" 2>/dev/null || echo 1)"
   [ "$r" -ne 0 ] && fail=1
 done
+# WATCH-END (own-subshell kill + reap; heartbeat silent from here on, the summary
+# lines below stay the only parent console writers)
+kill "$watch_pid" 2>/dev/null || true
+wait "$watch_pid" 2>/dev/null || true
 # merged log for gate2 (banner grep + multi-section parser both consume this)
 : > "$log"
 for j in "${!lane_rc[@]}"; do cat "${lane_rc[$j]}" >> "$log" 2>/dev/null; done
