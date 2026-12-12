@@ -1466,3 +1466,12 @@ pn2_champernowne
 pn2_normal_modulus
 pn5_certified_stats
 pn5_forbidden_structures
+certs_kit.v
+certs_data00.v
+certs_data19.v
+certs_face00.v
+certs_face19.v
+C0_TrigFx96_BudgetForall.v
+C0_FoldPhase_Gen.v
+h2_pi_track_cast.v
+irrm_pi_slot_leaf.v

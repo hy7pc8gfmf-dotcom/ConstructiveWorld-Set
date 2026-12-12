@@ -1,41 +1,36 @@
 (* ========================================================================= *)
 (* Mission.        Insertion stability of finite base-b digit truncation     *)
-(*                 values, as unconditional Q-level theorems.  If two digit  *)
-(*                 streams agree on a prefix of length s then all their      *)
+(*                 values as unconditional Q-level theorems: if two digit    *)
+(*                 streams agree on a prefix of length s then their          *)
 (*                 truncation values differ by at most b^-s * b/(b-1);       *)
-(*                 inserting an arbitrary block of digits after position s   *)
+(*                 inserting an arbitrary digit block after position s       *)
 (*                 moves every truncation value by at most twice that        *)
 (*                 constant; a constant run a^m block contributes at most    *)
 (*                 a * b^-s * b/(b-1) on its own positions; and whenever     *)
-(*                 2 * b^-M * b/(b-1) < eps, every insertion at a position   *)
+(*                 2 * b^-M * b/(b-1) < eps, every insertion at position     *)
 (*                 s >= M changes every truncation value by less than eps.   *)
-(*                 Scope boundary: every statement lives at the finite,      *)
-(*                 K-parameterized truncation-value level and holds for all  *)
-(*                 K.  The infinite-stream limit semantics (Q-Cauchy limit)  *)
-(*                 is reserved for a later interface with the Cauchy         *)
-(*                 material of C0_SetOrderQ and is not claimed here.  No     *)
-(*                 digit instance for any concrete constant is presumed;     *)
-(*                 cluster insertion on a concrete stream requires its own   *)
-(*                 digit-read function and digit-range premise.              *)
+(*                 Scope: finite K-parameterized truncation-value level,     *)
+(*                 all K; infinite-stream limit semantics and concrete       *)
+(*                 digit instances are deferred and not claimed here.        *)
 (* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
-(*                 Qpower, Qabs, Qround, Lia, Lqa), C0_SetOrderQ.            *)
-(* References.     Geometric-series tail bounds for positional numeral       *)
-(*                 systems (standard base-b truncation error estimates).     *)
-(* Constructivity. Zero assumption imports, zero Prop statements or fields, pure Set     *)
-(*                 order carriers (QleS/QltS/QeqS/NleS/NltS/NeqS), all       *)
-(*                 proofs and definitions Defined.                           *)
+(*                 Qpower, Qabs, Qround, Lia), C0_SetOrderQ.                 *)
+(* References.     Standard geometric-series tail bounds for base-b          *)
+(*                 truncation error estimates.                               *)
+(* Constructivity. Zero assumption imports, zero Prop statements or fields,  *)
+(*                 pure Set order carriers (QleS/QltS/QeqS/NleS/NltS/NeqS),  *)
+(*                 all proofs and definitions Defined.                       *)
 (* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
 (*                 -Q . "" pn7_insertion_stability.v                         *)
 (* ========================================================================= *)
 
-From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
+From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia.
 Require Import C0_SetOrderQ.
 
 Open Scope Q_scope.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 1. Local Set-Carrier Bridge Tactics (Internal Only)                       *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Ltac pn7_hyp_Qlt H P :=
   match type of H with
@@ -119,9 +114,9 @@ Proof.
   - exfalso. apply N.ltb_lt in H. rewrite H in E. discriminate E.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 2. Rational Carriers: Injection, Base Powers, Tail Weights                *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Definition injN (n : N) : Q := inject_Z (Z.of_N n).
 
@@ -228,9 +223,9 @@ Proof.
   exact Pz.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 3. Q Division Calculus                                                    *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Lemma div_mul_one : forall x y : Q, x / y == x * (1 / y).
 Proof.
@@ -276,8 +271,8 @@ Proof.
         rewrite Qmult_0_l in Hlt. exact Hlt. }
       assert (P : Qabs (q / c) == Qabs q / c).
       { unfold Qdiv.
-        rewrite (Qabs_neg (q * Qinv c)) by lra.
-        rewrite (Qabs_neg q) by lra.
+        rewrite (Qabs_neg (q * Qinv c)) by exact (Qlt_le_weak _ _ Hprod).
+        rewrite (Qabs_neg q) by exact (Qlt_le_weak _ _ Hqlt).
         ring. }
       pn7_goal_Qeq P.
 Defined.
@@ -303,10 +298,39 @@ Proof.
   pn7_hyp_Qle Pyn Pynp.
   assert (P : Qabs (injN x - injN y) <= injN (b - 1)%N).
   { destruct (Qlt_le_dec (injN x) (injN y)) as [Hlt | Hle].
-    - rewrite (Qabs_neg (injN x - injN y)) by lra.
-      lra.
-    - rewrite (Qabs_pos (injN x - injN y)) by lra.
-      lra. }
+    - rewrite (Qabs_neg (injN x - injN y))
+        by (pose proof (Qlt_le_weak _ _ Hlt) as Hlw;
+            pose proof (Qplus_le_compat (injN x) (injN y)
+                          (- injN y) (- injN y)
+                          Hlw (Qle_refl (- injN y))) as Hle0;
+            assert (Hr : injN y + - injN y == 0) by ring;
+            rewrite Hr in Hle0;
+            exact Hle0).
+      assert (Hsw : - (injN x - injN y) == injN y + - injN x) by ring.
+      rewrite Hsw.
+      assert (Hup : injN y + - injN x <= injN y).
+      { pose proof (Qplus_le_compat (injN y) (injN y) (- injN x) 0
+                      (Qle_refl (injN y))
+                      (Qopp_le_compat 0 (injN x) Pxnp)) as Hpre.
+        assert (Hr0 : injN y + 0 == injN y) by ring.
+        rewrite Hr0 in Hpre.
+        exact Hpre. }
+      exact (Qle_trans (injN y + - injN x) (injN y)
+                       (injN (b - 1)%N) Hup Pybp).
+    - rewrite (Qabs_pos (injN x - injN y))
+        by (pose proof (Qplus_le_compat (injN y) (injN x)
+                          (- injN y) (- injN y)
+                          Hle (Qle_refl (- injN y))) as Hge;
+            assert (Hr2 : injN y + - injN y == 0) by ring;
+            rewrite Hr2 in Hge;
+            exact Hge).
+      pose proof (Qplus_le_compat (injN x) (injN x) (- injN y) 0
+                    (Qle_refl (injN x))
+                    (Qopp_le_compat 0 (injN y) Pynp)) as Hpre2.
+      assert (Hr3 : injN x + 0 == injN x) by ring.
+      rewrite Hr3 in Hpre2.
+      exact (Qle_trans (injN x + - injN y) (injN x)
+                       (injN (b - 1)%N) Hpre2 Pxbp). }
   pn7_goal_Qle P.
 Defined.
 
@@ -434,7 +458,7 @@ Proof.
   intros A B HA HB.
   pn7_hyp_Qlt HA Pa.
   pn7_hyp_Qle HB Pab.
-  assert (Pb : 0 < B) by lra.
+  assert (Pb : 0 < B) by exact (Qlt_le_trans _ _ _ Pa Pab).
   destruct (Qlt_le_dec A B) as [Hlt | Hle].
   - pose proof (proj1 (Qinv_lt_contravar A B Pa Pb) Hlt) as Hinv.
     assert (EB : 1 / B == Qinv B) by (unfold Qdiv; apply Qmult_1_l).
@@ -446,9 +470,9 @@ Proof.
     pn7_goal_Qle P.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 4. Base-Power, Weight, and Ratio Lemmas                                   *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Lemma bpw_add : forall (b n m : N), QeqS (bpw b (n + m)%N) (bpw b n * bpw b m).
 Proof.
@@ -489,7 +513,8 @@ Proof.
       by (apply Qeq_bool_iff; destruct Hia; reflexivity).
     rewrite Hsa in Hiap.
     rewrite P1 in Hiap.
-    lra. }
+    rewrite Hiap.
+    ring. }
   pn7_goal_Qeq P.
 Defined.
 
@@ -630,9 +655,9 @@ Proof.
   exact (qinv_anti (bpw b M) (bpw b s) Hp (bpw_mono b M s Hb HM)).
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 5. Digit Truncation Values                                                *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Definition truncVal (b : N) (d : N -> N) (K : N) : Q :=
   N.peano_rect (fun _ => Q) 0%Q
@@ -673,9 +698,9 @@ Proof.
     pn7_goal_Qeq P.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 6. Geometric Tail Sums                                                    *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Definition geomSum (b s K : N) : Q :=
   N.peano_rect (fun _ => Q) 0%Q
@@ -721,7 +746,7 @@ Proof.
       rewrite Hsubp.
       unfold Qminus.
       rewrite Qmult_plus_distr_l, Hbv.
-      lra. }
+      ring. }
     assert (IHp : geomSum b 0%N k * injN (b - 1)%N == 1 - wgt b k)
       by (apply Qeq_bool_iff; destruct IH; reflexivity).
     assert (IH2 : geomSum b 0%N k * (injN b - 1) == 1 - wgt b k).
@@ -730,7 +755,7 @@ Proof.
     { rewrite (geomSum_succ_eq b 0%N k), N.add_0_l.
       change (1 / bpw b (N.succ k)) with (wgt b (N.succ k)).
       rewrite Qmult_plus_distr_l, Hvm, Hsubp, IH2.
-      lra. }
+      ring. }
     pn7_goal_Qeq P.
 Defined.
 
@@ -780,7 +805,11 @@ Proof.
   assert (PwJ : 0 <= wgt b J) by exact (Qlt_le_weak _ _ PwJ0).
   pose proof (ratio_ge1 b Hb) as Hrg.
   pn7_hyp_Qle Hrg Pr.
-  assert (Pz1 : 1 - wgt b J <= 1) by lra.
+  assert (Pz1 : 1 - wgt b J <= 1).
+  { apply Qle_minus_iff.
+    assert (Hn : 1 + - (1 - wgt b J) == wgt b J) by ring.
+    rewrite Hn.
+    exact PwJ. }
   assert (Pc : wgt b s * (1 - wgt b J) <= wgt b s).
   { pose proof (Qmult_le_compat_r (1 - wgt b J) 1 (wgt b s) Pz1 Pw) as Hm.
     rewrite Qmult_1_l, (Qmult_comm (1 - wgt b J) (wgt b s)) in Hm.
@@ -798,9 +827,9 @@ Proof.
   pn7_goal_Qle P.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 7. Master Tail Difference Bound                                           *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Lemma tdiff_tail_bound :
   forall (b : N) (d1 d2 : N -> N) (s J : N),
@@ -900,9 +929,9 @@ Proof.
     pn7_goal_Qle Pf.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 8. Block Insertion (Read-Function Form)                                   *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Definition insertAt (d w : N -> N) (s m : N) : N -> N :=
   fun n => if N.leb n s then d n
@@ -979,9 +1008,9 @@ Proof.
   apply NeqS_refl.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 9. Main Theorems: Prefix Agreement, Insertion, Run Blocks, Epsilon Form   *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Lemma ratio_mul_cancel :
   forall b : N, NleS 2%N b -> injN (b - 1)%N * (injN b / injN (b - 1)%N) == injN b.
@@ -1172,7 +1201,12 @@ Proof.
     { rewrite (Qmult_comm (injN b / injN (b - 1)%N) (injN (b - 1)%N)).
       exact Hqr. }
     rewrite E1, Hg0p.
-    lra. }
+    assert (Hle1 : 1 - wgt b m <= 1).
+    { apply Qle_minus_iff.
+      assert (Hn : 1 + - (1 - wgt b m) == wgt b m) by ring.
+      rewrite Hn.
+      exact Pwm. }
+    exact (Qle_trans (1 - wgt b m) 1 (injN b) Hle1 Pgb1). }
   assert (PLs : QleS (geomSum b 0%N m * injN (b - 1)%N)
                      ((injN b / injN (b - 1)%N) * injN (b - 1)%N))
     by pn7_goal_Qle Pl.
