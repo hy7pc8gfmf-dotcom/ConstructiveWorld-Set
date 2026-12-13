@@ -628,3 +628,65 @@ Proof.
   exact (track_word_lt b x W u Htrack Hbp L f k H1L).
 Defined.
 
+(* --- zb7-generation transplant 2026-12-13: tool pieces, verbatim. --- *)
+(* Source: _zb7_return_in_20261209/sandbox/C0_EquidistNormal.v             *)
+
+
+(* zb7 line 25 *)
+Lemma Qle_QleS : forall x y : Q, x <= y -> QleS x y. Proof. intros x y H. solve_QleS. Defined.
+
+(* zb7 line 72 *)
+Lemma qle_opp_both : forall x y : Q, (x <= y)%Q -> (- y <= - x)%Q. Proof. intros x y H. exact (Qopp_le_compat x y H). Defined.
+
+(* zb7 lines 73-74 *)
+Lemma sum_sandwich : forall s c w eps : Q, (0 <= eps)%Q -> (- (w * eps) <= s)%Q -> (s <= w * eps)%Q -> (- eps <= c)%Q -> (c <= eps)%Q -> (- ((w + 1) * eps) <= s + c)%Q /\ (s + c <= (w + 1) * eps)%Q.
+Proof. intros s c w eps H0 H1 H2 H3 H4. split; lra. Defined.
+
+(* zb7 line 45 *)
+Ltac abs_split Hab Hpe x e A B Ap Bp := destruct (Qabs_le_cases x e Hpe Hab) as [A B]; hyp_Qle A Ap; hyp_Qle B Bp.
+(* --- zb7-generation transplant 2026-12-13: theorems, verbatim. --- *)
+
+
+(* zb7 lines 160-171 *)
+Theorem count_lt_top_abs : forall (u : N -> Q) (N0 : N) (t e : Q), QOrbitOk u -> (t == 1)%Q -> (0 < N0)%N -> QleS 0 e -> QleS (Qabs (inject_Z (Z.of_N (count_lt u N0 t)) / inject_Z (Z.of_N N0) - t)) e.
+Proof. intros u N0 t e Hu Hteq Hn0 He. assert (Hbt : forall k : N, BoolEq (Qle_bool t (u k)) false).
+  { intro k. pose proof (qo_lt1 u Hu k) as Hk. hyp_Qlt Hk Pk. destruct (Qle_bool t (u k)) eqn:F.
+    - exfalso. apply Qle_bool_iff in F. rewrite Hteq in F. exact (Qlt_not_le (u k) 1 Pk F).
+    - exact (booleq_refl false). }
+  pose proof (count_lt_full u N0 t Hbt) as Htop. hyp_NeqS Htop Ec.
+  assert (Hnz0 : ~ inject_Z (Z.of_N N0) == 0) by (unfold Qeq, inject_Z; cbn [Qnum Qden]; lia). hyp_Qle He Pe0.
+  apply Qle_QleS. apply (proj2 (Qabs_Qle_condition _ e)). rewrite Ec. unfold Qdiv.
+  rewrite (Qmult_inv_r (inject_Z (Z.of_N N0)) Hnz0). split.
+  - rewrite Hteq. replace (1 - 1)%Q with 0%Q by reflexivity.
+    pose proof (Qopp_le_compat 0%Q e Pe0) as Hn. replace (- 0)%Q with 0%Q in Hn by reflexivity. exact Hn.
+  - rewrite Hteq. replace (1 - 1)%Q with 0%Q by reflexivity. exact Pe0. Defined.
+
+(* zb7 lines 313-333 *)
+Theorem star_disc_to_interval : forall (u : N -> Q) (E : EquidistModulus u) (eps : Q), QltS 0 eps ->
+  forall (N0 : N), NleS (em_mod u E ((1 # 2) * eps)) N0 -> forall (a c : Q), QleS 0 a -> QleS a c -> QleS c 1 ->
+    QleS (Qabs ((inject_Z (Z.of_N (count_lt u N0 c)) - inject_Z (Z.of_N (count_lt u N0 a))) / inject_Z (Z.of_N N0) - (c - a))) eps.
+Proof. intros u E eps Heps N0 HN0m a c Ha0 Hac Hc1. hyp_Qlt Heps Peps. assert (Hheps : QltS 0 ((1 # 2) * eps)) by (assert (Phep : (0 < (1 # 2) * eps)%Q) by lra; goal_QltS_from Phep).
+  pose proof (em_disc u E ((1 # 2) * eps) Hheps N0 HN0m c (QleS_trans 0 a c Ha0 Hac) Hc1) as Hcd.
+  pose proof (em_disc u E ((1 # 2) * eps) Hheps N0 HN0m a Ha0 (QleS_trans a c 1 Hac Hc1)) as Had.
+  abs_split Hcd (QltS_leS _ _ Hheps) (inject_Z (Z.of_N (count_lt u N0 c)) / inject_Z (Z.of_N N0) - c)
+    ((1 # 2) * eps) Clo Chi CloP ChiP.
+  abs_split Had (QltS_leS _ _ Hheps) (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a)
+    ((1 # 2) * eps) Alo Ahi AloP AhiP.
+  pose proof (qle_opp_both (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a) ((1 # 2) * eps) AhiP) as Hn2.
+  pose proof (qle_opp_both (- ((1 # 2) * eps)) (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a) AloP) as Hn1.
+  assert (Hzq : (- - ((1 # 2) * eps) == ((1 # 2) * eps))%Q) by ring. rewrite Hzq in Hn1.
+  hyp_Qlt Hheps Phep. pose proof (Qlt_le_weak _ _ Phep) as Phe0.
+  assert (Hzw : ((1 # 1) * ((1 # 2) * eps) == (1 # 2) * eps)%Q) by ring. rewrite <- Hzw in CloP, ChiP.
+  pose proof (sum_sandwich (inject_Z (Z.of_N (count_lt u N0 c)) / inject_Z (Z.of_N N0) - c)
+      (- (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a)) (1 # 1) ((1 # 2) * eps) Phe0 CloP ChiP Hn2 Hn1) as [S1 S2].
+  assert (Hz2 : (((1 # 1) + (1 # 1)) * ((1 # 2) * eps) == eps)%Q) by ring. rewrite Hz2 in S1, S2.
+  apply Qle_QleS. apply (proj2 (Qabs_Qle_condition _ eps)).
+  assert (Hz : ((inject_Z (Z.of_N (count_lt u N0 c)) - inject_Z (Z.of_N (count_lt u N0 a))) / inject_Z (Z.of_N N0) - (c - a) == (inject_Z (Z.of_N (count_lt u N0 c)) / inject_Z (Z.of_N N0) - c)
+              + - (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a))%Q) by (unfold Qdiv, Qminus; ring). rewrite Hz. split; [exact S1 | exact S2]. Defined.
+(* --- zb7-generation transplant 2026-12-13: late-found tool piece. --- *)
+(* Needed by C0_Shadowing.v:157; found on first Shadowing compile red.   *)
+
+
+(* zb7 lines 46-47 *)
+Ltac injZ_nonneg k H := assert (H : QleS 0 (inject_Z (Z.of_N k)))
+  by (assert (P : (0 <= inject_Z (Z.of_N k))%Q) by (unfold Qle, inject_Z; cbn [Qnum Qden]; lia); goal_QleS_from P).
