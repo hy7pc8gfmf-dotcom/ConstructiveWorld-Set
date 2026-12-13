@@ -628,7 +628,7 @@ Proof.
   exact (track_word_lt b x W u Htrack Hbp L f k H1L).
 Defined.
 
-(* --- zb7-generation transplant 2026-12-13: tool pieces, verbatim. --- *)
+(* --- zb7-generation transplant: tool pieces, verbatim. --- *)
 (* Source: _zb7_return_in_20261209/sandbox/C0_EquidistNormal.v             *)
 
 
@@ -644,7 +644,7 @@ Proof. intros s c w eps H0 H1 H2 H3 H4. split; lra. Defined.
 
 (* zb7 line 45 *)
 Ltac abs_split Hab Hpe x e A B Ap Bp := destruct (Qabs_le_cases x e Hpe Hab) as [A B]; hyp_Qle A Ap; hyp_Qle B Bp.
-(* --- zb7-generation transplant 2026-12-13: theorems, verbatim. --- *)
+(* --- zb7-generation transplant: theorems, verbatim. --- *)
 
 
 (* zb7 lines 160-171 *)
@@ -683,7 +683,7 @@ Proof. intros u E eps Heps N0 HN0m a c Ha0 Hac Hc1. hyp_Qlt Heps Peps. assert (H
   apply Qle_QleS. apply (proj2 (Qabs_Qle_condition _ eps)).
   assert (Hz : ((inject_Z (Z.of_N (count_lt u N0 c)) - inject_Z (Z.of_N (count_lt u N0 a))) / inject_Z (Z.of_N N0) - (c - a) == (inject_Z (Z.of_N (count_lt u N0 c)) / inject_Z (Z.of_N N0) - c)
               + - (inject_Z (Z.of_N (count_lt u N0 a)) / inject_Z (Z.of_N N0) - a))%Q) by (unfold Qdiv, Qminus; ring). rewrite Hz. split; [exact S1 | exact S2]. Defined.
-(* --- zb7-generation transplant 2026-12-13: late-found tool piece. --- *)
+(* --- zb7-generation transplant: late-found tool piece. --- *)
 (* Needed by C0_Shadowing.v:157; found on first Shadowing compile red.   *)
 
 
