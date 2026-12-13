@@ -17,11 +17,11 @@ Require Import certs_data00.
 
 Theorem cwb_dec_00 :
   zzBoolT (cwb_checkHintBlock 600 (Z.of_nat 600) cwb_hints_00 6919 296583 600).
-Proof. vm_compute. exact tt. Qed.
+Proof. vm_compute. exact rsiId_refl. Qed.
 Theorem cwb_len_00 : (600 + length cwb_hints_00)%nat = 25600%nat.
 Proof. vm_compute. reflexivity. Qed.
 Theorem cwb_lit_b : zzNatLeT 600 475600.
-Proof. vm_compute. exact tt. Qed.
+Proof. vm_compute. exact rsiId_refl. Qed.
 Theorem psi_certificate_00 :
   prod (zzBoolT (cwb_checkHintBlock 600 (Z.of_nat 600) cwb_hints_00 6919
                        296583 600))

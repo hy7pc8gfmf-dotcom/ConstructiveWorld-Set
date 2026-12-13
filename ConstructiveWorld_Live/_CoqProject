@@ -129,6 +129,9 @@ UpAblT5_S06_DiffSamplingGibbs.v
 UpAblT5_UpFirewall.v
 UpAblT7b_real_two_point_pack.v
 UpAblZpos.v
+cwb_rs_induct_close.v
+C0_TrigFx96_Wire.v
+h2_pibind_cast.v
 UpAuditBridge.v
 UpBudgetReal.v
 UpCS.v
@@ -1475,3 +1478,13 @@ C0_TrigFx96_BudgetForall.v
 C0_FoldPhase_Gen.v
 h2_pi_track_cast.v
 irrm_pi_slot_leaf.v
+cwb_rs_induct_close
+C0_TrigFx96_Wire
+h2_pibind_cast
+cwb_rs_induct_carriers
+cwb_rs_induct_basescan
+cwb_rs_induct_qkit
+cwb_rs_induct_unitmarch
+cwb_rs_induct_ln2
+cwb_rs_induct_primebracket
+C0_TrigFx96

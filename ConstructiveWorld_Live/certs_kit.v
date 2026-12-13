@@ -102,10 +102,9 @@ Proof.
       rewrite Hm.
       replace (Z.of_nat (S start)) with (nz + 1)%Z
         by (rewrite Nat2Z.inj_succ, Hinv; reflexivity).
-      unfold zzZLeT.
       rewrite (proj2 (Nat.leb_le win (S start)) Hwin) in Hguard.
       cbn [negb orb] in Hguard.
-      rewrite Hguard. exact tt.
+      exact (rsi_zLeT_of _ _ Hguard).
     + cbn [length] in Hhi.
       assert (Hgt : (S start < m)%nat) by lia.
       assert (Hhi' : (m <= S start + length cs')%nat) by lia.
