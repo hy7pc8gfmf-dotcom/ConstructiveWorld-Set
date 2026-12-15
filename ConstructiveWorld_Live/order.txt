@@ -1394,3 +1394,8 @@ C0_FoldPhase_Gen.v#R458-b9a910cc
 h2_pibind_cast.v#R459-50f02949
 h2_pi_track_cast.v#R459-a2a3aa71
 irrm_pi_slot_leaf.v#R460-7695e733
+cwb_wall_outer_strip_base.v#R469-9c9314
+cwb_wall_outer_strip_q0.v#R469-b7b1cf
+cwb_wall_outer_strip_q1.v#R469-6bc5dc
+cwb_wall_outer_strip_q2.v#R469-df32c4
+cp89_lcm_kit_leaf_lcm.v#R469-706ac3
