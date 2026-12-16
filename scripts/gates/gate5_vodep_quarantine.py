@@ -79,6 +79,7 @@ MAX_FILE_BYTES = 512 * 1024 * 1024  # 单件 IO 安全帽，超出计 ERR（fail
 CONTROL_NAME = "ClassicalDedekindReals.vo"
 CONTROL_TOKEN = "ClassicalDedekindReals"
 CONTROL_BASES = [
+    "D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq",  # 9.3 active root (SW2 absolute-path law)
     "C:/Rocq-Platform~9.1~2026.01/lib/coq",  # 钉代优先（SW2：继承 env 可能是 9.0 旧值）
     os.environ.get("COQLIB"),
     os.environ.get("ROCQLIB"),

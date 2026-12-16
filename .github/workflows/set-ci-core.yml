@@ -387,6 +387,10 @@ jobs:
         if: always()  # 上游红不阻断 gate5 出证（gate3 先例保留语义）
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
+          # Export the active 9.3 library root so control resolution does not depend on
+          # inherited environment (same root as the head of CONTROL_BASES in the script).
+          export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
+          export ROCQLIB="$COQLIB"
           set +e
           python scripts/gates/gate5_vodep_quarantine.py \
             --tree ConstructiveWorld_Live \
