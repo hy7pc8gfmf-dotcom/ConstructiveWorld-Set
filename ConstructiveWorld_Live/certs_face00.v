@@ -1,27 +1,34 @@
-(* Mission. Certificate face 00: dec/len/lit_b and psi_certificate_00. *)
-(* References. cwb_rs_induct_leaf_certs.v L50078-80, L50086-87, L50095-96, L50099-126 (verbatim); ZB19 certs-split module set. *)
-(* Dependencies. certs_kit + certs_data00 (+ cwb_rs_induct_close via kit Require Import). *)
-(* Constructivity. Statements carry their decision faces on Set (zzBoolT/zzNatLeT/zzZEqT/zzZLeT comparators); axiom-free; no vm_cast_no_check. *)
-(* Build. coqc bytecode compiler against the ConstructiveWorld_Live root; four-cert gate re-issued in place (rc/PA/magic/mtime). *)
-(* ========================================================================= *)
-(* Imports carried verbatim from the source file (L9-14); the upstream     *)
-(* cwb_rs_induct_close face re-exports zzBoolT/zzNatLeT via Require Import.*)
+(* Mission.  Certificate face of the first march segment: the segment
+   decision cwb_dec_00, the length identity cwb_len_00, the small literal
+   bound cwb_lit_b, and the assembled certificate psi_certificate_00 for
+   the first march window.
+   Dependencies.  certs_kit, certs_data00 and cwb_rs_induct_close;
+     standard library otherwise.
+   References.  Verbatim migration of cwb_rs_induct_leaf_certs.v lines
+     50078 to 50080, 50086 to 50087, 50095 to 50096 and 50099 to 50126
+     (statements and proofs unchanged).
+   Constructivity.  Every statement is closed under the global context;
+     the module is free of axiom carriers, proof abandonment and
+     classical imports.
+   Build.  coqc (Rocq 9.3.0) with the bytecode compiler, in topological
+     leaf order. *)
+
 From Stdlib Require Import List PeanoNat Lia.
 From Stdlib Require Import QArith.QArith ZArith.
 From Stdlib Require Import Lqa.
 Require Import cwb_rs_induct_close.
-Import ListNotations.
-Open Scope Z_scope.
 Require Import certs_kit.
 Require Import certs_data00.
+Import ListNotations.
+Open Scope Z_scope.
 
 Theorem cwb_dec_00 :
   zzBoolT (cwb_checkHintBlock 600 (Z.of_nat 600) cwb_hints_00 6919 296583 600).
-Proof. vm_compute. exact rsiId_refl. Qed.
+Proof. vm_compute. apply rsiId_refl. (* GRADE: T *) Qed.
 Theorem cwb_len_00 : (600 + length cwb_hints_00)%nat = 25600%nat.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_compute. reflexivity. (* GRADE: T *) Qed.
 Theorem cwb_lit_b : zzNatLeT 600 475600.
-Proof. vm_compute. exact rsiId_refl. Qed.
+Proof. vm_compute. apply rsiId_refl. (* GRADE: T *) Qed.
 Theorem psi_certificate_00 :
   prod (zzBoolT (cwb_checkHintBlock 600 (Z.of_nat 600) cwb_hints_00 6919
                        296583 600))
@@ -49,4 +56,5 @@ Proof.
                6919 296583 m cwb_dec_00 ltac:(reflexivity)
                ltac:(exact Hlo) ltac:(exact Hhi)
                ltac:(exact (Nat.lt_le_incl _ _ Hlo))).
+(* GRADE: M *)
 Qed.

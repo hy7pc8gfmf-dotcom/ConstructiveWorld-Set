@@ -1,15 +1,19 @@
-(* Mission. Witness hint table 00 (25000-entry literal list, data leaf). *)
-(* References. cwb_rs_induct_leaf_certs.v L132-2632 (verbatim carry); ZB19 certs-split module set. *)
-(* Dependencies. Stdlib (List, ZArith) + cwb_rs_induct_close (comparator re-exports); certified length face 25600 = 600 + length. *)
-(* Constructivity. Statements carry their decision faces on Set (zzBoolT/zzNatLeT/zzZEqT/zzZLeT comparators); axiom-free; no vm_cast_no_check. *)
-(* Build. coqc bytecode compiler against the ConstructiveWorld_Live root; four-cert gate re-issued in place (rc/PA/magic/mtime). *)
-(* ========================================================================= *)
-(* Imports carried verbatim from the source file (L9-14); the upstream     *)
-(* cwb_rs_induct_close face re-exports zzBoolT/zzNatLeT via Require Import.*)
+(* Mission.  Witness hint table of the first march segment: the literal
+   list cwb_hints_00 of twenty five thousand Z hint codes consumed by the
+   first certificate face.
+   Dependencies.  Standard library only (List with list notation, ZArith).
+     No project require, no kit, no other table.
+   References.  Verbatim migration of cwb_rs_induct_leaf_certs.v lines 132
+     to 2632 (the list body is unchanged byte for byte).
+   Constructivity.  Every statement is closed under the global context;
+     the module is free of axiom carriers, proof abandonment and
+     classical imports.
+   Build.  coqc (Rocq 9.3.0) with the bytecode compiler, in topological
+     leaf order. *)
+
 From Stdlib Require Import List PeanoNat Lia.
 From Stdlib Require Import QArith.QArith ZArith.
 From Stdlib Require Import Lqa.
-Require Import cwb_rs_induct_close.
 Import ListNotations.
 Open Scope Z_scope.
 

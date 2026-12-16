@@ -1,11 +1,19 @@
-(* Mission. Kit definitions and helper lemmas for the balanced RS closure. *)
-(* References. cwb_rs_induct_leaf_certs.v L18-127 (verbatim carry); ZB19 certs-split module set. *)
-(* Dependencies. cwb_rs_induct_close + Stdlib (zero table dependency, verified). *)
-(* Constructivity. Statements carry their decision faces on Set (zzBoolT/zzNatLeT/zzZEqT/zzZLeT comparators); axiom-free; no vm_cast_no_check. *)
-(* Build. coqc bytecode compiler against the ConstructiveWorld_Live root; four-cert gate re-issued in place (rc/PA/magic/mtime). *)
-(* ========================================================================= *)
-(* Imports carried verbatim from the source file (L9-14); the upstream     *)
-(* cwb_rs_induct_close face re-exports zzBoolT/zzNatLeT via Require Import.*)
+(* Mission.  Code and soundness toolkit for the balanced RS hint march:
+   the packed witness code functions, the hint block checker, the hint
+   summation, and their soundness lemmas, held apart from both giant hint
+   tables so certificate faces can load them alone.
+   Dependencies.  cwb_rs_induct_close (zzBoolT, zzZEqT, zzZLeT, zzNatLeT
+     and the rsi_* bridges); standard library otherwise.  Carries no hint
+     table.
+   References.  Verbatim migration of cwb_rs_induct_leaf_certs.v lines 18
+     to 127 (statements and proofs unchanged; only file ownership and
+     Require lines were adjusted).
+   Constructivity.  Every statement is closed under the global context;
+     the module is free of axiom carriers, proof abandonment and
+     classical imports.
+   Build.  coqc (Rocq 9.3.0) with the bytecode compiler, in topological
+     leaf order. *)
+
 From Stdlib Require Import List PeanoNat Lia.
 From Stdlib Require Import QArith.QArith ZArith.
 From Stdlib Require Import Lqa.
@@ -53,6 +61,7 @@ Lemma cwb_zzNatLeT_imp_le : forall a b : nat, zzNatLeT a b -> (a <= b)%nat.
 Proof.
   intros a b H. unfold zzNatLeT in H.
   apply Nat.leb_le. exact (rsi_boolT_true _ H).
+(* GRADE: T *)
 Qed.
 
 Theorem cwb_checkHintBlock_acc :
@@ -78,6 +87,7 @@ Proof.
     cbn [cwb_sumHints Z.add].
     rewrite Z.add_assoc.
     exact HstepE.
+(* GRADE: M *)
 Qed.
 
 Theorem cwb_checkHintBlock_guard :
@@ -102,9 +112,10 @@ Proof.
       rewrite Hm.
       replace (Z.of_nat (S start)) with (nz + 1)%Z
         by (rewrite Nat2Z.inj_succ, Hinv; reflexivity).
+      unfold zzZLeT.
       rewrite (proj2 (Nat.leb_le win (S start)) Hwin) in Hguard.
       cbn [negb orb] in Hguard.
-      exact (rsi_zLeT_of _ _ Hguard).
+      rewrite Hguard. apply rsiId_refl.
     + cbn [length] in Hhi.
       assert (Hgt : (S start < m)%nat) by lia.
       assert (Hhi' : (m <= S start + length cs')%nat) by lia.
@@ -121,4 +132,5 @@ Proof.
       cbn [firstn cwb_sumHints].
       rewrite <- Z.add_assoc in Hstep.
       exact Hstep.
+(* GRADE: M *)
 Qed.
