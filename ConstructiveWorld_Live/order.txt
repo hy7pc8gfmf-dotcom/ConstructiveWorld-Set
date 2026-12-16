@@ -1399,3 +1399,4 @@ cwb_wall_outer_strip_q0.v#R469-b7b1cf
 cwb_wall_outer_strip_q1.v#R469-6bc5dc
 cwb_wall_outer_strip_q2.v#R469-df32c4
 cp89_lcm_kit_leaf_lcm.v#R469-706ac3
+cp89c_s6_leaf_fseg_upper_data.v#R468-0de5f9
