@@ -6,6 +6,7 @@ DTPT_Truth.v
 DTPT_a.v
 DTPT_b.v
 DeletedLineage643.v
+E3_window_transport_draft.v
 ForwardKLAdjudication.v
 GaC2_10_EtaContinuation_cert.v
 GaC2_17_StripVerticalAsm_cert.v
@@ -15,6 +16,7 @@ Hanson3Pow.v
 LW0QPoly.v
 LW1ZPoly.v
 PAReanchor643.v
+R1_ProperWitnessBijection_draft.v
 S01_BaseRing.v
 G11_IDLFam.v
 InvPosLtCompat.v
@@ -98,6 +100,7 @@ PA_UpStepKLM3.v
 PiEnvelope.v
 RealEnergyTempMono.v
 RealKLDecomp.v
+SKFullJudgmentStmtDraft.v
 SigMigrate_core.v
 UpAblBYUpperTight.v
 UpAblD1S10_UpReqConcMixSel.v
@@ -639,10 +642,12 @@ fka_weak_triangle_ref.v
 gcl_coefficient.v
 gcl_famsym.v
 gcl_isumsym.v
+killwz_law_draft.v
 mach_atan_addsub.v
 mach_fold_q.v
 mach_fold_chain.v
 cast_bridge.v
+matrix_union_stmt.v
 p2a_AttnClimClose.v
 abl_p2a_step_calc.v
 p3a_TempDualBoolSlots.v
@@ -699,11 +704,15 @@ planb4_g1_phiwin.v
 planb4_g1_witness.v
 planb4_u4c3_freezewin_s2n18b.v
 planb5_p7_hval_table.v
+s07_diagnose_red_gen3_s03.v
+s07_diagnose_red_gen3_s12.v
+s07_diagnose_red_gen4_killwz.v
 sharp_const.v
 cf_bridge.v
 sl1_phase_faces.v
 sl3_d3_gf_anchors.v
 sl3_d3_gf_carrier.v
+supp35_stmt.v
 tlw1448_rebase.v
 tlw1448_transfer.v
 tlw1463_pade_table.v
@@ -747,10 +756,12 @@ uabd_supply_S13_expf_plus.v
 uabd_supply_UpReqDist_group_size_pos.v
 uabda_g13_evict_discharge.v
 uacm_pi_strong_sep_combo.v
+v4_c1c2_certified_subset.v
 vertex_window.v
 N_total_assembly.v
 window_cos_assembly.v
 tier_A_explicit_rate.v
+zt49_s04_delta_stmt.v
 zz_prrun_ext_lcm.v
 zz_prrun_ext_mert.v
 zz_u5c_extract.v

@@ -1451,3 +1451,14 @@ leaf_wall.v#R470-ce710da4
 leaf_wb_a.v#R470-cd678dbb
 leaf_wb_b.v#R470-1ba81678
 certs_gen.v#R470-ae83fdc7
+E3_window_transport_draft.v#R471-21545a18
+R1_ProperWitnessBijection_draft.v#R471-35aa8562
+SKFullJudgmentStmtDraft.v#R471-8d2e6ab2
+killwz_law_draft.v#R471-06243200
+matrix_union_stmt.v#R471-71dd700a
+s07_diagnose_red_gen3_s03.v#R471-0d51fad8
+s07_diagnose_red_gen3_s12.v#R471-4836682f
+s07_diagnose_red_gen4_killwz.v#R471-6e90bc82
+supp35_stmt.v#R471-0f90e76c
+v4_c1c2_certified_subset.v#R471-15b050fd
+zt49_s04_delta_stmt.v#R471-8e4bad44
