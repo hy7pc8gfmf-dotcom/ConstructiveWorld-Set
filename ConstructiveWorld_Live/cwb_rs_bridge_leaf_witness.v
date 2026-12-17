@@ -60,7 +60,8 @@ Proof.
       { unfold rsTnatLeT in HleT.
         destruct (Nat.leb (S d') (S d' * S q')) eqn:E.
         - exact (proj1 (Nat.leb_le (S d') (S d' * S q')) E).
-        - destruct HleT. }
+        - pose proof (rsTopen_true HleT) as Hcf.
+          unfold rsT_is_true in Hcf. discriminate Hcf. }
       rewrite (Nat.mul_comm (S d') (S q')) in Hle.
       lia.
 (* GRADE: T *)
@@ -86,7 +87,8 @@ Proof.
       { exists 1%nat. rewrite Nat.mul_1_l, <- Nat.pow_1_r.
         symmetry. exact Hpow. }
       destruct (rsTL_euclid p a m Hpr Hp Hdv) as [Hpa | Hpm].
-      + destruct Hpa as [q Hq].
+      + pose proof ltac:(rsTdvd Hpa) as HdvdA.
+        destruct HdvdA as [q Hq].
         right.
         rewrite Hq in Hpow.
         assert (Hc : (q * m)%nat = 1%nat).
@@ -104,9 +106,11 @@ Proof.
         { unfold rsTnatLeT in HmmT.
           destruct (Nat.leb (S m') (S q' * S m')) eqn:E.
           - exact (proj1 (Nat.leb_le (S m') (S q' * S m')) E).
-          - destruct HmmT. }
+          - pose proof (rsTopen_true HmmT) as Hcf.
+            unfold rsT_is_true in Hcf. discriminate Hcf. }
         lia.
-      + destruct Hpm as [q Hq].
+      + pose proof ltac:(rsTdvd Hpm) as HdvdB.
+        destruct HdvdB as [q Hq].
         left.
         rewrite Hq in Hpow.
         assert (Hc : (a * q)%nat = 1%nat).
@@ -122,7 +126,8 @@ Proof.
         { unfold rsTnatLeT in HaaT.
           destruct (Nat.leb (S a') (S a' * q)) eqn:E.
           - exact (proj1 (Nat.leb_le (S a') (S a' * q)) E).
-          - destruct HaaT. }
+          - pose proof (rsTopen_true HaaT) as Hcf.
+            unfold rsT_is_true in Hcf. discriminate Hcf. }
         lia. }
     destruct (Nat.eqb a 1) eqn:Ea.
     + apply rsiId_refl.
@@ -140,7 +145,8 @@ Proof.
         rewrite <- Hpow.
         reflexivity. }
       destruct (rsTL_euclid p a m Hpr Hp Hdv) as [Hpa | Hpm].
-      + destruct Hpa as [a1 Ha1].
+      + pose proof ltac:(rsTdvd Hpa) as HdvdA2.
+        destruct HdvdA2 as [a1 Ha1].
         assert (Hg1 : Nat.gcd a1 m = 1%nat).
         { destruct (Nat.eq_dec (Nat.gcd a1 m) 1%nat) as [E | E].
           - exact E.
@@ -155,7 +161,8 @@ Proof.
             { unfold rsTnatLeT in HcapT.
               destruct (Nat.leb (Nat.gcd a1 m) 1) eqn:Eb.
               - exact (proj1 (Nat.leb_le (Nat.gcd a1 m) 1) Eb).
-              - destruct HcapT. }
+              - pose proof (rsTopen_true HcapT) as Hcf.
+                unfold rsT_is_true in Hcf. discriminate Hcf. }
             destruct (Nat.eq_dec (Nat.gcd a1 m) 0%nat) as [Ez | Ez].
             + apply Nat.gcd_eq_0 in Ez.
               destruct Ez as [Ea1 Em0].
@@ -207,10 +214,12 @@ Proof.
              { unfold rsTnatLeT in HcapT.
                destruct (Nat.leb p 1) eqn:Eb.
                - exact (proj1 (Nat.leb_le p 1) Eb).
-               - destruct HcapT. }
+               - pose proof (rsTopen_true HcapT) as Hcf.
+                 unfold rsT_is_true in Hcf. discriminate Hcf. }
              lia.
         * right. exact E1.
-      + destruct Hpm as [m1 Hm1].
+      + pose proof ltac:(rsTdvd Hpm) as HdvdB2.
+        destruct HdvdB2 as [m1 Hm1].
         assert (Hg1 : Nat.gcd a m1 = 1%nat).
         { destruct (Nat.eq_dec (Nat.gcd a m1) 1%nat) as [E | E].
           - exact E.
@@ -225,7 +234,8 @@ Proof.
             { unfold rsTnatLeT in HcapT.
               destruct (Nat.leb (Nat.gcd a m1) 1) eqn:Eb.
               - exact (proj1 (Nat.leb_le (Nat.gcd a m1) 1) Eb).
-              - destruct HcapT. }
+              - pose proof (rsTopen_true HcapT) as Hcf.
+                unfold rsT_is_true in Hcf. discriminate Hcf. }
             destruct (Nat.eq_dec (Nat.gcd a m1) 0%nat) as [Ez | Ez].
             + apply Nat.gcd_eq_0 in Ez.
               destruct Ez as [Ea0 Em1].
@@ -277,7 +287,8 @@ Proof.
              { unfold rsTnatLeT in HcapT.
                destruct (Nat.leb p 1) eqn:Eb.
                - exact (proj1 (Nat.leb_le p 1) Eb).
-               - destruct HcapT. }
+               - pose proof (rsTopen_true HcapT) as Hcf.
+                 unfold rsT_is_true in Hcf. discriminate Hcf. }
              lia. }
     destruct (Nat.eqb a 1) eqn:Ea.
     + apply rsiId_refl.

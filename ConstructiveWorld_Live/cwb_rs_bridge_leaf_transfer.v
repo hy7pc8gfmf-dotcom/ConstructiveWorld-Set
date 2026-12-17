@@ -154,10 +154,11 @@ Proof.
   pose proof (rsT_qleT_imp_le _ _ (rsb_exp_term_nonneg (S N) x Hx))
     as Hterm.
   pose proof (rsT_QofN_pos (S N)) as Hd.
-  pose proof (rsT_qltT_imp_lt _ _ (rsb_qinv_pos _ Hd)) as Hdinv.
-  pose proof (rsT_qleT_imp_le _ _ (rsb_qinv_nonneg _ Hd)) as Hdinv0.
+  pose proof (rsT_qltT_imp_lt _ _ Hd) as Hdlt.
+  pose proof (rsT_qltT_imp_lt _ _ (rsb_qinv_pos _ Hdlt)) as Hdinv.
+  pose proof (rsT_qleT_imp_le _ _ (rsb_qinv_nonneg _ Hdlt)) as Hdinv0.
   assert (Hne : ~ (rsT_QofN (S (S N)) == 0)%Q)
-    by (apply rsTQ_neq_0_of_lt; exact Hd).
+    by (apply rsTQ_neq_0_of_lt; exact Hdlt).
   assert (Hquot : (x * / rsT_QofN (S (S N)) < 1)%Q).
   { rewrite <- (Qmult_inv_r (rsT_QofN (S (S N))) Hne).
     apply (proj2 (Qmult_lt_r x (rsT_QofN (S (S N)))

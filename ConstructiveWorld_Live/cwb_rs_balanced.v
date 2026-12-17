@@ -172,7 +172,7 @@ Proof. vm_compute. apply id_refl. (* GRADE: T *) Qed.
 
 (* Positivity of the period 360360, certified by vm_compute. *)
 Theorem rsB_period_pos : rsTnatLtT 0 360360%nat.
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Proof. vm_compute. exact id_refl. (* GRADE: C *) Qed.
 
 (* Translation identity: when P > 0 is divisible by every table index,
    floorNumerator cs (n + P) equals floorNumerator cs n + floorNumerator cs P.
@@ -197,12 +197,14 @@ Proof.
     assert (Hlt : (0 < P)%nat).
     { unfold rsTnatLtT in HP. destruct (Nat.ltb 0 P) eqn:E.
       - apply Nat.ltb_lt. exact E.
-      - destruct HP. }
+      - pose proof (rsTopen_true HP) as Hcf.
+        unfold rsT_is_true in Hcf. discriminate Hcf. }
     assert (Hmod : Nat.modulo P m = 0).
     { unfold rsTnatDvdT in Hm'.
       destruct (Nat.eqb (Nat.modulo P m) 0) eqn:E.
       - apply Nat.eqb_eq. exact E.
-      - destruct Hm'. }
+      - pose proof (rsTopen_true Hm') as Hcf.
+        unfold rsT_is_true in Hcf. discriminate Hcf. }
     assert (Hm0 : m <> 0).
     { intro H0. rewrite H0, Nat.mod_0_r in Hmod.
       rewrite Hmod in Hlt. inversion Hlt. }
@@ -261,7 +263,8 @@ Proof.
   assert (Hlt : (0 < P)%nat).
   { unfold rsTnatLtT in HP. destruct (Nat.ltb 0 P) eqn:E.
     - apply Nat.ltb_lt. exact E.
-    - destruct HP. }
+    - pose proof (rsTopen_true HP) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   assert (Hm0 : P <> 0).
   { intro H0. rewrite H0 in Hlt. inversion Hlt. }
   assert (Hn : n mod P + (n / P) * P = n).
@@ -440,11 +443,13 @@ Proof.
     { assert (Hle : (start <= n)%nat).
       { unfold rsTnatLeT in Hlo. destruct (Nat.leb start n) eqn:E.
         - apply Nat.leb_le. exact E.
-        - destruct Hlo. }
+        - pose proof (rsTopen_true Hlo) as Hcf.
+          unfold rsT_is_true in Hcf. discriminate Hcf. }
       assert (Hlt : (n < start + 0)%nat).
       { unfold rsTnatLtT in Hhi. destruct (Nat.ltb n (start + 0)) eqn:E.
         - apply Nat.ltb_lt. exact E.
-        - destruct Hhi. }
+        - pose proof (rsTopen_true Hhi) as Hcf.
+          unfold rsT_is_true in Hcf. discriminate Hcf. }
       lia. }
     destruct Hf.
   - assert (Hb : rsB_checkFixedBlock start (S count) = true).
@@ -474,7 +479,8 @@ Proof.
       * assert (Hle : (start <= n)%nat).
         { unfold rsTnatLeT in Hlo. destruct (Nat.leb start n) eqn:E.
           - apply Nat.leb_le. exact E.
-          - destruct Hlo. }
+          - pose proof (rsTopen_true Hlo) as Hcf.
+            unfold rsT_is_true in Hcf. discriminate Hcf. }
         assert (Hne : n <> start).
         { exact (proj1 (Nat.eqb_neq n start) En). }
         apply rsTnatLeT_of_le. lia.
@@ -482,7 +488,8 @@ Proof.
         { unfold rsTnatLtT in Hhi.
           destruct (Nat.ltb n (start + S count)) eqn:E.
           - apply Nat.ltb_lt. exact E.
-          - destruct Hhi. }
+          - pose proof (rsTopen_true Hhi) as Hcf.
+            unfold rsT_is_true in Hcf. discriminate Hcf. }
         apply rsTnatLtT_of_lt. lia.
 (* GRADE: T *)
 Qed.
@@ -1176,7 +1183,8 @@ Proof.
   assert (Hlt : (n < 360360)%nat).
   { unfold rsTnatLtT in Hhi. destruct (Nat.ltb n 360360) eqn:E.
     - apply Nat.ltb_lt. exact E.
-    - destruct Hhi. }
+    - pose proof (rsTopen_true Hhi) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   assert (H360 : Z.of_nat 360360 = 360360%Z) by (destruct rsB_of_nat_360360; reflexivity).
   assert (HltZ : (Z.of_nat n < 360360)%Z).
   { pose proof (proj1 (Nat2Z.inj_lt _ _) Hlt) as H1. rewrite H360 in H1. exact H1. }
@@ -1235,7 +1243,8 @@ Proof.
   assert (Hlt : (n < hi)%nat).
   { unfold rsTnatLtT in Hnhi. destruct (Nat.ltb n hi) eqn:E.
     - apply Nat.ltb_lt. exact E.
-    - destruct Hnhi. }
+    - pose proof (rsTopen_true Hnhi) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   apply (rsB_period_fast_cert n).
   - apply rsTnatLeT_of_le. apply Nat.le_0_l.
   - apply rsTnatLtT_of_lt. exact (Nat.lt_le_trans _ _ _ Hlt Hhi).

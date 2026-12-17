@@ -227,11 +227,13 @@ Proof.
   assert (Hnle : (a <= n)%nat).
   { unfold rsTnatLeT in Hlo. destruct (Nat.leb a n) eqn:E.
     - apply Nat.leb_le. exact E.
-    - destruct Hlo. }
+    - pose proof (rsTopen_true Hlo) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   assert (Hnlt : (n < a + k)%nat).
   { unfold rsTnatLtT in Hhi. destruct (Nat.ltb n (a + k)) eqn:E.
     - apply Nat.ltb_lt. exact E.
-    - destruct Hhi. }
+    - pose proof (rsTopen_true Hhi) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   assert (Hnge : (60 <= n)%nat) by lia.
   apply rsT_qleT_of.
   pose proof (proj1 (Qeq_bool_iff _ _)

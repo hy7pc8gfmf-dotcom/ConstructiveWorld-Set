@@ -138,7 +138,8 @@ Proof.
   assert (Hhiy : (y < 60)%nat).
   { unfold rsTnatLtT in Hhi. destruct (Nat.ltb y 60%nat) eqn:E.
     - apply Nat.ltb_lt. exact E.
-    - destruct Hhi. }
+    - pose proof (rsTopen_true Hhi) as Hcf.
+      unfold rsT_is_true in Hcf. discriminate Hcf. }
   (* The point sits below the period *)
   assert (Hlt360 : (y < 360360%nat)%nat).
   { apply (Nat.lt_trans y 60%nat 360360%nat Hhiy).
@@ -668,11 +669,14 @@ Proof.
             -- exact (Nat.mul_le_mono_r 1 (rsC_nu 1) y
                         (rsTnatLeT_imp_le 1 (rsC_nu 1) Hone)).
           + exact (rsTnatLeT_imp_le _ _ Hge). }
-    assert (H1 : rsTL_prod
-                   (map (fun m : nat => Nat.pow (T (x / m)) 0%nat)
-                        (seq 1 360360)) = 1%nat).
+    assert (H1 : rsTnatEqT
+                   (rsTL_prod
+                      (map (fun m : nat => Nat.pow (T (x / m)) 0%nat)
+                           (seq 1 360360)))
+                   1%nat).
     { apply rsTL_prod_map_ones. intros m Hm. apply Nat.pow_0_r. }
-    rewrite Nat.pow_1_r, H1, Nat.mul_1_r in Hh. exact Hh.
+    pose proof ltac:(rsTeq H1) as H1p.
+    rewrite Nat.pow_1_r, H1p, Nat.mul_1_r in Hh. exact Hh.
   - split.
     + exact factorial_upper.
     + split.
