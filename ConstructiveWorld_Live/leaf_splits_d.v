@@ -837,19 +837,30 @@ Definition cp89_data_splits_ok_d : bool :=
 (* is not needed; the full derivation is a proof-module lemma. *)
 Definition cp89_data_kitorder_ok_d : bool :=
   Qle_bool cp89_data_ln2_S40 cp89_data_ln2_hi.
-Lemma cp89_data_kitorder_ok_d_true : cp89_splitT cp89_data_kitorder_ok_d.
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+(* Carrier deviation note. The certificate lemmas of this module were
+   originally stated over a match-carried Set witness type (a type-level
+   match on a boolean, inhabited exactly when the boolean is true); they are
+   now stated as boolean equalities of the form "b = true", the convention
+   used by the sibling data modules (for example the pp113 module).
+   Semantics is conserved: both statement forms are inhabited exactly when
+   the boolean computes to true, and the kernel-side discharge (vm_compute)
+   is unchanged. The match-carried form forced the extracted OCaml code to
+   coerce every witness through Obj.magic, one coercion per certificate;
+   the equality form extracts to an opaque proof term with no coercion.
+   Statement names, the data tables and the import face are unchanged. *)
 
-Lemma cp89_data_splits_count_d :
-  cp89_splitT (Nat.eqb (length cp89_data_splits_d) (N.to_nat (2398 : N))).
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Lemma cp89_data_kitorder_ok_d_true : cp89_data_kitorder_ok_d = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
+
+Lemma cp89_data_splits_count_d : (Nat.eqb (length cp89_data_splits_d) (N.to_nat (2398 : N))) = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
 
 (* chunk boundary: strictly ascending across chunks, as a    *)
 (* boolean fact with its discharged re-check. *)
 Definition cp89_data_splits_boundary_d : bool :=
   N.ltb (72733 : N) (72739 : N).
-Lemma cp89_data_splits_boundary_d_true : cp89_splitT cp89_data_splits_boundary_d.
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Lemma cp89_data_splits_boundary_d_true : cp89_data_splits_boundary_d = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
 
 (* the spec face: splits is the concatenation of the four      *)
 (* literal chunks, so the pinned list content is unchanged.    *)
@@ -865,16 +876,15 @@ Definition cp89_data_splits_ok : bool :=
               (andb cp89_data_splits_boundary_b
                     (andb cp89_data_splits_boundary_c
                           cp89_data_splits_boundary_d))).
-Lemma cp89_data_splits_ok_true : cp89_splitT cp89_data_splits_ok.
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Lemma cp89_data_splits_ok_true : cp89_data_splits_ok = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
 
 Definition cp89_data_kitorder_ok : bool :=
   andb (andb cp89_data_kitorder_ok_a cp89_data_kitorder_ok_b)
         (andb cp89_data_kitorder_ok_c cp89_data_kitorder_ok_d).
-Lemma cp89_data_kitorder_ok_true : cp89_splitT cp89_data_kitorder_ok.
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Lemma cp89_data_kitorder_ok_true : cp89_data_kitorder_ok = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
 
-Lemma cp89_data_splits_count :
-  cp89_splitT (Nat.eqb (length splits) (N.to_nat (9592 : N))).
-Proof. vm_compute. exact tt. (* GRADE: C *) Qed.
+Lemma cp89_data_splits_count : (Nat.eqb (length splits) (N.to_nat (9592 : N))) = true.
+Proof. vm_compute. reflexivity. (* GRADE: C *) Qed.
 

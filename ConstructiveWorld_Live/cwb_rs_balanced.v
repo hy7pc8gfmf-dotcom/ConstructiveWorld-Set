@@ -40,23 +40,90 @@ Inductive rsB_InT {A : Set} : A -> list A -> Set :=
 | rsB_InT_head : forall (x : A) (l : list A), rsB_InT x (x :: l)
 | rsB_InT_tail : forall (x y : A) (l : list A), rsB_InT x l -> rsB_InT x (y :: l).
 
+(* ==================== the entrywise carrier base ==================== *)
+
+(* Deviation note (the MAGICCLOSE wave, seat fix-balanced, carrier
+   re-layer): the entrywise certificate towers of this module were
+   prod-chains over erased Set components; their extracted faces built
+   and destructed every witness through Obj.magic (22 rows on the .ml
+   face).  The carriers are recast onto one real inductive base rsB_allI
+   and the certified Id kit of cwb_rs_weighted.  Canonical names,
+   argument signatures, and every statement face are preserved; the
+   recast is semantics-conserving: rsB_allI A p (cons a cs) with its
+   constructor rsB_allI_cons carries exactly the old
+   prod (p a) (old tail), and rsB_allI A p nil carries the old unit. *)
+
+Inductive rsB_allI (A : Set) (p : A -> Set) : list A -> Set :=
+| rsB_allI_nil : rsB_allI A p nil
+| rsB_allI_cons : forall (a : A) (cs : list A),
+    p a -> rsB_allI A p cs -> rsB_allI A p (cons a cs).
+
+(* Projection doors on a cons-indexed cell: inversion prunes the
+   impossible nil branch, leaving exactly the cons components. *)
+Lemma rsB_allI_headE (A : Set) (p : A -> Set) (a : A) (cs : list A)
+      (H : rsB_allI A p (cons a cs)) : p a.
+Proof. inversion H. assumption. (* GRADE: T *) Qed.
+
+Lemma rsB_allI_tailE (A : Set) (p : A -> Set) (a : A) (cs : list A)
+      (H : rsB_allI A p (cons a cs)) : rsB_allI A p cs.
+Proof. inversion H. assumption. (* GRADE: T *) Qed.
+
+(* Conjunction doors on Id faces: weighted supplies the intro face
+   rsTandb_true; the two inverse faces decompose a conjunctive Id
+   through the boolean door rsTopen_true. *)
+Lemma rsB_andT_inv1 (b1 b2 : bool) (H : Id (andb b1 b2) true) : Id b1 true.
+Proof.
+  pose proof (rsTopen_true H) as Hb. unfold rsT_is_true in Hb.
+  apply andb_true_iff in Hb. destruct Hb as [Hb1 _].
+  apply rsTidT_of_eq. exact Hb1.
+(* GRADE: T *)
+Qed.
+
+Lemma rsB_andT_inv2 (b1 b2 : bool) (H : Id (andb b1 b2) true) : Id b2 true.
+Proof.
+  pose proof (rsTopen_true H) as Hb. unfold rsT_is_true in Hb.
+  apply andb_true_iff in Hb. destruct Hb as [_ Hb2].
+  apply rsTidT_of_eq. exact Hb2.
+(* GRADE: T *)
+Qed.
+
 (* ==================== the entrywise certificate ==================== *)
 
 (* Entrywise divisibility witness for a table cs at period P: product
    over all entries dw of the divisibility witnesses (fst dw | P).
    Constructors nil and cons are written explicitly because list_scope
    is not opened here. *)
-Fixpoint rsB_allDvdT (P : nat) (cs : list (nat * Q)) : Set :=
+(* The entrywise divisibility test folded to one boolean: the
+   conjunction of the per-entry tests behind rsTnatDvdT. *)
+Fixpoint rsB_allDvd_b (P : nat) (cs : list (nat * Q)) : bool :=
   match cs with
-  | nil => unit
-  | cons dw cs' => prod (rsTnatDvdT (fst dw) P) (rsB_allDvdT P cs')
+  | nil => true
+  | cons dw cs' => andb (Nat.eqb (Nat.modulo P (fst dw)) 0)
+                        (rsB_allDvd_b P cs')
   end.
+
+Definition rsB_allDvdT (P : nat) (cs : list (nat * Q)) : Set :=
+  Id (rsB_allDvd_b P cs) true.
+
+(* Cons door: the folded carrier splits into the head divisibility
+   carrier and the folded tail (semantics conserved). *)
+Lemma rsB_allDvd_consE (P : nat) (x : nat * Q) (l : list (nat * Q))
+      (H : rsB_allDvdT P (cons x l)) :
+  prod (rsTnatDvdT (fst x) P) (rsB_allDvdT P l).
+Proof.
+  split.
+  - apply (rsB_andT_inv1 (Nat.eqb (Nat.modulo P (fst x)) 0)
+             (rsB_allDvd_b P l)). exact H.
+  - apply (rsB_andT_inv2 (Nat.eqb (Nat.modulo P (fst x)) 0)
+             (rsB_allDvd_b P l)). exact H.
+(* GRADE: T *)
+Qed.
 
 (* Entrywise divisibility witness for factorialWeights at period 360360,
    certified by vm_compute reduction to a nested product of units. *)
 Theorem factorialWeights_allDivisors :
   rsB_allDvdT 360360%nat factorialWeights.
-Proof. vm_compute. repeat constructor. (* GRADE: C *) Qed.
+Proof. vm_compute. apply id_refl. (* GRADE: C *) Qed.
 
 (* Extraction: a member of a table that carries the entrywise
    certificate has its own divisibility carrier.  The proof is the
@@ -66,10 +133,11 @@ Lemma rsB_allDvdT_member :
     rsB_InT dw cs -> rsB_allDvdT P cs -> rsTnatDvdT (fst dw) P.
 Proof.
   intros P cs dw H.
-  induction H as [x l | x y l Hm IH]; simpl; intro Hall;
-    destruct Hall as [H1 H2].
-  - exact H1.
-  - exact (IH H2).
+  induction H as [x l | x y l Hm IH]; intro Hall.
+  - exact (rsB_andT_inv1 (Nat.eqb (Nat.modulo P (fst x)) 0)
+             (rsB_allDvd_b P l) Hall).
+  - exact (IH (rsB_andT_inv2 (Nat.eqb (Nat.modulo P (fst y)) 0)
+                 (rsB_allDvd_b P l) Hall)).
 (* GRADE: T *)
 Qed.
 
@@ -92,11 +160,8 @@ Qed.
 (* The entrywise product of a Set-carried predicate p over a list cs:
    the product over the entries a of the carriers p a.  The list
    constructors are written by name, as in rsB_allDvdT. *)
-Fixpoint rsB_allT (A : Set) (p : A -> Set) (cs : list A) : Set :=
-  match cs with
-  | nil => unit
-  | cons a cs' => prod (p a) (rsB_allT A p cs')
-  end.
+Definition rsB_allT (A : Set) (p : A -> Set) (cs : list A) : Set :=
+  rsB_allI A p cs.
 
 (* Extraction: a member of a list that carries the entrywise product
    of p has its own carrier p a.  The proof is the induction on the
@@ -106,10 +171,9 @@ Lemma rsB_allT_member :
     rsB_InT a cs -> rsB_allT A p cs -> p a.
 Proof.
   intros A p cs a H.
-  induction H as [x l | x y l Hm IH]; simpl; intro Hall;
-    destruct Hall as [H1 H2].
-  - exact H1.
-  - exact (IH H2).
+  induction H as [x l | x y l Hm IH]; intro Hall.
+  - exact (rsB_allI_headE A p x l Hall).
+  - exact (IH (rsB_allI_tailE A p y l Hall)).
 (* GRADE: T *)
 Qed.
 
@@ -118,13 +182,33 @@ Qed.
 (* The bounds carrier of an entry: the index is above zero, and the
    index is at most the period. *)
 Definition rsB_boundsT (dw : nat * Q) : Set :=
-  prod (rsTnatLtT 0%nat (fst dw)) (rsTnatLeT (fst dw) 360360%nat).
+  Id (andb (Nat.ltb 0%nat (fst dw)) (Nat.leb (fst dw) 360360%nat)) true.
+
+(* Bounds doors: each conjunct lifts out of the conjunctive carrier
+   (carrier re-layer, the MAGICCLOSE wave; semantics conserved). *)
+Lemma rsB_boundsT_lt (dw : nat * Q) (H : rsB_boundsT dw) :
+  rsTnatLtT 0%nat (fst dw).
+Proof.
+  pose proof (rsTopen_true H) as Hb. unfold rsT_is_true in Hb.
+  apply andb_true_iff in Hb. destruct Hb as [Hb1 _].
+  apply rsTidT_of_eq. exact Hb1.
+(* GRADE: T *)
+Qed.
+
+Lemma rsB_boundsT_le (dw : nat * Q) (H : rsB_boundsT dw) :
+  rsTnatLeT (fst dw) 360360%nat.
+Proof.
+  pose proof (rsTopen_true H) as Hb. unfold rsT_is_true in Hb.
+  apply andb_true_iff in Hb. destruct Hb as [_ Hb2].
+  apply rsTidT_of_eq. exact Hb2.
+(* GRADE: T *)
+Qed.
 
 (* Entrywise bounds witness for factorialWeights, certified by
    vm_compute reduction to a nested product of units. *)
 Theorem factorialWeights_allBounds :
   rsB_allT (nat * Q) rsB_boundsT factorialWeights.
-Proof. vm_compute. repeat constructor. (* GRADE: C *) Qed.
+Proof. unfold factorialWeights. repeat constructor. (* GRADE: C *) Qed.
 
 (* Every entry dw of factorialWeights satisfies 0 < fst dw <= 360360,
    stated using Set-valued membership and order carriers. *)
@@ -134,8 +218,13 @@ Theorem factorial_weights_bounds :
     prod (rsTnatLtT 0%nat (fst dw)) (rsTnatLeT (fst dw) 360360%nat).
 Proof.
   intros dw H.
-  exact (rsB_allT_member (nat * Q) rsB_boundsT factorialWeights dw H
-           factorialWeights_allBounds).
+  split.
+  - exact (rsB_boundsT_lt dw (rsB_allT_member (nat * Q) rsB_boundsT
+                                 factorialWeights dw H
+                                 factorialWeights_allBounds)).
+  - exact (rsB_boundsT_le dw (rsB_allT_member (nat * Q) rsB_boundsT
+                                 factorialWeights dw H
+                                 factorialWeights_allBounds)).
 (* GRADE: T *)
 Qed.
 
@@ -189,8 +278,7 @@ Proof.
   induction cs as [| dw cs IH]; intro Hd; intro n.
   - vm_compute. apply id_refl.
   - destruct dw as [m w].
-    simpl in Hd.
-    destruct Hd as [Hm Hcs].
+    destruct (rsB_allDvd_consE P (m, w) cs Hd) as [Hm Hcs].
     assert (Hm' : rsTnatDvdT m P). { exact Hm. }
     rewrite floorNumerator_cons, floorNumerator_cons, floorNumerator_cons.
     apply rsT_qeqT_of.
@@ -774,31 +862,70 @@ Fixpoint rsB_rem (a s : Z) (act : list (Z * Z * Z)) : Z :=
   | cons ((d, w), nm) tl => (w * (s / d - a / d) + rsB_rem a s tl)%Z
   end.
 
-Fixpoint rsB_act_inv (a : Z) (act : list (Z * Z * Z)) : Set :=
-  match act with
-  | nil => unit
-  | cons ((d, w), nm) tl =>
-      prod (Id (0 <? d)%Z true)
-           (prod (Id (Z.eqb nm ((a / d + 1) * d)%Z) true)
-                 (rsB_act_inv a tl))
-  end.
+(* The invariant carrier of an action list at anchor a: entrywise,
+   the divisor is positive and the residue name is the next block edge,
+   conjunctively on the boolean face and carried by the real inductive
+   base rsB_allI (carrier re-layer, the MAGICCLOSE wave; semantics
+   conserved, canonical name kept). *)
+Definition rsB_act_entry_b (a : Z) (e : Z * Z * Z) : bool :=
+  andb (0 <? fst (fst e))%Z
+       (Z.eqb (snd e) ((a / fst (fst e) + 1) * fst (fst e))%Z).
+
+Definition rsB_act_inv (a : Z) (act : list (Z * Z * Z)) : Set :=
+  rsB_allI (Z * Z * Z) (fun e => Id (rsB_act_entry_b a e) true) act.
+
+Lemma rsB_act_inv_consE (a : Z) (e : Z * Z * Z) (tl : list (Z * Z * Z))
+      (H : rsB_act_inv a (cons e tl)) :
+  prod (Id (0 <? fst (fst e))%Z true)
+       (prod (Id (Z.eqb (snd e) ((a / fst (fst e) + 1) * fst (fst e))%Z) true)
+             (rsB_act_inv a tl)).
+Proof.
+  split.
+  - apply (rsB_andT_inv1 (0 <? fst (fst e))%Z
+             (Z.eqb (snd e) ((a / fst (fst e) + 1) * fst (fst e))%Z)).
+    exact (rsB_allI_headE (Z * Z * Z)
+             (fun e0 => Id (rsB_act_entry_b a e0) true) e tl H).
+  - split.
+    + apply (rsB_andT_inv2 (0 <? fst (fst e))%Z
+               (Z.eqb (snd e) ((a / fst (fst e) + 1) * fst (fst e))%Z)).
+      exact (rsB_allI_headE (Z * Z * Z)
+               (fun e0 => Id (rsB_act_entry_b a e0) true) e tl H).
+    + exact (rsB_allI_tailE (Z * Z * Z)
+               (fun e0 => Id (rsB_act_entry_b a e0) true) e tl H).
+(* GRADE: T *)
+Qed.
+
+Lemma rsB_act_inv_consI (a : Z) (e : Z * Z * Z) (tl : list (Z * Z * Z))
+      (H1 : Id (0 <? fst (fst e))%Z true)
+      (H2 : Id (Z.eqb (snd e) ((a / fst (fst e) + 1) * fst (fst e))%Z) true)
+      (H3 : rsB_act_inv a tl) : rsB_act_inv a (cons e tl).
+Proof.
+  apply (rsB_allI_cons (Z * Z * Z) (fun e0 => Id (rsB_act_entry_b a e0) true)
+           e tl (rsTandb_true H1 H2) H3).
+(* GRADE: C *)
+Qed.
+
+Lemma rsB_act_inv_nilT (a : Z) : rsB_act_inv a nil.
+Proof. exact (rsB_allI_nil (Z * Z * Z) (fun e => Id (rsB_act_entry_b a e) true)).
+(* GRADE: C *)
+Qed.
 
 Lemma rsB_init_act_inv : forall cs,
     Id (rsB_good_table cs) true -> rsB_act_inv 0%Z (rsB_init_act cs).
 Proof.
-  induction cs as [| [d w] tl IH]; intro HgT; [exact tt |].
+  induction cs as [| [d w] tl IH]; intro HgT;
+    [exact (rsB_act_inv_nilT 0%Z) |].
   assert (Hg : rsB_good_table (cons (d, w) tl) = true)
     by (apply rsT_id_eq_true; exact HgT).
   cbn [rsB_good_table fst snd] in Hg.
   apply andb_true_iff in Hg. destruct Hg as [Hdw Htl].
   apply andb_true_iff in Hdw. destruct Hdw as [Hdpos _].
-  cbn [rsB_init_act rsB_act_inv fst snd].
-  split.
-  - apply rsB_idT_of_eq_true. exact Hdpos.
-  - split.
-    + apply rsB_idT_of_eq_true. apply Z.eqb_eq.
-      apply Z.ltb_lt in Hdpos. rewrite Z.div_0_l by lia. lia.
-    + apply IH. apply rsB_idT_of_eq_true. exact Htl.
+  cbn [rsB_init_act fst snd].
+  apply rsB_act_inv_consI.
+  - cbn [fst snd]. apply rsB_idT_of_eq_true. exact Hdpos.
+  - cbn [fst snd]. apply rsB_idT_of_eq_true. apply Z.eqb_eq.
+    apply Z.ltb_lt in Hdpos. rewrite Z.div_0_l by lia. lia.
+  - apply IH. apply rsB_idT_of_eq_true. exact Htl.
 (* GRADE: T *)
 Qed.
 
@@ -897,38 +1024,58 @@ Fixpoint rsB_filt_lb (b1 : Z) (act : list (Z * Z * Z))
         rsB_filt_lb b1 tl lb' (cons (d, w, nm) acc)
   end.
 
-Lemma rsB_filt_lb_spec : forall a b1 s act lb acc,
+(* Step-equation door: the cons step of rsB_filt_lb as a rewrite
+   rule (the result-pair premise collapses through it). *)
+Lemma rsB_filt_lb_cons_eq (b1 d w nm : Z) (tl acc : list (Z * Z * Z)) (lb : Z) :
+  rsB_filt_lb b1 (cons ((d, w), nm) tl) lb acc =
+  (if Z.ltb b1 nm then rsB_filt_lb b1 tl lb acc
+   else let lb1 := (if Z.ltb w 0%Z then
+                      (if Z.ltb b1 (nm + d)%Z then (lb + w)%Z
+                       else (lb + w * (1 + Z.quot (b1 - nm) d))%Z)
+                      else lb) in
+        rsB_filt_lb b1 tl lb1 (cons (d, w, nm) acc)).
+Proof.
+  cbn [rsB_filt_lb]. destruct (Z.ltb b1 nm); reflexivity.
+(* GRADE: C *)
+Qed.
+
+(* Statement re-layer (the MAGICCLOSE wave, seat fix-balanced): the
+   let-pattern-bound conclusion type erased to __ under extraction;
+   the result pair is now quantified and pinned by an explicit
+   result equality -- semantics conserved, canonical name kept. *)
+Lemma rsB_filt_lb_spec : forall a b1 s act lb acc lb' act',
     Id (a <=? s)%Z true -> Id (s <=? b1)%Z true ->
     rsB_act_inv a act -> rsB_act_inv a acc ->
-    let '(lb', act') := rsB_filt_lb b1 act lb acc in
+    rsB_filt_lb b1 act lb acc = (lb', act') ->
     prod (rsB_act_inv a act')
          (prod (Id (rsB_rem a s act') (rsB_rem a s act + rsB_rem a s acc)%Z)
                (Id (lb' <=? lb + rsB_rem a s act)%Z true)).
 Proof.
-  intros a b1 s act. induction act as [| [[d w] nm] tl IH]; intros lb acc HasT HsbT Hinv Hacc.
-  - cbn [rsB_filt_lb rsB_rem].
+  intros a b1 s act. induction act as [| [[d w] nm] tl IH]; intros lb acc lb' act' HasT HsbT Hinv Hacc Heq.
+  - cbn [rsB_filt_lb] in Heq. inversion Heq. subst.
+    cbn [rsB_filt_lb rsB_rem].
     split; [exact Hacc | split; [match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by lia; rewrite H; apply id_refl end | apply rsB_idT_of_eq_true; apply Z.leb_le; lia]].
   - assert (Has : (a <= s)%Z) by (apply Z.leb_le, rsT_id_eq_true; exact HasT).
     assert (Hsb : (s <= b1)%Z) by (apply Z.leb_le, rsT_id_eq_true; exact HsbT).
-    cbn [rsB_act_inv] in Hinv. destruct Hinv as [HdT [HnmT Htl]].
+    destruct (rsB_act_inv_consE a ((d, w), nm) tl Hinv) as [HdT [HnmT Htl]].
     assert (Hd : (0 < d)%Z) by (apply Z.ltb_lt, rsT_id_eq_true; exact HdT).
     assert (Hnm : (nm = (a / d + 1) * d)%Z) by (apply Z.eqb_eq, rsT_id_eq_true; exact HnmT).
     cbn [rsB_filt_lb rsB_rem].
+    rewrite rsB_filt_lb_cons_eq in Heq.
     destruct (Z.ltb b1 nm) eqn:Eb.
     + apply Z.ltb_lt in Eb.
       assert (Hsd : (s / d = a / d)%Z).
       { assert (Htmp : Id (s / d)%Z (a / d)%Z).
         { apply rsB_div_eq_of_lt; [exact HdT | exact HasT | apply rsB_idT_of_eq_true; apply Z.ltb_lt; lia]. }
         destruct Htmp. reflexivity. }
-      specialize (IH lb acc HasT HsbT Htl Hacc).
-      destruct (rsB_filt_lb b1 tl lb acc) as [lb' act'].
+      specialize (IH lb acc lb' act' HasT HsbT Htl Hacc Heq).
       destruct IH as [Hi [HrT HlT]].
       assert (Hr : (rsB_rem a s act' = rsB_rem a s tl + rsB_rem a s acc)%Z) by (destruct HrT; reflexivity).
       assert (Hl : (lb' <= lb + rsB_rem a s tl)%Z) by (apply Z.leb_le, rsT_id_eq_true; exact HlT).
       split; [exact Hi | split; [match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by lia; rewrite H; apply id_refl end | apply rsB_idT_of_eq_true; apply Z.leb_le; lia]].
     + apply Z.ltb_ge in Eb.
       assert (Hacc' : rsB_act_inv a (cons (d, w, nm) acc))
-        by (cbn [rsB_act_inv]; split; [exact HdT | split; [exact HnmT | exact Hacc]]).
+        by (exact (rsB_act_inv_consI a (d, w, nm) acc HdT HnmT Hacc)).
       set (lb1 := if Z.ltb w 0%Z then
                     if Z.ltb b1 (nm + d)%Z then (lb + w)%Z
                     else (lb + w * (1 + Z.quot (b1 - nm) d))%Z
@@ -953,8 +1100,7 @@ Proof.
               destruct Htmp. reflexivity. }
             nia.
         - apply Z.ltb_ge in Ew. nia. }
-      specialize (IH lb1 (cons (d, w, nm) acc) HasT HsbT Htl Hacc').
-      destruct (rsB_filt_lb b1 tl lb1 (cons (d, w, nm) acc)) as [lb' act'].
+      specialize (IH lb1 (cons (d, w, nm) acc) lb' act' HasT HsbT Htl Hacc' Heq).
       destruct IH as [Hi [HrT HlT]].
       assert (Hr : (rsB_rem a s act' = rsB_rem a s tl + rsB_rem a s (cons (d, w, nm) acc))%Z)
         by (destruct HrT; reflexivity).
@@ -978,22 +1124,41 @@ Fixpoint rsB_adv (mid : Z) (act : list (Z * Z * Z))
         rsB_adv mid tl (base + w * k)%Z (cons (d, w, (nm + k * d)%Z) acc)
   end.
 
-Lemma rsB_adv_spec : forall a mid s act base acc,
+(* Step-equation door: the cons step of rsB_adv as a rewrite rule. *)
+Lemma rsB_adv_cons_eq (mid d w nm : Z) (tl acc : list (Z * Z * Z)) (base : Z) :
+  rsB_adv mid (cons ((d, w), nm) tl) base acc =
+  (if Z.ltb mid nm then rsB_adv mid tl base (cons (d, w, nm) acc)
+   else if Z.ltb mid (nm + d)%Z then rsB_adv mid tl (base + w)%Z
+                                    (cons (d, w, (nm + d)%Z) acc)
+   else let k := (1 + Z.quot (mid - nm) d)%Z in
+        rsB_adv mid tl (base + w * k)%Z (cons (d, w, (nm + k * d)%Z) acc)).
+Proof.
+  cbn [rsB_adv]. destruct (Z.ltb mid nm); destruct (Z.ltb mid (nm + d)%Z);
+    reflexivity.
+(* GRADE: C *)
+Qed.
+
+(* Statement re-layer (the MAGICCLOSE wave, seat fix-balanced): as in
+   rsB_filt_lb_spec -- explicit result-pair equality premise replaces
+   the let-pattern-bound conclusion; semantics conserved. *)
+Lemma rsB_adv_spec : forall a mid s act base acc base' act',
     Id (a <=? mid)%Z true -> Id (mid <=? s)%Z true ->
     rsB_act_inv a act -> rsB_act_inv mid acc ->
-    let '(base', act') := rsB_adv mid act base acc in
+    rsB_adv mid act base acc = (base', act') ->
     prod (rsB_act_inv mid act')
          (Id (base' + rsB_rem mid s act')%Z
              (base + rsB_rem a s act + rsB_rem mid s acc)%Z).
 Proof.
-  intros a mid s act. induction act as [| [[d w] nm] tl IH]; intros base acc HamT HmsT Hinv Hacc.
-  - cbn [rsB_adv rsB_rem]. split; [exact Hacc | match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by lia; rewrite H; apply id_refl end].
+  intros a mid s act. induction act as [| [[d w] nm] tl IH]; intros base acc base' act' HamT HmsT Hinv Hacc Heq.
+  - cbn [rsB_adv] in Heq. inversion Heq. subst.
+    cbn [rsB_adv rsB_rem]. split; [exact Hacc | match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by lia; rewrite H; apply id_refl end].
   - assert (Ham : (a <= mid)%Z) by (apply Z.leb_le, rsT_id_eq_true; exact HamT).
     assert (Hms : (mid <= s)%Z) by (apply Z.leb_le, rsT_id_eq_true; exact HmsT).
-    cbn [rsB_act_inv] in Hinv. destruct Hinv as [HdT [HnmT Htl]].
+    destruct (rsB_act_inv_consE a ((d, w), nm) tl Hinv) as [HdT [HnmT Htl]].
     assert (Hd : (0 < d)%Z) by (apply Z.ltb_lt, rsT_id_eq_true; exact HdT).
     assert (Hnm : (nm = (a / d + 1) * d)%Z) by (apply Z.eqb_eq, rsT_id_eq_true; exact HnmT).
     cbn [rsB_adv rsB_rem].
+    rewrite rsB_adv_cons_eq in Heq.
     destruct (Z.ltb mid nm) eqn:Em1.
     + apply Z.ltb_lt in Em1.
       assert (Hmd : (mid / d = a / d)%Z).
@@ -1001,11 +1166,10 @@ Proof.
         { apply rsB_div_eq_of_lt; [exact HdT | exact HamT | apply rsB_idT_of_eq_true; apply Z.ltb_lt; lia]. }
         destruct Htmp. reflexivity. }
       assert (Hacc' : rsB_act_inv mid (cons (d, w, nm) acc)).
-      { cbn [rsB_act_inv]. split; [exact HdT | split; [apply rsB_idT_of_eq_true; apply Z.eqb_eq; lia | exact Hacc]]. }
-      specialize (IH base (cons (d, w, nm) acc) HamT HmsT Htl Hacc').
-      destruct (rsB_adv mid tl base (cons (d, w, nm) acc)) as [b' a'].
+      { apply rsB_act_inv_consI; [exact HdT | apply rsB_idT_of_eq_true; apply Z.eqb_eq; cbn [fst snd]; lia | exact Hacc]. }
+      specialize (IH base (cons (d, w, nm) acc) base' act' HamT HmsT Htl Hacc' Heq).
       destruct IH as [Hi HrT].
-      assert (Hr : (b' + rsB_rem mid s a' = base + rsB_rem a s tl + rsB_rem mid s (cons (d, w, nm) acc))%Z)
+      assert (Hr : (base' + rsB_rem mid s act' = base + rsB_rem a s tl + rsB_rem mid s (cons (d, w, nm) acc))%Z)
         by (destruct HrT; reflexivity).
       cbn [rsB_rem] in Hr. split; [exact Hi | match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by lia; rewrite H; apply id_refl end].
     + apply Z.ltb_ge in Em1.
@@ -1019,11 +1183,10 @@ Proof.
             apply rsB_div_le_of_lt; [exact HdT | apply rsB_idT_of_eq_true; apply Z.ltb_lt; lia]. }
           lia. }
         assert (Hacc' : rsB_act_inv mid (cons (d, w, (nm + d)%Z) acc)).
-        { cbn [rsB_act_inv]. split; [exact HdT | split; [apply rsB_idT_of_eq_true; apply Z.eqb_eq; lia | exact Hacc]]. }
-        specialize (IH (base + w)%Z (cons (d, w, (nm + d)%Z) acc) HamT HmsT Htl Hacc').
-        destruct (rsB_adv mid tl (base + w)%Z (cons (d, w, (nm + d)%Z) acc)) as [b' a'].
+        { apply rsB_act_inv_consI; [exact HdT | apply rsB_idT_of_eq_true; apply Z.eqb_eq; cbn [fst snd]; lia | exact Hacc]. }
+        specialize (IH (base + w)%Z (cons (d, w, (nm + d)%Z) acc) base' act' HamT HmsT Htl Hacc' Heq).
         destruct IH as [Hi HrT].
-        assert (Hr : (b' + rsB_rem mid s a' = (base + w)%Z + rsB_rem a s tl + rsB_rem mid s (cons (d, w, (nm + d)%Z) acc))%Z)
+        assert (Hr : (base' + rsB_rem mid s act' = (base + w)%Z + rsB_rem a s tl + rsB_rem mid s (cons (d, w, (nm + d)%Z) acc))%Z)
           by (destruct HrT; reflexivity).
         cbn [rsB_rem] in Hr. split; [exact Hi | match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by nia; rewrite H; apply id_refl end].
       * apply Z.ltb_ge in Em2.
@@ -1037,11 +1200,10 @@ Proof.
           lia. }
         assert (Hnm' : (nm + k * d = (mid / d + 1) * d)%Z) by nia.
         assert (Hacc' : rsB_act_inv mid (cons (d, w, (nm + k * d)%Z) acc)).
-        { cbn [rsB_act_inv]. split; [exact HdT | split; [apply rsB_idT_of_eq_true; apply Z.eqb_eq; exact Hnm' | exact Hacc]]. }
-        specialize (IH (base + w * k)%Z (cons (d, w, (nm + k * d)%Z) acc) HamT HmsT Htl Hacc').
-        destruct (rsB_adv mid tl (base + w * k)%Z (cons (d, w, (nm + k * d)%Z) acc)) as [b' a'].
+        { apply rsB_act_inv_consI; [exact HdT | apply rsB_idT_of_eq_true; apply Z.eqb_eq; cbn [fst snd]; exact Hnm' | exact Hacc]. }
+        specialize (IH (base + w * k)%Z (cons (d, w, (nm + k * d)%Z) acc) base' act' HamT HmsT Htl Hacc' Heq).
         destruct IH as [Hi HrT].
-        assert (Hr : (b' + rsB_rem mid s a' = (base + w * k)%Z + rsB_rem a s tl + rsB_rem mid s (cons (d, w, (nm + k * d)%Z) acc))%Z)
+        assert (Hr : (base' + rsB_rem mid s act' = (base + w * k)%Z + rsB_rem a s tl + rsB_rem mid s (cons (d, w, (nm + k * d)%Z) acc))%Z)
           by (destruct HrT; reflexivity).
         cbn [rsB_rem] in Hr. split; [exact Hi | match goal with |- Id ?x ?y => let H := fresh in assert (H : x = y) by nia; rewrite H; apply id_refl end].
 (* GRADE: T *)
@@ -1093,8 +1255,9 @@ Proof.
     + apply Z.leb_gt in Elen.
       set (b1 := (a + len - 1)%Z) in *.
       assert (HsbT : Id (s <=? b1)%Z true) by (apply rsB_idT_of_eq_true; apply Z.leb_le; lia).
-      pose proof (rsB_filt_lb_spec a b1 s act base nil HasT HsbT Hinv tt) as Hfl.
-      destruct (rsB_filt_lb b1 act base nil) as [lb act1].
+      destruct (rsB_filt_lb b1 act base nil) as [lb act1] eqn:Efl.
+      pose proof (rsB_filt_lb_spec a b1 s act base nil lb act1 HasT HsbT Hinv
+                    (rsB_act_inv_nilT a) Efl) as Hfl.
       destruct Hfl as [Hinv1 [Hrem1T Hlb1T]].
       assert (Hrem1 : (rsB_rem a s act1 = rsB_rem a s act + rsB_rem a s nil)%Z)
         by (destruct Hrem1T; reflexivity).
@@ -1135,8 +1298,9 @@ Proof.
               apply rsB_idT_of_eq_true. apply Z.leb_le. lia.
            ++ assert (HamT : Id (a <=? mid)%Z true) by (apply rsB_idT_of_eq_true; apply Z.leb_le; lia).
               assert (HmsT : Id (mid <=? s)%Z true) by (apply rsB_idT_of_eq_true; apply Z.leb_le; lia).
-              pose proof (rsB_adv_spec a mid s act1 base nil HamT HmsT Hinv1 tt) as Hadv.
-              destruct (rsB_adv mid act1 base nil) as [rbase ract].
+              destruct (rsB_adv mid act1 base nil) as [rbase ract] eqn:Eadv.
+              pose proof (rsB_adv_spec a mid s act1 base nil rbase ract
+                            HamT HmsT Hinv1 (rsB_act_inv_nilT mid) Eadv) as Hadv.
               destruct Hadv as [Hinv2 Hrem2T].
               assert (Hrem2 : (rbase + rsB_rem mid s ract = base + rsB_rem a s act1 + rsB_rem mid s nil)%Z)
                 by (destruct Hrem2T; reflexivity).

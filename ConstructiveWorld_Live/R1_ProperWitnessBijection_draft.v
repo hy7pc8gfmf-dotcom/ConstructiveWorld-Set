@@ -146,12 +146,22 @@ Fixpoint msortQ (l : list Q) : list Q :=
   | x :: r => insertQ x (msortQ r)
   end.
 
-Fixpoint listQ_es (l1 l2 : list Q) : Set :=
-  match l1, l2 with
-  | nil, nil => BoolEq true true
-  | x :: r1, y :: r2 => prodS (QeqS x y) (listQ_es r1 r2)
-  | _, _ => Empty_set
-  end.
+(* Deviation note (carrier layer change, canonical name kept): this list    *)
+(* agreement carrier is recast from a value-matched fixpoint to an indexed  *)
+(* inductive family over the two point lists. The agreement predicate face  *)
+(* is conserved: the family is inhabited exactly when the two sorted lists  *)
+(* agree elementwise up to Qeq, pairing the same QeqS data with the same    *)
+(* prodS-shaped cons step and the same empty agreement at equal nil lists.  *)
+(* The recast lets the extracted face render a direct variant type whose    *)
+(* constructors inhabit it without an Obj.magic cast; a value-matched       *)
+(* fixpoint carrier cannot be so rendered (an A/B extraction probe over     *)
+(* both shapes pins this). The witness constructor names lqes_nil and       *)
+(* lqes_cons are new internal names; the carrier name listQ_es and every    *)
+(* statement face above are unchanged.                                      *)
+Inductive listQ_es : list Q -> list Q -> Set :=
+| lqes_nil : listQ_es nil nil
+| lqes_cons : forall (x y : Q) (r1 r2 : list Q),
+    QeqS x y -> listQ_es r1 r2 -> listQ_es (x :: r1) (y :: r2).
 
 (* Multiset equality of two orbit point lists: sorted lists agree          *)
 (* elementwise up to Qeq. Pure Set carrier, computable by vm_compute.      *)
@@ -399,23 +409,28 @@ Proof.
   assert (Hpv : 0 <= T * (v / T)) by (apply Z.mul_nonneg_nonneg; lia).
   assert (Hj1 : Z.of_nat (Z.to_nat (u / T)) = u / T) by (apply Z2Nat.id; lia).
   assert (Hj2 : Z.of_nat (Z.to_nat (v / T)) = v / T) by (apply Z2Nat.id; lia).
-  (* both residues collapse to 16^(the shared window residue) modulo m *)
-  unfold pow16mod.
-  rewrite (Z.max_l u 0) by lia.
-  rewrite (Z.max_l v 0) by lia.
+  (* Deviation note (proof-face cure, statement unchanged): the collapse   *)
+  (* chain below rides the erased equality face and the Set conclusion     *)
+  (* lands through the extraction-clean boolean bridge, so the extracted   *)
+  (* val carries the direct reflection witness with no Obj.magic cast.     *)
   assert (Hdmu : u = T * (u / T) + u mod T) by (apply Z.div_mod; lia).
   assert (Hdmv : v = T * (v / T) + v mod T) by (apply Z.div_mod; lia).
-  rewrite Hdmu at 1. rewrite Hdmv at 1.
-  rewrite Z.pow_add_r by lia.
-  rewrite (Z.pow_add_r 16 (T * (v / T)) (v mod T) Hpv Hvr).
-  rewrite <- Hmod.
-  rewrite <- (Z.mul_mod_idemp_l (Z.pow 16 (T * (u / T)))
-                                (Z.pow 16 (u mod T)) m Hne).
-  rewrite <- (Z.mul_mod_idemp_l (Z.pow 16 (T * (v / T)))
-                                (Z.pow 16 (u mod T)) m Hne).
-  rewrite <- Hj1. rewrite (Hone (Z.to_nat (u / T))).
-  rewrite <- Hj2. rewrite (Hone (Z.to_nat (v / T))).
-  rewrite Z.eqb_refl. apply booleq_refl.
+  assert (Hfin : pow16mod u m = pow16mod v m).
+  { unfold pow16mod.
+    rewrite (Z.max_l u 0) by lia.
+    rewrite (Z.max_l v 0) by lia.
+    rewrite Hdmu at 1. rewrite Hdmv at 1.
+    rewrite Z.pow_add_r by lia.
+    rewrite (Z.pow_add_r 16 (T * (v / T)) (v mod T) Hpv Hvr).
+    rewrite <- Hmod.
+    rewrite <- (Z.mul_mod_idemp_l (Z.pow 16 (T * (u / T)))
+                                  (Z.pow 16 (u mod T)) m Hne).
+    rewrite <- (Z.mul_mod_idemp_l (Z.pow 16 (T * (v / T)))
+                                  (Z.pow 16 (u mod T)) m Hne).
+    rewrite <- Hj1. rewrite (Hone (Z.to_nat (u / T))).
+    rewrite <- Hj2. rewrite (Hone (Z.to_nat (v / T))).
+    reflexivity. }
+  exact (zeq_boolS _ _ Hfin).
 Qed.
 
 (* Fast oracle for the order scan: one modular multiply per step instead of *)
@@ -688,7 +703,7 @@ Lemma sorted_count_det : forall l1 l2 : list Q,
 Proof.
   induction l1 as [|a r1 IHr1]; intros l2 H1 H2 Hc.
   - destruct l2 as [|b r2].
-    + exact (booleq_refl true).
+    + apply lqes_nil.
     + exfalso. specialize (Hc b). simpl in Hc.
       rewrite Qeq_bool_refl in Hc. simpl in Hc. lia.
   - destruct l2 as [|b r2].
@@ -732,7 +747,7 @@ Proof.
               - reflexivity. }
             rewrite Qeq_bool_refl in Hc. rewrite Hbab in Hc. rewrite Hz0 in Hc.
             simpl in Hc. lia. }
-      simpl. apply pairS.
+      apply lqes_cons.
       * apply qeq_boolS. exact Hab.
       * apply (IHr1 r2 Hsrt1 Hsrt2).
         intros x0.
