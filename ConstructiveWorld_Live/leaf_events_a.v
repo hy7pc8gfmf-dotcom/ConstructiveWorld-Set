@@ -23,6 +23,7 @@
 From Stdlib Require Import NArith ZArith QArith List.
 
 Require Export leaf_splits_d.
+Require Export cwb_rs_weighted.
 (* events chunk 1 of 5: prime-power events (q, p) with the      *)
 (* per-prime grid bounds cu = ceil(2^40 * logp_ub p) and         *)
 (* cl = floor(2^40 * logp_lb p) at the fixed scale 2^40.          *)

@@ -9,6 +9,7 @@
 From Stdlib Require Import NArith ZArith QArith List.
 
 Require Export leaf_wall.
+Require Export cwb_rs_weighted.
 (* the prime list up to 2416, regenerated as a literal. *)
 Definition primes_2416 : list N :=
     (2 : N) :: (3 : N) :: (5 : N) :: (7 : N) :: (11 : N) :: (13 : N) :: (17 : N) :: (19 : N) :: (23 : N) :: (29 : N) ::

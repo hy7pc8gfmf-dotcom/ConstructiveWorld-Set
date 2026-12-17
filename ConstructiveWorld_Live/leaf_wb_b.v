@@ -10,6 +10,7 @@ From Stdlib Require Import NArith ZArith QArith List.
 
 Require Export leaf_wall.
 Require Export leaf_wb_a.
+Require Export cwb_rs_weighted.
 Definition cp89_data_wbsums_b : list (N * N) :=
     ((664 : N), (387947173307183 : N)) :: ((665 : N), (380355319549309 : N)) :: ((666 : N), (380355319549309 : N)) :: ((667 : N), (380355319549309 : N)) ::
     ((668 : N), (380355319549309 : N)) :: ((669 : N), (380355319549309 : N)) :: ((670 : N), (380355319549309 : N)) :: ((671 : N), (380355319549309 : N)) ::
