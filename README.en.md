@@ -1,6 +1,7 @@
 # ConstructiveWorld: Constructive Mathematics Library (Rocq/Coq)
 
 [![Coq CI](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml/badge.svg?branch=main)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml)
+[![Rocq 9.3 coqchk certified](https://img.shields.io/badge/Rocq%209.3%20coqchk-certified-brightgreen)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/runs/50208169323)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 This repository is the constructive mathematics library accompanying the paper "Constructive three representations of π": the whole library states its existential conclusions with explicit `sigT` witnesses at the `Set` layer, introduces no axioms, and is extractable end to end. Chinese version: [README.md](README.md).
@@ -34,7 +35,7 @@ This repository is the constructive mathematics library accompanying the paper "
 | Item | Value |
 |---|---|
 | Library version | `f4dcb41` (`main` branch, committed 2026-11-21, measured 2026-11-22) |
-| CI certification | most recent settled green run **#293** (2026-11-11 · Windows + macOS dual-track all-step green · `COQCHK_ALL_PASS` · gate2 CLEAN, 0 axioms): certification conclusions follow the Actions page's current state (the Actions page is the sole source of current truth), and no green beyond it is claimed. This snapshot was recorded on 2026-11-11; the 2026-11-22 revision could not re-verify it from the local tree. The green face previously recorded in this table ended at run #55 (head `5293f1b`, 2026-10-29); the run states between #55 and #293 are not itemized in this table |
+| CI certification | most recent settled green run **#83** (run id 50208169323, 2026-12-18 · head `15dc863` · Windows certification track 19/19 steps green: gate1/4/6 pre-guards + cold full-tree build (order topology, thermal-guarded) + gate7 extraction + gate5 vo-binary quarantine + whole-tree `coqchk` kernel recheck (K-lane parallel) + gate2 axiom sentinel CLEAN; the macOS observation track is a skipped lane this wave). Certification conclusions follow the Actions page's current state (the Actions page is the sole source of current truth), and no green beyond it is claimed. Snapshot recorded 2026-12-18; the previously recorded green face ended at run #293 (2026-11-11 snapshot); runs in between are not itemized |
 | Axiom audit | convention requirement: a whole-library `coqchk -o` recheck must yield `Axioms: <none>`. The most recent settled green run recorded here is #293 (2026-11-11): gate2 CLEAN, 0 axioms; audit conclusions follow the Actions page's current state, and none beyond it is claimed in advance |
 | Registration order | `order.txt`, 604 rows, no blank lines, covering 595 unique registered files (9 files carry two rows each; `#R0`–`#R232`; measured 2026-11-22) |
 | License | Apache-2.0 (see `LICENSE`) |
