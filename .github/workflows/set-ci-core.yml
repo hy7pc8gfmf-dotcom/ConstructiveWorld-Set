@@ -463,22 +463,17 @@ jobs:
             --tree ConstructiveWorld_Live \
             --order ConstructiveWorld_Live/order.txt \
             --json vo_harvest_manifest.json
-      - name: Upload vo trust cache (cross-machine sync, tolerant retry x5)
+      - name: Upload vo trust cache (cross-machine sync)
         if: always()
         continue-on-error: true
-        shell: bash
-        run: |
-          tar czf vo-trust-cache.tar.gz -C ConstructiveWorld_Live .
-          for attempt in 1 2 3 4 5; do
-            echo "::group::Upload attempt $attempt/5"
-            gh api "repos/${{ github.repository }}/actions/artifacts"               --method POST               --field name="vo-trust-cache-set-windows"               --field workflow_run_id="${{ github.run_id }}"               -F files=@vo-trust-cache.tar.gz && {
-              echo "UPLOAD-SUCCESS attempt=$attempt"; echo "::endgroup::"; exit 0; }
-            echo "attempt $attempt failed - deep window, retry in 180s"
-            sleep 180
-            echo "::endgroup::"
-          done
-          echo "UPLOAD-EXHAUSTED all 5 attempts - certification unaffected"
-          exit 1
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows
+          if-no-files-found: ignore
+          path: |
+            ConstructiveWorld_Live/*.vo
+            ConstructiveWorld_Live/*.vobuild.md5
+            vo_harvest_manifest.json
 
       # 闸② Axioms 段哨兵：块状态机解析（禁裸 grep——裸 -i error 假配 84 行／-i axiom
       # 假配 2213 行，E422/AX-MATRIX 实证；状态机段外假匹配结构性不可能）。
@@ -503,21 +498,16 @@ jobs:
           python scripts/gates/gate2_axioms_parser.py \
             ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
 
-      - name: Upload coqchk logs (tolerant retry x3)
+      - name: Upload coqchk logs
         if: always()
         continue-on-error: true
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            echo "::group::Upload coqchk logs attempt $attempt/3"
-            gh api "repos/${{ github.repository }}/actions/artifacts"               --method POST               --field name="coqchk-logs"               --field workflow_run_id="${{ github.run_id }}"               -F files=@ConstructiveWorld_Live/_chk_all.log && {
-              echo "UPLOAD-SUCCESS attempt=$attempt"; echo "::endgroup::"; exit 0; }
-            echo "attempt $attempt failed - retry in 60s"
-            sleep 60
-            echo "::endgroup::"
-          done
-          echo "UPLOAD-EXHAUSTED all 3 attempts"
-          exit 1
+        uses: actions/upload-artifact@v7
+        with:
+          name: coqchk-logs
+          path: |
+            ConstructiveWorld_Live/_chk_all.log
+            gate4_report.json
+            gate2_verdict.json
           # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
           # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
           # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
