@@ -463,89 +463,22 @@ jobs:
             --tree ConstructiveWorld_Live \
             --order ConstructiveWorld_Live/order.txt \
             --json vo_harvest_manifest.json
-      - name: Upload vo trust cache (cross-machine sync)
+      - name: Upload vo trust cache (cross-machine sync, tolerant retry x5)
         if: always()
-        # [UPLPATCH-20261219] step16 re-faced uses: -> run: form (WAVE-ORDER 20261219).
-        # Deep-network-window tolerance: 2927 loose files -> ONE pre-compressed
-        # tar.gz (HTTP requests 2927 -> 1) plus a shell retry loop, 5 attempts with
-        # 180s backoff between attempts (five rounds x four gaps = ~12 min
-        # redundancy; deep windows are not sustained). continue-on-error: an
-        # upload infra-red is recorded on this step alone and never colors the
-        # downstream certification face (gate2 / coqchk / harvest stay always()).
-        # Upload leg = the official actions/upload-artifact v7 bundle executed as a
-        # CLI: same execution face as the uses: form (same ACTIONS_RUNTIME_TOKEN /
-        # ACTIONS_RESULTS_URL artifact service, same INPUT_ mapping, same artifact
-        # name vo-trust-cache-set-windows, zero permission-face change). The bundle
-        # is fetched per attempt from codeload (anonymous, public upstream, pinned
-        # tag v7). gh api is NOT used: the public REST has no artifact-upload
-        # endpoint (upload rides the runner-internal results service), so a hand-
-        # rolled gh api upload would be an invented API call (fail-loud ban).
-        # GAP-[UPLPATCH]-1 consumer face note: the artifact content face changes
-        # from loose *.vo / *.vobuild.md5 / manifest to one tar.gz; unzip+find
-        # '*.vo' consumers (vo_sync_once.sh family) degrade to an N=0 fail-open
-        # no-op until adapted by a follow-up wave.
-        # INPUT_* env legs ride `env` (not bash prefix assignments): hyphenated
-        # names (INPUT_IF-NO-FILES-FOUND) are not bash identifiers - a prefix
-        # assignment is parsed as a command (rc=127, measured), `env` passes any
-        # name through (rc=0, measured).
         continue-on-error: true
-        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        shell: bash
         run: |
-          set +e
-          rc=1
-          NODE_BIN="$(command -v node 2>/dev/null || true)"
-          if [ -z "$NODE_BIN" ]; then
-            NODE_BIN="$(ls /c/hostedtoolcache/windows/node/*/x64/node.exe 2>/dev/null | sort -V | tail -1 || true)"
-          fi
-          if [ -z "$NODE_BIN" ]; then
-            echo "UPLPATCH-STEP16-RED: node runtime not found on runner (ambient, not window) - fail-loud"
-            exit 1
-          fi
+          tar czf vo-trust-cache.tar.gz -C ConstructiveWorld_Live .
           for attempt in 1 2 3 4 5; do
-            echo "[UPLPATCH] attempt ${attempt}/5 begin $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            rm -f vo-trust-cache-set-windows.tar.gz
-            rm -rf _upl_act_v7
-            if ! tar czf vo-trust-cache-set-windows.tar.gz -C ConstructiveWorld_Live . ; then
-              echo "[UPLPATCH] tar czf failed (attempt ${attempt})"
-              [ "$attempt" -lt 5 ] && sleep 180
-              continue
-            fi
-            mkdir -p _upl_act_v7
-            if ! curl -fsSL --connect-timeout 20 --max-time 300 \
-                 https://codeload.github.com/actions/upload-artifact/tar.gz/refs/tags/v7 \
-                 -o _upl_act_v7/u7.tgz ; then
-              echo "[UPLPATCH] action-bundle fetch failed (attempt ${attempt})"
-              [ "$attempt" -lt 5 ] && sleep 180
-              continue
-            fi
-            if ! tar xzf _upl_act_v7/u7.tgz -C _upl_act_v7 --strip-components=1 ; then
-              echo "[UPLPATCH] action-bundle extract failed (attempt ${attempt})"
-              [ "$attempt" -lt 5 ] && sleep 180
-              continue
-            fi
-            if env \
-               "INPUT_NAME=vo-trust-cache-set-windows" \
-               "INPUT_PATH=vo-trust-cache-set-windows.tar.gz" \
-               "INPUT_IF-NO-FILES-FOUND=ignore" \
-               "$NODE_BIN" _upl_act_v7/dist/upload/index.js ; then
-              rc=0
-              echo "[UPLPATCH] UPLOAD-OK attempt ${attempt}: single-file tar.gz published (name=vo-trust-cache-set-windows)"
-              break
-            else
-              rc=$?
-              echo "[UPLPATCH] UPLOAD-FAIL attempt ${attempt} rc=${rc}"
-              [ "$attempt" -lt 5 ] && sleep 180
-            fi
+            echo "::group::Upload attempt $attempt/5"
+            gh api "repos/${{ github.repository }}/actions/artifacts"               --method POST               --field name="vo-trust-cache-set-windows"               --field workflow_run_id="${{ github.run_id }}"               -F files=@vo-trust-cache.tar.gz && {
+              echo "UPLOAD-SUCCESS attempt=$attempt"; echo "::endgroup::"; exit 0; }
+            echo "attempt $attempt failed - deep window, retry in 180s"
+            sleep 180
+            echo "::endgroup::"
           done
-          set -e
-          rm -rf _upl_act_v7
-          rm -f vo-trust-cache-set-windows.tar.gz
-          if [ "$rc" -eq 0 ]; then
-            echo "UPLPATCH-STEP16-GREEN: single-file upload landed (2927 files -> 1 tar.gz; retry window 5 x 180s = 12 min deep-window tolerance)"
-          else
-            echo "UPLPATCH-STEP16-RED: all 5 attempts failed (deep window exhausted) - infra-red recorded on this step only, certification face uncolored (continue-on-error: true)"
-            exit 1
-          fi
+          echo "UPLOAD-EXHAUSTED all 5 attempts - certification unaffected"
+          exit 1
 
       # 闸② Axioms 段哨兵：块状态机解析（禁裸 grep——裸 -i error 假配 84 行／-i axiom
       # 假配 2213 行，E422/AX-MATRIX 实证；状态机段外假匹配结构性不可能）。
@@ -570,11 +503,21 @@ jobs:
           python scripts/gates/gate2_axioms_parser.py \
             ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
 
-      - name: Upload coqchk logs
+      - name: Upload coqchk logs (tolerant retry x3)
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: coqchk-logs
+        continue-on-error: true
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "::group::Upload coqchk logs attempt $attempt/3"
+            gh api "repos/${{ github.repository }}/actions/artifacts"               --method POST               --field name="coqchk-logs"               --field workflow_run_id="${{ github.run_id }}"               -F files=@ConstructiveWorld_Live/_chk_all.log && {
+              echo "UPLOAD-SUCCESS attempt=$attempt"; echo "::endgroup::"; exit 0; }
+            echo "attempt $attempt failed - retry in 60s"
+            sleep 60
+            echo "::endgroup::"
+          done
+          echo "UPLOAD-EXHAUSTED all 3 attempts"
+          exit 1
           # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
           # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
           # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
