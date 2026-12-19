@@ -358,6 +358,7 @@ jobs:
             --timeout 1800 \
             --gate --baseline scripts/gates/gate7_extract_baseline.json \
             --extraction-dir extraction/ \
+            --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
 
       # gate7 extraction products (wave G7FP-20261219): --extraction-dir lands
@@ -376,6 +377,7 @@ jobs:
           path: |
             extraction/modules/**
             extraction/rounds/**
+            extraction/gate7_extract_baseline.next.json
 
       # S7/PA4+PB6：全树模块计数自动化——六维计数三口径分列（注册面/侧树顶层/沙箱）；
       # record-only，缺席口径不红屏（非硬闸，保持原样）。
@@ -487,6 +489,18 @@ jobs:
       - name: Upload vo trust cache (cross-machine sync)
         if: always()
         continue-on-error: true
+        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
+        # intermittently dies at the CreateArtifact first hop (run 50468934167:
+        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
+        # attempt 2 succeeded). These are the artifact client's official knobs
+        # (actions/toolkit packages/artifact config.ts): wider built-in retry
+        # breadth with a 60s backoff ceiling bridges short reachability windows
+        # in-run, and upload concurrency 10 is the maintainers' own setting for
+        # intermittent upload failures (upload-artifact issues #642 #527 #623).
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
           name: vo-trust-cache-set-windows
@@ -522,6 +536,18 @@ jobs:
       - name: Upload coqchk logs
         if: always()
         continue-on-error: true
+        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
+        # intermittently dies at the CreateArtifact first hop (run 50468934167:
+        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
+        # attempt 2 succeeded). These are the artifact client's official knobs
+        # (actions/toolkit packages/artifact config.ts): wider built-in retry
+        # breadth with a 60s backoff ceiling bridges short reachability windows
+        # in-run, and upload concurrency 10 is the maintainers' own setting for
+        # intermittent upload failures (upload-artifact issues #642 #527 #623).
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
           name: coqchk-logs
@@ -701,6 +727,7 @@ jobs:
             --workdir _gate7_work_mac \
             --gate --baseline scripts/gates/gate7_extract_baseline.json \
             --extraction-dir extraction/ \
+            --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
 
       # gate7 extraction products (mac lane): same face as the windows step;
@@ -715,6 +742,7 @@ jobs:
           path: |
             extraction/modules/**
             extraction/rounds/**
+            extraction/gate7_extract_baseline.next.json
 
       - name: gate5 vo-binary quarantine (pre-coqchk, token+digest, control-calibrated)
         if: always()
