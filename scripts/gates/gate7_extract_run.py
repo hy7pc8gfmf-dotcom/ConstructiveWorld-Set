@@ -78,10 +78,40 @@ v3 tool-fault patch (20261105, worktree chore/gate7-tool-and-constraints):
     Extraction` commands is NOT implemented on purpose: per-command output
     reset (single-command rule, top of this docstring) makes multi-command
     drivers silently keep only the last command's files.
+
+v4 fingerprint-skip + product-archive patch (20261219, A+B ruling):
+  - Causal law: every judged quantity (magic counts, name presence, driver
+    rc) is a function of (transitive vo closure, driver-minting code, coqc
+    build).  If none of those changed, a re-extraction would produce the
+    byte-identical .ml/.mli -- so re-running it is pure waste.  Each module
+    gets closure_fp = sha256(GATE_VER | dep-closure vo sha256s), computed
+    from a coqdep-built adjacency (the SAME loadpath resolution the driver
+    compile uses, not a lexical guess).  Baseline hit -> SKIP: the judged
+    record is copied from the baseline verbatim and printed as
+    `SKIP closure-fp hit`; miss -> cold extraction + fp backfill.
+  - Guardrails: (a) fp mixes GATE_VER -- any change to the gate's judging
+    semantics must bump it, invalidating every fp at once (a mere additive
+    tool change must NOT bump it); (b) any coqdep resolution warning
+    ("not been found" / ambiguous) sets coqdep_clean=False and NO module
+    skips that round (conservative full re-extraction); (c) a missing .vo
+    anywhere in the closure -> fp=None -> cold extraction.  First furnace
+    after deployment: the committed baseline has no closure_fp fields, so
+    every module cold-extracts (same cost as today) and --baseline-out
+    mints the fp ledger; from the second furnace onward only changed
+    pieces pay.  RED rounds must not promote --baseline-out (fp must be
+    minted in the same furnace as its judgment -- same-source law).
+  - Product archive (face B): --extraction-dir D archives each cold
+    .ml/.mli to D/modules/<mod>.{ml,mli} plus a per-round summary
+    D/rounds/<ts>-gate7.json (skip/cold lists, backfill-needed for SKIP
+    modules whose archived product is missing).  SKIP modules do not
+    rewrite their archived products (git sees zero diff for unchanged
+    pieces; only increments land).
 """
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -92,6 +122,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gate6_statement_census import census_file, strip_comments, sentences  # noqa: E402
 
 DEFAULT_COQC = r"C:/Rocq-Platform~9.1~2026.01/bin/coqc.exe"
+
+# v4: judging-semantics version mixed into every closure_fp.  Bump on ANY
+# change to how the gate judges (name capture, magic counting, driver minting,
+# exclusion rules) -- that invalidates every fp in one stroke.  Purely
+# additive features (this fp-skip itself, archival, report fields) must NOT
+# bump it.  Minted "g7fp1" at v4 birth; the committed baseline carries no
+# fp fields, so furnace 1 after deployment is a full cold re-extraction that
+# mints the ledger (same cost as the pre-v4 status quo).
+GATE_VER = "g7fp1"
 
 # v2 face 1 -- keywords excluded from the captured statement NAME set.
 # Rationale (corrected per independent review 20261029): this tree proves a
@@ -215,6 +254,98 @@ def mangle_candidates(name):
     return c
 
 
+def dep_adj_coqdep(tree, modules, coqc):
+    """v4: build the whole-tree import adjacency with coqdep itself -- the
+    same loadpath resolution a driver compile performs, so the closure fed
+    into the fingerprint is exactly the set of .vo files a re-extraction
+    would read.  coqdep is invoked in batches (Windows CreateProcess caps a
+    single command line near 32K chars; ~1600 modules exceed it).  Returns
+    (adjacency, clean): clean=False when any resolution warning appears
+    ("has not been found", ambiguous matches) -- the caller then skips
+    NOTHING that round (conservative full re-extraction).
+    v4.1 (G7FP-20261219 final verification): the coqdep scan covers the
+    WHOLE tree .v set, not just the order-file members (the `modules`
+    argument stays for call-site compatibility).  An order-scoped scan
+    truncates transitive closures whenever a tree dependency sits outside
+    the scanned set (verified live: UpReqSqrt3Irrational closed over 7 vos
+    under a 3-module order vs 11 under the full order), and a truncated
+    closure mints a fingerprint that misses a real dependency -- a changed
+    out-of-order .vo would then false-SKIP.  Full-tree scope makes
+    closure_fp a function of (module, tree, gate) only."""
+    coqdep = os.path.join(os.path.dirname(os.path.abspath(coqc)), "coqdep.exe")
+    if not os.path.exists(coqdep):
+        coqdep = os.path.join(os.path.dirname(os.path.abspath(coqc)), "coqdep")
+    adj = {}
+    clean = True
+    files = sorted(str(p) for p in tree.glob("*.v"))
+    BATCH = 200
+    for k in range(0, len(files), BATCH):
+        chunk = files[k:k + BATCH]
+        try:
+            p = subprocess.run([coqdep, "-Q", str(tree), ""] + chunk,
+                               capture_output=True, text="utf-8",
+                               errors="replace", timeout=300)
+        except Exception:
+            return {}, False
+        for line in (p.stdout or "").splitlines():
+            line = line.strip()
+            if not line or ": " not in line or line.startswith("#"):
+                continue
+            # coqdep 9.x emits multi-target lines:
+            #   <tree>/m.vo <tree>/m.glob <tree>/m.v.beautified <tree>/m.required_vo: <tree>/m.v [D\:/.../rocqworker.exe]
+            # and on Windows escapes drive-colons in dependency paths as D\:.
+            # Split on the FIRST ": " (the target/dep separator); escaped
+            # drive colons ("D\:") never match ": ".  Only .vo-ending tokens
+            # are module edges; the .v source, .exe tool paths and .glob
+            # artifacts drop out by that filter alone.
+            tgt, deps = line.split(": ", 1)
+            tgt_mod = None
+            for t in tgt.split():
+                if t.endswith(".vo"):
+                    tgt_mod = Path(t).stem
+                    break
+            if tgt_mod is None:
+                continue
+            deps_mods = []
+            for d in deps.split():
+                d = d.replace("\\:", ":")
+                if d.endswith(".vo"):
+                    deps_mods.append(Path(d).stem)
+            adj.setdefault(tgt_mod, [])
+            for d in deps_mods:
+                if d not in adj[tgt_mod]:
+                    adj[tgt_mod].append(d)
+        err = p.stderr or ""
+        if "not been found" in err or "Several files" in err:
+            clean = False
+        if p.returncode != 0:
+            clean = False
+    return adj, clean
+
+
+def closure_fp(mod, adj, tree):
+    """v4: sha256 over GATE_VER + the module's transitive .vo closure
+    (stem:vo-sha16 per line, sorted).  Any missing .vo in the closure ->
+    None -> the module never skips (conservative)."""
+    seen = set()
+    stack = [mod]
+    while stack:
+        m = stack.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        stack.extend(adj.get(m, ()))
+    h = hashlib.sha256()
+    h.update(("g7|" + GATE_VER + "|").encode())
+    for m in sorted(seen):
+        vo = tree / (m + ".vo")
+        if not vo.exists():
+            return None
+        b = vo.read_bytes()
+        h.update((m + ":" + hashlib.sha256(b).hexdigest()[:16] + "\n").encode())
+    return h.hexdigest()[:16]
+
+
 def run_module(mod, tree, workdir, coqc, timeout):
     # v2: statement_scan returns (driver names, exclusions); exclusions are
     # recorded additively in the JSON record (gate decisions untouched).
@@ -297,6 +428,9 @@ def main():
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--baseline")
     ap.add_argument("--baseline-out", dest="baseline_out")
+    ap.add_argument("--extraction-dir", dest="extraction_dir", default=None,
+                    help="v4 face B: archive cold .ml/.mli to DIR/modules/ "
+                         "and a per-round summary to DIR/rounds/")
     ap.add_argument("--skip", action="append", default=[],
                      help="module name to exclude from the scan (repeatable; mac-lane resource exception)")
     args = ap.parse_args()
@@ -319,10 +453,50 @@ def main():
     for old in workdir.glob("*.mli"):
         old.unlink()
 
+    # v4: baseline loaded BEFORE the loop so both gate and census modes can
+    # skip fingerprint hits; adjacency from coqdep (same resolution the
+    # driver compile performs).
+    base = {}
+    if args.baseline and Path(args.baseline).is_file():
+        base = json.loads(Path(args.baseline).read_text(encoding="utf-8")).get("modules", {})
+    adj, coqdep_clean = dep_adj_coqdep(tree, modules, args.coqc)
+    if not coqdep_clean:
+        print("GATE7-V4: coqdep resolution warnings -> fingerprint skip "
+              "DISABLED this round (conservative full re-extraction)")
+    fp_cache = {}
+    skip_hits, cold_mods, backfill_needed = [], [], []
+    xdir = Path(args.extraction_dir) if args.extraction_dir else None
+    if xdir:
+        (xdir / "modules").mkdir(parents=True, exist_ok=True)
+        (xdir / "rounds").mkdir(parents=True, exist_ok=True)
+
     results = {}
     for i, mod in enumerate(modules, 1):
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
+            continue
+        fp = fp_cache.get(mod)
+        if fp is None and mod not in fp_cache:
+            fp = closure_fp(mod, adj, tree) if coqdep_clean else None
+            fp_cache[mod] = fp
+        b = base.get(mod)
+        if fp and b and b.get("closure_fp") == fp \
+                and b.get("driver_rc") == 0 \
+                and b.get("magic_ml") is not None \
+                and b.get("magic_mli") is not None:
+            rec = {"names_total": b.get("names_total"),
+                   "magic_ml": b.get("magic_ml"),
+                   "magic_mli": b.get("magic_mli"),
+                   "missing_candidates": list(b.get("missing_candidates") or []),
+                   "driver_rc": b.get("driver_rc"), "secs": None,
+                   "note": "SKIP closure-fp hit (v4)",
+                   "exclusions": list(b.get("exclusions") or []),
+                   "closure_fp": fp}
+            results[mod] = rec
+            skip_hits.append(mod)
+            if xdir and not (xdir / "modules" / (mod + ".ml")).exists():
+                backfill_needed.append(mod)
+            print("GATE7 [%d/%d] %s SKIP closure-fp=%s" % (i, len(modules), mod, fp))
             continue
         try:
             rec = run_module(mod, tree, workdir, args.coqc, args.timeout)
@@ -337,7 +511,24 @@ def main():
                    "missing_candidates": [], "driver_rc": -99, "secs": None,
                    "note": "DRIVER-CRASH (caught; run continues)",
                    "exclusions": []}
+        rec["closure_fp"] = fp  # v4: minted in the same furnace as the judgment
+        cold_mods.append(mod)
+        if xdir:
+            ml = workdir / (mod + ".ml")
+            mli = workdir / (mod + ".mli")
+            if ml.exists():
+                (xdir / "modules" / (mod + ".ml")).write_bytes(ml.read_bytes())
+            if mli.exists():
+                (xdir / "modules" / (mod + ".mli")).write_bytes(mli.read_bytes())
         results[mod] = rec
+        # v4.1 (G7FP-20261219 final verification): single pass.  The legacy
+        # second extraction loop below this line re-ran EVERY module and
+        # overwrote results[mod] with a fresh record that carries no
+        # closure_fp -- that clobbered the minted fingerprint ledger (every
+        # baseline_fp landed as null, so no module could ever skip) and
+        # doubled the extraction cost of every round.  The loop is removed;
+        # the per-module census line (unchanged v1 format) is printed here in
+        # the one remaining pass.
         print("GATE7 [%d/%d] %s names=%s rc=%s magic=%s/%s missing=%d %s"
               % (i, len(modules), mod, rec["names_total"], rec["driver_rc"],
                  rec["magic_ml"], rec["magic_mli"], len(rec["missing_candidates"]),
@@ -352,7 +543,6 @@ def main():
         if not args.baseline:
             print("GATE7-USAGE: --gate requires --baseline", file=sys.stderr)
             return 2
-        base = json.loads(Path(args.baseline).read_text(encoding="utf-8")).get("modules", {})
         regs = []
         for mod, r in results.items():
             b = base.get(mod)
@@ -389,18 +579,38 @@ def main():
                        ensure_ascii=False, indent=1),
             encoding="utf-8")
     if args.baseline_out:
-        modules_out = {}
-        for m, r in results.items():
-            modules_out[m] = {"names_total": r["names_total"],
-                              "magic_ml": r["magic_ml"],
-                              "magic_mli": r["magic_mli"],
-                              "missing_candidates": r["missing_candidates"],
-                              "driver_rc": r["driver_rc"],
-                              "exclusions": r["exclusions"]}  # v2: additive
-        Path(args.baseline_out).write_text(
-            json.dumps({"modules": modules_out}, ensure_ascii=False, indent=1),
-            encoding="utf-8")
-        print("GATE7-BASELINE-WRITTEN: %s" % args.baseline_out)
+        if rc != 0:
+            # v4 same-source law: fp is minted in the furnace of its own
+            # judgment; a RED round must not promote a new baseline.
+            print("GATE7-BASELINE-NOT-WRITTEN: %s (RED round -- no promotion)"
+                  % args.baseline_out)
+        else:
+            modules_out = {}
+            for m, r in results.items():
+                modules_out[m] = {"names_total": r["names_total"],
+                                  "magic_ml": r["magic_ml"],
+                                  "magic_mli": r["magic_mli"],
+                                  "missing_candidates": r["missing_candidates"],
+                                  "driver_rc": r["driver_rc"],
+                                  "exclusions": r["exclusions"],  # v2: additive
+                                  "closure_fp": r.get("closure_fp")}  # v4
+            Path(args.baseline_out).write_text(
+                json.dumps({"modules": modules_out, "gate_ver": GATE_VER},
+                           ensure_ascii=False, indent=1),
+                encoding="utf-8")
+            print("GATE7-BASELINE-WRITTEN: %s (gate_ver=%s, skip_hits=%d/%d)"
+                  % (args.baseline_out, GATE_VER, len(skip_hits), len(results)))
+    if xdir:
+        round_rec = {"gate_ver": GATE_VER, "coqdep_clean": coqdep_clean,
+                     "modules_total": len(results),
+                     "skip_hits": len(skip_hits), "cold": len(cold_mods),
+                     "skip_modules": skip_hits, "cold_modules": cold_mods,
+                     "backfill_needed": backfill_needed,
+                     "ts": time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}
+        (xdir / "rounds" / ("gate7-" + round_rec["ts"] + ".json")).write_text(
+            json.dumps(round_rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("GATE7-ARCHIVE: %s/modules +%d products, skip=%d cold=%d"
+              % (str(xdir), len(cold_mods), len(skip_hits), len(cold_mods)))
     return rc
 
 
