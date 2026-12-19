@@ -504,13 +504,12 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coqchk-logs
-          path: |
-            ConstructiveWorld_Live/_chk_all.log
-            gate4_report.json
-            gate2_verdict.json
           # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
           # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
           # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
+          # Single path block (duplicate-key startup-failure fix 20261219:
+          # GitHub rejects YAML duplicate keys that PyYAML silently merges;
+          # the superset list below subsumes the old _chk_all.log row).
           path: |
             ConstructiveWorld_Live/_chk_*.log
             ConstructiveWorld_Live/_*.build.log
