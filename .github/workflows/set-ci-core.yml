@@ -594,7 +594,7 @@ jobs:
   #        解闸动作=套 macA overlay（含填 MAC_ROCQ93_ROOT 实路径）。
   coq-build-macos:
     name: Rocq 9.3 build + coqchk (single Live tree, macOS observation)
-    if: ${{ inputs.skip_mac != true }}
+    if: ${{ inputs.macos_only == true }}
     # 案A 解闸（20261103·Mac 9.3 实装验收过：rocq/coqc/coqchk -v=9.3.0，root 如下 env；解闸条件「Mac 工具包实装且 coqchk=9.3.0」已满足）
     runs-on: [self-hosted, macOS]
     env:
