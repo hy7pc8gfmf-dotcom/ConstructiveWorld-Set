@@ -11,7 +11,10 @@ on:
       skip_mac:
         description: "Skip the macOS observation job entirely (main lane: mac preflight runs on the PR lane instead; no cross-platform duplicate)"
         required: false
-        default: false
+        # 20261219 user ruling: Windows-side CI only - the macOS job must
+        # never activate by default on ANY face (push / dispatch / PR call
+        # without explicit inputs). Set macos_only=true explicitly to opt in.
+        default: true
         type: boolean
     # Called by set-ci-main.yml (push main + workflow_dispatch) and
     # set-ci-pr.yml (pull_request). workflow_call-only workflows do
