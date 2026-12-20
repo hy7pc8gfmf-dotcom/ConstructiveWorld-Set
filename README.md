@@ -1,7 +1,7 @@
 # ConstructiveWorld：构造性数学库（Rocq/Coq）
 
 [![Coq CI](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml/badge.svg?branch=main)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml)
-[![Rocq 9.3 coqchk certified](https://img.shields.io/badge/Rocq%209.3%20coqchk-certified-brightgreen)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/runs/50468934167)
+[![Rocq 9.3 coqchk certified](https://img.shields.io/badge/Rocq%209.3%20coqchk-certified-brightgreen)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/runs/50559883057)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 本仓库是论文《π 的构造性三表示定理》（Constructive three representations of π）配套的构造性数学库：全库在 Set 层以 `sigT` 显式见证给出存在型结论，不引入任何公理，且整链可提取。英文版见 [README.en.md](README.en.md)。
@@ -35,7 +35,7 @@
 | 项 | 值 |
 |---|---|
 | 库版本 | `f4dcb41`（`main` 分支，2026-11-21 提交；2026-11-22 实测） |
-| CI 认证 | 最近确认的绿色运行 **#93**（run id 50468934167，2026-12-19 · head `cd47eac` · Windows 认证道全绿：gate1/4/6 前置闸＋冷构建（order 拓扑·温控护栏）＋gate7 提取执行＋gate5 vo 隔离＋`coqchk` 全树内核复核＋gate2 公理哨兵 CLEAN；macOS 观察道 skip 分档）。同日更早绿 run #88（head `d9c39f1`）为其祖先。main 此后推进一件 CI 侧提交（`23002fb` gate7 v4），其认证 run #94 在飞（本行快照时刻 gate7 提取段），本表不预先断言其结论。认证结论以 Actions 页为准（Actions 页为唯一事实来源），不预先断言其后的任何绿。本行快照记录于 2026-12-20；此前快照止于 run #83（2026-12-18） |
+| CI 认证 | 最近确认的绿色运行 **#97**（run id 50559883057，2026-12-20 · head `0acb5b9`＝当前 main · Windows 认证道 20/20 步全绿：gate1/4/6 前置闸＋冷构建（order 拓扑·温控护栏）＋gate7 提取执行（v4 指纹跳过＋产物归档）＋gate5 vo 隔离＋`coqchk` 全树内核复核＋gate2 公理哨兵 CLEAN；macOS 观察道自 `48af0a8` 起改为显式 opt-in 分档）。本 run 同时认证了自 #93（head `cd47eac`）以来 5 件 CI 侧/docs 提交（gate7 v4、提取缓存播种等）后的新管道本体——其间零 `.v` 变更，认证树与 #93 逐字同源。认证结论以 Actions 页为准（Actions 页为唯一事实来源），不预先断言其后的任何绿。本行快照记录于 2026-12-20；此前快照止于 run #93（同日更早） |
 | 公理审计 | 要求：全库 `coqchk -o` 复核须得 `Axioms: <none>`。最近确认的绿色运行 run #293（2026-11-11）：gate2 CLEAN 公理 0；审计结论以 Actions 页为准，不预先断言其后结果 |
 | 注册序 | `order.txt` 共 604 行、无空行；9 件各双登记（18 行对应 9 件），去重后在册 595 件；批次 `#R0`–`#R232`（2026-11-22 实测） |
 | 许可 | Apache-2.0（见 `LICENSE`） |
