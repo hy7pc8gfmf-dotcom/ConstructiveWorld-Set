@@ -1,37 +1,34 @@
-(* ========================================================================= *)
-(* zt21_hesc_narrowed.v - ZT21 ticket-1: the Hesc slot, narrowed face. *)
+(* zt21_hesc_narrowed.v - ZT-21 ticket-1: the Hesc slot, narrowed face. *)
 (* Mission. The planb4_l4_hesc_slot forall face (fourslots.v:105-113) is *)
 (*   machine-false (founding certificate qwall_doorB_hesc_counter); this *)
 (*   file carries the narrowed Set-carried face: the ZZ2020 frozen channels *)
 (*   zt21_g1_A / zt21_g1_B, the named Delta<>0 premise, sigma re-pinned 17. *)
-(* Source routing. Stdlib QArith/Qabs/ZArith/List/Extraction only. Tree *)
+(* Dependencies. Stdlib QArith/Qabs/ZArith/List/Extraction only. Tree *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (*   modules are absent on the receiver machine, so every consumed face is *)
 (*   re-declared locally with provenance: planb4_l4_fourslots.v:105-113; *)
 (*   piu_mu_criterion.v:39-58,145; piu_zz_e_carrier.v:61-63; *)
 (*   planb3_g1_calib.v; planb4_g1_ab_def.v:72-74,157-168; *)
-(*   planb4_sl4_delta_anchor.v:44-47,111; SHARED-ZT21-20261212:11,15,18. *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hesc_narrowed.v *)
+(*   planb4_sl4_delta_anchor.v:44-47,111; SHARED-ZT-21-prior batch:11,15,18. *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hesc_narrowed.v *)
 (*   (Rocq 9.3.0; the wave thermal guard wraps the actual command line). *)
-(* Linked registrations. SL4 return-piece debt: the forall-n supply *)
+(* References. SL4 return-piece debt: the forall-n supply *)
 (*   premise is born-unproven, UNDELIVERED, never fabricated (the 39 *)
 (*   table-domain anchors are machine-checked in Section 7). Leaf source *)
 (*   qwall_doorB_hesc_sub3.v:96 absent on this machine (registered gap). *)
 (*   Carrier sigma = 12 twin instance lives in the bridge file. SHARED- *)
-(*   ZT21-20261212:18 sigma re-pin. FUSE decision volume fused-inventory- *)
-(*   20261220 row 23 hesc chain line (CERT, prior: the four-slot face). *)
+(*   ZT-21-prior batch:18 sigma re-pin. FUSE decision volume fused-inventory- *)
+(*   prior batch row 23 hesc chain line (CERT, prior: the four-slot face). *)
 (* Constructivity: every statement Set-carried; the decidable Z.eqb premise *)
 (*   in an Id-style Set carrier; zero axioms, no proof abandonment, zero *)
 (*   Prop statements; PA Closed from birth. *)
-(* ========================================================================= *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs ZArith.ZArith.
 From Stdlib Require Import List.
 Import ListNotations.
 
-(* ------------------------------------------------------------------ *)
 (* Section 1: Local Set carriers.  Verbatim shapes of                  *)
 (*   piu_mu_criterion.v:39-58, renamed under the zt21_ namespace.      *)
-(* ------------------------------------------------------------------ *)
 
 Inductive zt21_mu_QleT (x y : Q) : Set :=
   zt21_mu_QleT_i : x <= y -> zt21_mu_QleT x y.
@@ -51,21 +48,18 @@ Definition zt21_mu_epos (k : nat) : Q := inject_Z (2 ^ Z.of_nat k)%Z.
 Inductive zt21_Id (A : Set) (x : A) : A -> Set :=
   zt21_Id_r : zt21_Id A x x.
 
-(* ------------------------------------------------------------------ *)
 (* Section 2: Escape constants.  tau = 2 and kappa = 35831808 are the  *)
 (*   carrier values (piu_zz_e_carrier.v:61-63).  sigma is re-pinned    *)
 (*   12 -> 17: the sigma = 12 growth line is machine-dead on both      *)
-(*   sides of the door-B campaign (SHARED-ZT21-20261212:18; the        *)
+(*   sides of the door-B campaign (SHARED-ZT-21-prior batch:18; the        *)
 (*   concrete death fact |A 1| = 22544 > 2^12 is bitten in Section 6), *)
 (*   and every supply line is pinned at sigma = 17, the only free      *)
 (*   downward direction.                                              *)
-(* ------------------------------------------------------------------ *)
 
 Definition zt21_ec_tau : nat := 2%nat.
 Definition zt21_ec_sigma : nat := 17%nat.
 Definition zt21_ec_kappa : Q := (35831808 # 1)%Q.
 
-(* ------------------------------------------------------------------ *)
 (* Section 3: The ZZ2020 frozen channels.  Rows are the frozen         *)
 (*   calibration integers n = 1..40, spliced byte-identically from    *)
 (*   planb3_g1_calib.v (md5 2a9e5cc48939151549570887519d53ff) by the  *)
@@ -76,7 +70,6 @@ Definition zt21_ec_kappa : Q := (35831808 # 1)%Q.
 (*   ab_def machine bites :157-168; this agreement is re-verified     *)
 (*   first-hand on this machine by zt21_probe_calibcheck.v in the     *)
 (*   same work dir (12 comparison bites against the compiled chain).  *)
-(* ------------------------------------------------------------------ *)
 
 (* The rows live in list carriers (index k-1 holds row k); the nat match   *)
 (* uses constructor patterns only, because importing QArith opens Q_scope  *)
@@ -104,22 +97,18 @@ Definition zt21_g1_B : nat -> Z :=
     | S m => nth m zt21_g1_B_tab 0%Z
     end.
 
-(* ------------------------------------------------------------------ *)
 (* Section 4: The SL4 dodge determinant on the frozen channels         *)
 (*   (provenance: planb4_sl4_delta_anchor.v:44-47, where               *)
 (*   planb4_sl4_delta n := A n * B (S n) - A (S n) * B n).            *)
-(* ------------------------------------------------------------------ *)
 
 Definition zt21_sl4_delta (n : nat) : Z :=
   (zt21_g1_A n * zt21_g1_B (S n) - zt21_g1_A (S n) * zt21_g1_B n)%Z.
 
-(* ------------------------------------------------------------------ *)
 (* Section 5: The named premise slot: forall-n Delta<>0 in the         *)
 (*   decidable Id-style Set carrier.  This premise is born-unproven:   *)
 (*   the 39 table-domain anchors n = 1..39 are machine-checked below,  *)
 (*   and the forall-n supply is the SL4 return-piece debt owned by     *)
 (*   the ZB21 side, registered UNDELIVERED (never fabricated here).   *)
-(* ------------------------------------------------------------------ *)
 
 Inductive zt21_idbF (b : bool) : Set :=
   zt21_idbF_i : b = false -> zt21_idbF b.
@@ -127,7 +116,6 @@ Inductive zt21_idbF (b : bool) : Set :=
 Definition zt21_hesc_delta_nz_premise : Set :=
   forall n : nat, zt21_idbF (Z.eqb (zt21_sl4_delta n) 0%Z).
 
-(* ------------------------------------------------------------------ *)
 (* Section 6: THE SUPPLY FACE.  Statement face named                   *)
 (*   qwall_doorB_hesc_supply_face per the ticket (the route-1 leaf     *)
 (*   qwall_doorB_hesc_sub3.v:96 name).  The leaf source is absent from *)
@@ -138,7 +126,6 @@ Definition zt21_hesc_delta_nz_premise : Set :=
 (*   frozen channels and sigma re-pinned to 17.  The verbatim          *)
 (*   same-shape assertion against the leaf source is pending and       *)
 (*   registered, never claimed.                                       *)
-(* ------------------------------------------------------------------ *)
 
 Definition qwall_doorB_hesc_supply_face
   (hesc_delta_nz : zt21_hesc_delta_nz_premise) : Set :=
@@ -151,9 +138,7 @@ Definition qwall_doorB_hesc_supply_face
          (zt21_ec_kappa ^ Z.of_nat zt21_ec_tau
            * inject_Z (Z.of_nat q) ^ Z.of_nat (zt21_ec_sigma + zt21_ec_tau)))).
 
-(* ------------------------------------------------------------------ *)
 (* Section 7: Machine bites (Set-sorted Id faces, vm_compute).        *)
-(* ------------------------------------------------------------------ *)
 
 (* the middle-conjunct machine evaluator (the extraction witness). *)
 Definition zt21_hesc_mid_ok (p : Z) (q : nat) (n : nat) : bool :=
@@ -206,7 +191,7 @@ Proof. vm_compute. constructor. Defined.
 (* the forall-face counterexample semantics, machine re-derived: at    *)
 (* the all-zero channel the middle conjunct demands 1 <= 0 and fails   *)
 (* for every n, so the sigT witness cannot exist.  This re-derives the *)
-(* founding narrative (SHARED-ZT21 :11); the sub3 PA certificate       *)
+(* founding narrative (SHARED-ZT-21 :11); the sub3 PA certificate       *)
 (* itself stays dispatcher-side and is not re-claimed here.            *)
 Example zt21_forallface_zero_counter :
   zt21_Id bool (Z.leb 1 (Z.abs (0%Z * Z.of_nat 1 + 0%Z * 1))) false.

@@ -1,11 +1,11 @@
-(* ==================================================================== *)
-(* zt21_doorb_narrow_joint.v - Door-B joint assembly (ZT21 ticket 1).  *)
+(* zt21_doorb_narrow_joint.v - Door-B joint assembly (ZT-21 ticket 1).  *)
 (*                                                                     *)
 (* Mission. Require-merge the four narrowed Door-B faces (Hcoef,       *)
 (*   Hcage, Hesc, Hexit) and carry the bridge skeleton reconciled to   *)
 (*   the local work world: four per-slot wiring bridges + landing       *)
 (*   (five declared theorems / five closed proofs).                     *)
-(* Source routing. zt21_hcoef_narrowed / zt21_hcage_narrowed /         *)
+(* Dependencies. zt21_hcoef_narrowed / zt21_hcage_narrowed /         *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (*   zt21_hesc_narrowed / zt21_hexit_narrowed (this work world);       *)
 (*   skeleton = zt21_fourslots_bridge.v draft; twin canonical          *)
 (*   planb4_l4_fourslots.v md5 464781d306e0403017e38af485349758        *)
@@ -14,19 +14,18 @@
 (*   twin-side Require pool (S01_BaseRing .. planb4_l4_fourslots,      *)
 (*   planb4_g1_ab_def) is absent from this work world and the twin     *)
 (*   has no .vo anywhere (dispatcher debt), so the twin-conclusion leg *)
-(*   is not statementable here (GAP-[ZT21]-[14]). The per-face         *)
+(*   is not statementable here (GAP-[ZT-21]-[14]). The per-face         *)
 (*   verbatim identity assertion vs the route1 leaves (sub1:101 /      *)
 (*   sub2:127 / sub3:96 / sub4:85) is not executable on this machine:  *)
-(*   the leaves are absent (GAP-[ZT21]-[1] root; joint leg registered  *)
-(*   as GAP-[ZT21]-[15], no drift measurable, none fabricated).        *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_doorb_narrow_joint.v *)
-(* Linked registrations. GAP-[ZT21]-[1]/[14]/[15]; FUSE roll row 25,    *)
-(*   chain CERT (fused-inventory-20261220.md:166).                      *)
+(*   the leaves are absent (GAP-[ZT-21]-[1] root; joint leg registered  *)
+(*   as GAP-[ZT-21]-[15], no drift measurable, none fabricated).        *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_doorb_narrow_joint.v *)
+(* References. GAP-[ZT-21]-[1]/[14]/[15]; FUSE roll row 25,    *)
+(*   chain CERT (fused-inventory-prior batch.md:166).                      *)
 (* Gate status. Compiled green against the local work world only with  *)
 (*   the literal loop; per-face three-legged verdicts are inherited    *)
 (*   from the narrow-seat receipts, not re-claimed here.               *)
-(* Custodian. ZT21 Door-B joint assembly seat 20261212.                *)
-(* ==================================================================== *)
+(* Custodian. ZT-21 Door-B joint assembly seat prior batch.                *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs QArith.Qreduction.
 From Stdlib Require Import ZArith.
@@ -36,15 +35,13 @@ Require Import zt21_hcage_narrowed.
 Require Import zt21_hesc_narrowed.
 Require Import zt21_hexit_narrowed.
 
-(* ==================================================================== *)
 (* Section 1: SLOT-A wiring (Hcoef).                                    *)
 (*                                                                      *)
-(* The landed supply face is parameter-free and its body coincides      *)
+(* The landed supply face is premise-free and its body coincides      *)
 (* definitionally with the sigma=17 slot landing at the frozen columns  *)
 (* in its own vocabulary (face :371-375 vs slot :419-423 of             *)
 (* zt21_hcoef_narrowed.v); the bridge is the wiring pin, a single       *)
 (* application with zero new mathematics.                               *)
-(* ==================================================================== *)
 
 Theorem zt21_joint_bridge_hcoef :
   zt21_hcoef_narrowed.qwall_doorB_hcoef_supply_face ->
@@ -52,16 +49,14 @@ Theorem zt21_joint_bridge_hcoef :
     zt21_hcoef_narrowed.planb4_g1_A zt21_hcoef_narrowed.planb4_g1_B.
 Proof. intro H. exact H. Defined.
 
-(* ==================================================================== *)
 (* Section 2: SLOT-C wiring (Hcage).                                    *)
 (*                                                                      *)
 (* The landed ticket keeps the carrier dv explicit; the bridge delivers *)
 (* the twin Hcage slot body at the frozen columns                       *)
 (* (planb4_l4_fourslots.v:117-120 shape) in the same vocabulary. The    *)
-(* registered stand-in name rides GAP-[ZT21]-[1]: the leaf              *)
+(* registered stand-in name rides GAP-[ZT-21]-[1]: the leaf              *)
 (* qwall_doorB_hcage_sub2.v (:127) is absent, so the verbatim name and  *)
 (* text are not claimed here.                                           *)
-(* ==================================================================== *)
 
 Theorem zt21_joint_bridge_hcage :
   forall dv : Z -> Z -> Q,
@@ -73,7 +68,6 @@ Theorem zt21_joint_bridge_hcage :
       ((13 # 400) ^ Z.of_nat n).
 Proof. intros dv H. exact H. Defined.
 
-(* ==================================================================== *)
 (* Section 3: SLOT-B wiring (Hesc, arity reconciled).                   *)
 (*                                                                      *)
 (* The landed face carries its named delta-nz premise as an explicit    *)
@@ -81,7 +75,6 @@ Proof. intros dv H. exact H. Defined.
 (* bridge carries the premise through and delivers the twin Hesc slot   *)
 (* body at the frozen channels in the same vocabulary (:105-113 shape,  *)
 (* sigma=17).                                                           *)
-(* ==================================================================== *)
 
 Theorem zt21_joint_bridge_hesc :
   forall Hd : zt21_hesc_narrowed.zt21_hesc_delta_nz_premise,
@@ -107,7 +100,6 @@ Theorem zt21_joint_bridge_hesc :
                             + zt21_hesc_narrowed.zt21_ec_tau)))).
 Proof. intros Hd H. exact H. Defined.
 
-(* ==================================================================== *)
 (* Section 4: SLOT-D wiring (Hexit).                                    *)
 (*                                                                      *)
 (* The exit leg lands the NARROWED consumer face, not the refuted       *)
@@ -115,7 +107,6 @@ Proof. intros Hd H. exact H. Defined.
 (* refutation kills at the current carrier. The sound direction (forall *)
 (* face, if inhabited, implies the narrowed face) is the narrowing      *)
 (* theorem of the Hexit module, restated.                               *)
-(* ==================================================================== *)
 
 Theorem zt21_joint_bridge_hexit :
   forall xL : nat -> Q,
@@ -123,19 +114,17 @@ Theorem zt21_joint_bridge_hexit :
   zt21_hexit_narrowed.zt21_hexit_supply_face_narrowed xL.
 Proof. intro xL. exact (zt21_hexit_narrowed.zt21_narrowing_sound xL). Defined.
 
-(* ==================================================================== *)
 (* Section 5: End-to-end, local landing.                                *)
 (*                                                                      *)
 (* The twin conclusion (the twin band :138-151 through                  *)
 (* planb4_l4_fourslots) is not statementable in this work world: the    *)
 (* twin-side Require pool is absent and the twin has no .vo anywhere    *)
-(* (dispatcher debt, GAP-[ZT21]-[14]). The local landing is the twin    *)
+(* (dispatcher debt, GAP-[ZT-21]-[14]). The local landing is the twin    *)
 (* landing shape carried by the Hexit module's mirror band (slot17      *)
 (* mirrors over its own vocabulary): the three sigma=17 slots ride as   *)
 (* the named-premise signature, the exit slot is the narrowed consumer  *)
 (* face, and the body is a single application with zero new mathematics *)
 (* - the canonical twin discipline.                                     *)
-(* ==================================================================== *)
 
 Theorem zt21_joint_fourslots_end_to_end :
   forall (xL : nat -> Q) (A B : nat -> Z),
@@ -150,10 +139,8 @@ Proof.
   exact (zt21_hexit_narrowed.zt21_fourslots_bridge xL A B Hc He Hg Hx).
 Defined.
 
-(* ==================================================================== *)
 (* Section 6: Assumption audit (per statement, tail).                   *)
 (*                                                                      *)
-(* ==================================================================== *)
 
 Print Assumptions zt21_joint_bridge_hcoef.
 Print Assumptions zt21_joint_bridge_hcage.

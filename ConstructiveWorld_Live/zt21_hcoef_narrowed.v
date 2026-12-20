@@ -1,6 +1,5 @@
-(* ==================================================================== *)
 (* zt21_hcoef_narrowed.v - the Hcoef IOU rewritten to the concrete      *)
-(*   coefficient-list consumer form (ZT21 ticket 1, narrow seat).       *)
+(*   coefficient-list consumer form (ZT-21 ticket 1, narrow seat).       *)
 (*                                                                      *)
 (* Mission.  The four doorB IOUs were mis-written as forall-quantified  *)
 (*   faces (forall A B : nat -> Z); the founding counterexample         *)
@@ -11,7 +10,7 @@
 (*   whole frozen window).  Born Set-carried with zero vernacular       *)
 (*   premises; the two unresolved gaps (the n=5 A-column tension;       *)
 (*   the n>=7 tail) ride as explicitly named carrier-form premises.     *)
-(* Source routing.  Stdlib ZArith, List, Lia only (self-contained);     *)
+(* Dependencies.  Stdlib ZArith, List, Lia only (self-contained);     *)
 (*   carrier pins mirror piu_mu_criterion.v:48-55; sigma=12 tree pin    *)
 (* References.  planb4_g1_ab_def.v:72-74 (channel names and shapes;     *)
 (*   md5 3c61854567a658a6c88c8a941d986f00) and :157-168 (born-window    *)
@@ -21,30 +20,27 @@
 (*   md5 464781d306e0403017e38af485349758); planb3_g1_g2_design.v:170-  *)
 (*   180 (the volume Hcoef@17 face and the n=5 tension note);           *)
 (*   piu_zz_e_carrier.v:62 (tree sigma=12 pin, machine-refuted);        *)
-(*   SHARED-ZT21-20261212.md:11,15,17,18.                               *)
+(*   SHARED-ZT-21-prior batch.md:11,15,17,18.                               *)
 (* Constructivity.  All statements Set-carried; axiom-free and          *)
-(*   parameter-free, admission-free; premises are explicit binders,     *)
+(*   premise-free, admission-free; premises are explicit binders,     *)
 (*   so every Print Assumptions below reads Closed under the global     *)
 (*   ctx; machine steps close by vm_compute, lia in the tail only.      *)
-(* Compile.  coqc -Q <LiveTree> "" -Q <TierA> ""                        *)
+(* Build.  coqc -Q <LiveTree> "" -Q <TierA> ""                        *)
 (*   zt21_hcoef_narrowed.v (wave form; the driver wraps                 *)
 (*   cpu_guard_v3; placeholder roots, real roots out of comments).      *)
-(* Linked registrations.  FUSE-001 verdict chain line 21                *)
-(*   (TierC-canonical fused-inventory-20261220.md:162; .v and .vo       *)
-(*   md5s on record); SHARED-ZT21-20261212.md:11,15,17,18.              *)
-(* ==================================================================== *)
+(* References.  FUSE-001 verdict chain line 21                *)
+(*   (TierC-canonical fused-inventory-prior batch.md:162; .v and .vo       *)
+(*   md5s on record); SHARED-ZT-21-prior batch.md:11,15,17,18.              *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import Lia.
 Import ListNotations.
 
-(* ================================================================== *)
 (* Section 1. Carrier pins (byte-shape mirrors, standalone world).    *)
 (*   The tree carries these inductives in piu_mu_criterion.v:48-55;   *)
 (*   this file cannot Require that module (no .vo in the work world), *)
 (*   so the two used here are pinned verbatim with source provenance. *)
-(* ================================================================== *)
 
 Inductive piu_mu_ZleT (x y : Z) : Set :=
   piu_mu_ZleT_i : (x <= y)%Z -> piu_mu_ZleT x y.
@@ -59,20 +55,17 @@ Proof.
   intros H. apply piu_mu_ZleT_i. exact (proj1 (Z.leb_le a b) H).
 Qed.
 
-(* ================================================================== *)
 (* Section 2. The sigma re-pin.  The tree pin is 12                   *)
 (*   (piu_zz_e_carrier.v:62); it is machine-refuted on this very      *)
 (*   window in Section 4.  The re-pin to 17 follows the volume        *)
 (*   registration planb3_g1_g2_design.v:170-180 and the dispatch      *)
-(*   line SHARED-ZT21-20261212.md:18.                                 *)
-(* ================================================================== *)
+(*   line SHARED-ZT-21-prior batch.md:18.                                 *)
 
 Definition zt21_hcoef_sigma : nat := 17%nat.
 
 Example zt21_hcoef_sigma17_pin : Nat.eqb zt21_hcoef_sigma 17 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 3. The ZZ2020 frozen channel pins.  The canonical module   *)
 (*   planb4_g1_ab_def (fun n => Qnum (planb4_abqA n), :72-74) is      *)
 (*   absent from this work world (no .vo anywhere on this side), so   *)
@@ -84,7 +77,6 @@ Proof. vm_compute. reflexivity. Qed.
 (*   (planb4_g1_ab_def.v:157-168) and re-certified first-hand in the  *)
 (*   staged recompute (see the seat receipt).  Out-of-table columns   *)
 (*   carry the table default and back no ZZ2020 claim.                *)
-(* ================================================================== *)
 
 Definition planb4_g1_A : nat -> Z :=
   fun n =>
@@ -273,7 +265,6 @@ Example zt21_g1_B_list_fn_agree :
           (seq 1 40) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 4. Founding tests (all machine steps first-hand here).     *)
 (*                                                                    *)
 (* 4a. The founding counterexample re-certified: the old forall face  *)
@@ -282,7 +273,6 @@ Proof. vm_compute. reflexivity. Qed.
 (*     false (route1 leaf qwall_doorB_hcoef_sub1.v:73-74,:80; the     *)
 (*     leaf is absent on this side, so this is a transcription of the *)
 (*     ask evidence, re-certified by this kernel run).                *)
-(* ================================================================== *)
 
 Example zt21_founding_counter_bool : Z.leb ((2 ^ 0)%Z + 1) (2 ^ 0)%Z = false.
 Proof. vm_compute. reflexivity. Qed.
@@ -296,7 +286,7 @@ Example zt21_founding_refuting_column_concrete :
 Proof. vm_compute. reflexivity. Qed.
 
 (* 4b. sigma=12 machine-refuted on the frozen window, first-hand.     *)
-(*   Prior: zt_margin_s12_broken_n1 (SHARED-ZT21-20261212.md:18).     *)
+(*   Prior: zt_margin_s12_broken_n1 (SHARED-ZT-21-prior batch.md:18).     *)
 Example zt21_sigma12_death_n1 :
   Z.leb (Z.abs (planb4_g1_A 1)) (2 ^ Z.of_nat (12 * 1)) = false.
 Proof. vm_compute. reflexivity. Qed.
@@ -335,10 +325,8 @@ Example zt21_sigma17_tension_unique :
           (filter (fun n => negb (Nat.eqb n 5)) (seq 1 40))) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 5. The two unresolved gaps as explicitly named carrier     *)
 (*   premises.  Nothing here is assumed; these are interface types.   *)
-(* ================================================================== *)
 
 (* Gap 1: the n=5 A-column tension (the N2c chain-product debt; the   *)
 (*   calibration A channel does not supply this slot, per the volume  *)
@@ -354,19 +342,17 @@ Definition zt21_hcoef_tail_premise : Set :=
       (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (17 * n))%Z)
       (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (17 * n))%Z).
 
-(* ================================================================== *)
 (* Section 6. The rewritten Hcoef ticket.                             *)
 (*                                                                    *)
 (* The statement face below is the registered name from               *)
-(* SHARED-ZT21-20261212.md:15 (route1 leaf qwall_doorB_hcoef_sub1.v   *)
+(* SHARED-ZT-21-prior batch.md:15 (route1 leaf qwall_doorB_hcoef_sub1.v   *)
 (* :101); that leaf is absent on this side, so the verbatim text of   *)
 (* :101 cannot be diffed here.  The minted form follows the ask spec  *)
 (* (concrete consumer form over planb4_g1_A / planb4_g1_B), the twin  *)
 (* consumption shape (planb4_l4_fourslots.v:97-101), and the volume   *)
 (* Hcoef@17 face (planb3_g1_g2_design.v:170-180); the verbatim-diff   *)
-(* leg rides the route1 leaf landing.  The face is parameter-free;    *)
+(* leg rides the route1 leaf landing.  The face is premise-free;    *)
 (* the two named premises ride on the ticket theorem only.            *)
-(* ================================================================== *)
 
 Definition qwall_doorB_hcoef_supply_face : Set :=
   forall n : nat,
@@ -397,7 +383,6 @@ Proof.
   - apply Htail. cbn. lia.
 Qed.
 
-(* ================================================================== *)
 (* Section 7. The ticket-1 bridge consumer.                           *)
 (*                                                                    *)
 (* The twin consumption shape (planb4_l4_fourslots.v:97-101) at the   *)
@@ -408,7 +393,6 @@ Qed.
 (* the leaf carrying it is absent on this side).  The bridge face     *)
 (* consumes the narrowed ticket and delivers the slot instance at the *)
 (* concrete channels under the re-pinned sigma=17 supply table.       *)
-(* ================================================================== *)
 
 Definition zt21_l4_hcoef_slot12 (A B : nat -> Z) : Set :=
   forall n : nat,
@@ -430,9 +414,7 @@ Proof.
   intros Ha5 Htail. exact (zt21_hcoef_narrowed_ticket Ha5 Htail).
 Qed.
 
-(* ================================================================== *)
 (* Section 8. Assumption audit (per statement, tail).                 *)
-(* ================================================================== *)
 
 Print Assumptions qwall_doorB_hcoef_supply_face.
 Print Assumptions zt21_hcoef_narrowed_ticket.
@@ -440,11 +422,9 @@ Print Assumptions zt21_fourslots_bridge.
 Print Assumptions zt21_sigma17_window_except5_green.
 Print Assumptions zt21_sigma12_dead_all_columns.
 
-(* ================================================================== *)
 (* Section 9. Extraction payload: the frozen channels and the sigma17 *)
 (*   column checker (the witness-computing symbols; single command,   *)
 (*   multiple names).                                                 *)
-(* ================================================================== *)
 
 From Stdlib Require Import Extraction.
 Separate Extraction zt21_g1_A_list zt21_g1_B_list planb4_g1_A planb4_g1_B

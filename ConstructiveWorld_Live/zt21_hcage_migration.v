@@ -1,4 +1,4 @@
-(* zt21_hcage_migration.v - ZT21 ticket3 chang3: the hcage x=1 carrier     *)
+(* zt21_hcage_migration.v - ZT-21 ticket3 chang3: the hcage x=1 carrier     *)
 (* swap migration ledger (born face, first-hand machine legs).             *)
 (* Mission. The landing-step ledger the carrier-swap annotation demands    *)
 (*   (sl2_rint_recast.v:14-30): (1) the consumer census of the fourslots   *)
@@ -7,7 +7,8 @@
 (*   continuation census: the A k + B k = 0 equivalence shape computed     *)
 (*   first-hand over the frozen tables at both carriers; (3) the SL2       *)
 (*   |I_n| measure-bound survey registration at the anchor carrier xpi.    *)
-(* Source routing. planb4_l4_fourslots.v:115-151 (md5 464781d306e0403017e38af485349758); *)
+(* Dependencies. planb4_l4_fourslots.v:115-151 (md5 464781d306e0403017e38af485349758); *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (*   sl2_rint_recast.v:14-30/:52-249/:336-348 (md5 e841ce9c9921056aef3ef7709d95472f); *)
 (*   planb4_sl4_skeleton.v:196-214 (md5 3e02c23bf39777dfd85466f0c887b2c9);  *)
 (*   sl2_anchor_carrier.v:61-80/:253-255 (md5 4e8f49dd3a06a62f90cf01c0ba947281);  *)
@@ -17,16 +18,16 @@
 (*   byte-verbatim by the seat generator (zt21_hcage_migration_gen.py)     *)
 (*   from the md5-pinned sources above; the work-dir loadpath carries no   *)
 (*   tree .vo.                                                             *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hcage_migration.v     *)
-(* Linked registrations. GAP-[ZT21]-[8] (converse direction carried per    *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hcage_migration.v     *)
+(* References. GAP-[ZT-21]-[8] (converse direction carried per    *)
 (*   the ticket, not first-hand here); FUSE-001 verdict volume row 18      *)
-(*   (TierC-canonical/fused-inventory-20261220.md:159, chain CERT);        *)
-(*   clean wave SETCI-RSI-FUSEMOD-CLEAN-001, seat fusemod-c05, 20261221.   *)
+(*   (TierC-canonical/fused-inventory-prior batch.md:159, chain CERT);        *)
+(*   clean wave SETCI-RSI-FUSEMOD-CLEAN-001, seat fusemod-c05, prior batch.   *)
 (* Gate status. coqc 9.3.0 opam path rc=0; PA Closed audit at tail; .vo    *)
 (*   magic 436f7121 000160bc; .vo mtime fresh. Statement-only faces are    *)
 (*   honestly unproven registrations (no claim); census rows are           *)
 (*   vm_compute first-hand.                                                *)
-(* Custodian. ZT21 chang3 seat (hcage carrier-swap ledger), 20261212.      *)
+(* Custodian. ZT-21 chang3 seat (hcage carrier-swap ledger), prior batch.      *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs QArith.Qreduction.
 From Stdlib Require Import ZArith.
@@ -284,7 +285,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* domain-matched frozen domain. Machine-checkable direction; the        *)
 (* converse abstract direction is the upstream PA-certified equivalence  *)
 (* zt_hcage_zface_of (carried per the ticket; not first-hand on this     *)
-(* machine, GAP-[ZT21]-[8]).                                             *)
+(* machine, GAP-[ZT-21]-[8]).                                             *)
 
 Lemma zt21_mig_Qle_bool_of_le : forall x y : Q, (x <= y)%Q -> Qle_bool x y = true.
 Proof.

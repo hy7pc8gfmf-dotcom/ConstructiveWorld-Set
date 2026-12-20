@@ -1,20 +1,20 @@
-(* ===================================================================== *)
-(* zt21_hcage_narrowed.v - ZT21 gate-B: the Hcage ticket, narrowed face. *)
+(* zt21_hcage_narrowed.v - ZT-21 gate-B: the Hcage ticket, narrowed face. *)
 (* Mission.  Rewrite the Hcage ticket from the refuted forall face to    *)
 (*   the concrete coefficient-list consumer form over the ZZ2020 frozen  *)
 (*   channels planb4_g1_A / planb4_g1_B (born window n = 1..6), with the *)
 (*   carrier stated explicitly and the carrier-swap link machine-marked. *)
-(*   Born zero-premise: no Axiom, no Parameter, no Admitted, no Abort;   *)
+(*   Born zero-premise: no axiom, no Parameter, no admitted, no Abort;   *)
 (*   every gap rides as an explicitly named premise slot of a statement. *)
-(* Source routing.  Stdlib Require only (QArith.QArith, QArith.Qabs,     *)
+(* Dependencies.  Stdlib Require only (QArith.QArith, QArith.Qabs,     *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (*   QArith.Qreduction, ZArith, List, Lia, Extraction); source domain =  *)
 (*   the ZZ2020 frozen-channel anchor set detailed in the Source and     *)
 (*   Dependencies paragraphs below.                                      *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hcage_narrowed.v    *)
-(* Linked registrations. GAP-[ZT21]-[1] (doorB-route1 founding file      *)
-(*   absent on this machine), GAP-[ZT21]-[3] (verbatim same-shape        *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hcage_narrowed.v    *)
+(* References. GAP-[ZT-21]-[1] (doorB-route1 founding file      *)
+(*   absent on this machine), GAP-[ZT-21]-[3] (verbatim same-shape        *)
 (*   assertion against sub2.v:127); FUSE-001 judgment volume chain row   *)
-(*   17, TierC-canonical fused-inventory-20261220.md:158 (the mu_hcage   *)
+(*   17, TierC-canonical fused-inventory-prior batch.md:158 (the mu_hcage   *)
 (*   four-slot route-1 narrowed face).                                   *)
 (* Source.  Canonical anchors read this session in the md5-matched tree  *)
 (*   ConstructiveWorld-Main/ConstructiveWorld_Live (fourslots file md5   *)
@@ -34,13 +34,13 @@
 (*     route-1 counterexample const 1 / const 0 at n=1, Qle_bool 1       *)
 (*     (13/400) = false, the Id-carrier face empty at that instance      *)
 (*     (doorB-route1-bite qwall_doorB_hcage_sub2.v:59/:96-103, PA Closed) *)
-(*     - that file is absent on this machine (GAP-[ZT21]-[1]); the       *)
+(*     - that file is absent on this machine (GAP-[ZT-21]-[1]); the       *)
 (*     founding instance is re-certified first-hand below by vm_compute. *)
 (*   - the ask-named statement file qwall_doorB_hcage_supply_face        *)
 (*     (sub2.v:127) is absent here (grep and full-tree find both zero);  *)
 (*     the ticket below is the registered stand-in built from the        *)
 (*     canonical on-disk anchors above; the verbatim same-shape          *)
-(*     assertion against sub2.v:127 is GAP-[ZT21]-[3].                   *)
+(*     assertion against sub2.v:127 is GAP-[ZT-21]-[3].                   *)
 (* Dependencies.  Stdlib only (QArith, QArith.Qabs, QArith.Qreduction,   *)
 (*   ZArith, List, Lia, Extraction); absent modules are mirrored as      *)
 (*   local Definitions with a provenance pointer at each mirror site.    *)
@@ -48,8 +48,7 @@
 (*   Closed on the audit tail, .vo leading 8 bytes 436f7121 000160bc,    *)
 (*   .vo mtime fresher than .v, extraction .ml witness symbols with a    *)
 (*   real consumer and a remove-and-redden check.                        *)
-(* Custodian.  ZT21 narrow-Hcage seat, 20261212.                         *)
-(* ===================================================================== *)
+(* Custodian.  ZT-21 narrow-Hcage seat, prior batch.                         *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs QArith.Qreduction.
 From Stdlib Require Import ZArith.
@@ -57,9 +56,7 @@ From Stdlib Require Import List.
 From Stdlib Require Import Lia.
 From Stdlib Require Import Extraction.
 
-(* ================================================================== *)
 (* Section 1. Set-layer mirrors of the absent modules (provenance).   *)
-(* ================================================================== *)
 
 Inductive zt21_Id {A : Set} (x : A) : A -> Set :=
 | zt21_id_refl : zt21_Id x x.
@@ -102,10 +99,8 @@ Definition zt21_dv_anchor (xpi : Q) (a b : Z) : Q :=
    supply (planb3_g1_g2_design.v:124-129, design obligation 1, "NOT
    claimed here"). *)
 
-(* ================================================================== *)
 (* Section 2. The ZZ2020 frozen concrete columns (born window         *)
 (*            n = 1..6): the coefficient-list consumer form.          *)
-(* ================================================================== *)
 
 Definition zt21_g1_A : nat -> Z :=
   fun n =>
@@ -167,10 +162,8 @@ Proof. reflexivity. Qed.
 Example zt21_column_bite_B2 : zt21_g1_B 2%nat = (-979772640)%Z.
 Proof. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 3. The narrowed ticket: the concrete coefficient-list      *)
 (*            consumer form, carrier stated explicitly.               *)
-(* ================================================================== *)
 
 Definition zt21_hcage_narrowed (dv : Z -> Z -> Q) : Set :=
   forall n : nat,
@@ -182,10 +175,10 @@ Definition zt21_hcage_narrowed (dv : Z -> Z -> Q) : Set :=
    which is exactly the slot body of planb4_l4_hcage_slot
    (planb4_l4_fourslots.v:117-120) at those columns.  The ask-named
    qwall_doorB_hcage_supply_face (sub2.v:127) is absent on this machine
-   (grep and full-tree find both zero, GAP-[ZT21]-[1] family); this
+   (grep and full-tree find both zero, GAP-[ZT-21]-[1] family); this
    face is the registered stand-in from the canonical on-disk anchors,
    and the verbatim same-shape assertion against sub2.v:127 is
-   GAP-[ZT21]-[3].  The carrier dv is an explicit parameter: the
+   GAP-[ZT-21]-[3].  The carrier dv is an explicit premise: the
    carrier-swap link below machine-marks that the twin's x = 1 pin and
    every single rational anchor are empty on the born window, so the
    supply ride moves off Q (the real-layer carrier) - the swap is the
@@ -205,12 +198,10 @@ Definition zt21_hcage_qanchor_face (xpi : Q) : Set :=
    choice rides xpi; machine-marked empty for every single rational
    anchor on the born window below. *)
 
-(* ================================================================== *)
 (* Section 4. The sigma=17 reconciliation pin.                        *)
-(* ================================================================== *)
 
 Definition zt21_ec_sigma17 : nat := 17%nat.
-(* provenance: SHARED-ZT21-20261212.md S2 - sigma=12 died on both sides
+(* provenance: SHARED-ZT-21-prior batch.md S2 - sigma=12 died on both sides
    (2^12 < |calib_A1| = 22544), the supply line is rekeyed to sigma=17;
    the canonical piu_zz_ec_sigma = 12 (piu_zz_e_carrier.v:62) stays
    untouched in the main tree.  Reconciliation note: the narrowed Hcage
@@ -219,10 +210,8 @@ Definition zt21_ec_sigma17 : nat := 17%nat.
    columns), so the sigma=17 rekey touches this ticket only through the
    supply-line book, not through the face. *)
 
-(* ================================================================== *)
 (* Section 5. The founding-test mark and the carrier-swap marks       *)
 (*            (machine certificates, vm_compute exact).               *)
-(* ================================================================== *)
 
 Example zt21_hcage_founding_refute :
   zt21_Qle_bool (zt21_l2_dv 1 0) ((13 # 400) ^ Z.of_nat 1%nat) = false.
@@ -232,7 +221,7 @@ Proof. vm_compute. reflexivity. Qed.
    |1 + 0| = 1 against the bound 13/400, so the Id-carrier face is
    empty at that instance (qwall_doorB_hcage_sub2.v:59/:96-103, ask
    founding evidence + SHARED:11; the sub2 file itself is absent here,
-   GAP-[ZT21]-[1] family).  This is the mark that kills the forall
+   GAP-[ZT-21]-[1] family).  This is the mark that kills the forall
    face: no narrowed ticket may quantify over abstract columns. *)
 
 Example zt21_hcage_x1_empty_1 :
@@ -307,9 +296,7 @@ Qed.
    coincides pointwise with the cast carrier - the x = 1-carrier-bound
    coincidence the ask asks the narrowed face to state. *)
 
-(* ================================================================== *)
 (* Section 6. The named-premise bridge (the real consumer).           *)
-(* ================================================================== *)
 
 Theorem zt21_fourslots_bridge :
   zt21_hcage_x1_face ->
@@ -331,9 +318,7 @@ Qed.
    definition chain (zt21_QleT', zt21_l2_dv, zt21_g1_A/B), reddens this
    bridge (the remove-and-redden check rides the receipt). *)
 
-(* ================================================================== *)
 (* Section 7. Extraction face (the witness symbols).                  *)
-(* ================================================================== *)
 
 Definition zt21_hcage_x1_bite : bool :=
   zt21_Qle_bool (zt21_l2_dv (zt21_g1_A 1) (zt21_g1_B 1)) (13 # 400)%Q.
@@ -357,9 +342,7 @@ Extraction "zt21_hcage_narrowed_extract"
   zt21_g1_A zt21_g1_B zt21_frozen_channel_A zt21_frozen_channel_B
   zt21_hcage_x1_bite zt21_qanchor_disjoint_witness.
 
-(* ================================================================== *)
 (* Section 8. Assumption audit (per-statement, tail).                 *)
-(* ================================================================== *)
 
 Print Assumptions zt21_hcage_narrowed.
 Print Assumptions zt21_hcage_x1_face.

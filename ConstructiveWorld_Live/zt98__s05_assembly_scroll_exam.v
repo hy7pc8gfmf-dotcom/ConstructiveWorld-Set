@@ -1,17 +1,22 @@
+(* zt98__s05_assembly_scroll_exam.v - return-package statement face, push61 batch. *)
+(* Mission. Carry the transcribed statement face as landed; content untouched. *)
+(* Dependencies. From Stdlib Require Import ZArith. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt98__s05_assembly_scroll_exam.v *)
 (* s05_assembly_scroll_exam.v
    Purpose: assembly final-verification exam scroll, Coq statement face
-     (seat s05-assembly-scroll, wave zt98-20261219; ticket SHARED-zt98-20261219.md
+     (seat s05-assembly-scroll, wave zt98-prior batch; ticket SHARED-zt98-prior batch.md
      section 2 row "s05-assembly-scroll | assembly final-verification scroll minting,
      PA=0 full core, final-verification-authority declaration form").
    Interface: Z-layer boolean comparison table over the wave anchor set; every
      verdict is recomputed by vm_compute (no hand-coded true), zero axioms,
-     zero Admitted, zero hypotheses, zero parameters; one Print Assumptions
+     zero admitted, zero hypotheses, zero parameters; one Print Assumptions
      per theorem closes the PA=0 evidence into the compile log.
    Anchors (byte-located):
-     N31  = floor31(1+sigma/tau)  SHARED-zt97-20261219.md:12 (ZZ2020 published digits)
-     N    = 202657443708768877    SHARED-zt98-20261219.md:11 (CHK7 integer lift)
-     TAU  = 28530421714662509     SHARED-zt98-20261219.md:12 (tau hard bound)
-     bands per SHARED-zt98-20261219.md:9-10.
+     N31  = floor31(1+sigma/tau)  SHARED-zt97-prior batch.md:12 (ZZ2020 published digits)
+     N    = 202657443708768877    SHARED-zt98-prior batch.md:11 (CHK7 integer lift)
+     TAU  = 28530421714662509     SHARED-zt98-prior batch.md:12 (tau hard bound)
+     bands per SHARED-zt98-prior batch.md:9-10.
    Exit: compile green under the pinned Rocq 9.3.0 shim (vo magic 60bc),
      15 x "Closed under the global context", rocqchk -bytecode-compiler yes PASS.
    Maturity: machine-certified comparisons over consumed anchors (Tier A

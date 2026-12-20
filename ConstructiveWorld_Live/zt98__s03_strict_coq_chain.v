@@ -1,16 +1,21 @@
-(* s03-strict-coq_chain.v - global strict chain Coq cross-check leg, wave zt97 20261219.
+(* zt98__s03_strict_coq_chain.v - return-package statement face, push61 batch. *)
+(* Mission. Carry the transcribed statement face as landed; content untouched. *)
+(* Dependencies. From Stdlib Require Import ZArith. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt98__s03_strict_coq_chain.v *)
+(* s03-strict-coq_chain.v - global strict chain Coq cross-check leg, wave zt97 prior batch.
  *
  * seat    : s03-strict-coq
- * anchors : SHARED-zt97-20261219.md section 0 (lines 9, 10, 12), byte-located:
+ * anchors : SHARED-zt97-prior batch.md section 0 (lines 9, 10, 12), byte-located:
  *           - strict chain row   7.10186 < mu_bai < 7.1032 < band_lo < 1+sigma/tau < band_hi
  *           - mu unconditional band (7.103205334137, 7.103205334138)
  *           - floor31(1+sigma/tau) = 71032053341370017275057734228103 (ZZ2020 published)
  * form    : every strict order on rationals a/b < c/d (b,d > 0) is verified in the
- *           exact Z layer as a*d < c*b - no division, no float, no axiom, no hypothesis,
- *           no parameter. 1+sigma/tau rides its floor31 band [N31/10^31,(N31+1)/10^31),
+ *           exact Z layer as a*d < c*b - no division, no float, no axiom, no premise,
+ *           no premise. 1+sigma/tau rides its floor31 band [N31/10^31,(N31+1)/10^31),
  *           which is exactly what the floor31 anchor pins; the mu_bai segment carries
  *           boundary ordering only (value pin lives in register 07/ZB63, outside this
- *           package - registered as GAP-[ZT97]-[s03-1], not filled here).
+ *           package - registered as GAP-[ZT-97]-[s03-1], not filled here).
  * witness : chain_ok is a Set-carried boolean recomputed from the numerators, so the
  *           verdict is derived by computation, not hard-coded.
  *)

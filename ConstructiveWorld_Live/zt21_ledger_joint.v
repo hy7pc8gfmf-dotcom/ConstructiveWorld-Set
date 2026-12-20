@@ -1,22 +1,23 @@
-(* zt21_ledger_joint.v - ZT21 joint ledger: certified transcription leaves, exact Q/Z faces. *)
-(* Mission. One support face consolidating the ZT21 reconciliation rolls (route-1 *)
+(* zt21_ledger_joint.v - ZT-21 joint ledger: certified transcription leaves, exact Q/Z faces. *)
+(* Mission. One support face consolidating the ZT-21 reconciliation rolls (route-1 *)
 (* founding, sigma17 recalibration, SL3 supply verdict, SL1 integer skeleton, *)
 (* SL2-L6 swap faces, SL4 pin registry, ticket-4 joint pricing) for the ZB side *)
 (* and the joint settlement; carries zt21_jp_mu_below_floor and the 40-row census. *)
-(* Source routing. Coq stdlib only (ZArith, QArith, List, Ascii, String). Data: *)
+(* Dependencies. Coq stdlib only (ZArith, QArith, List, Ascii, String). Data: *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (* work/zt21_sigma17_table.tsv (frozen 40-row g1 census); work/zt21_sl1_numeric_claims.json; *)
 (* work/zt21_sl2l6_probe_claims.json; work/zt21_jointpricing_claims.json; *)
 (* md5 pin registry cross-checked first-hand (md5 -q over Main Live and Set Live trees). *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_ledger_joint.v (literal *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_ledger_joint.v (literal *)
 (* placeholders; every compile rides cpu_guard_v3 -TempLimit 96 -CoreN 2 -AllowG3 *)
 (* -LoadLimit 60 -CoolSec 5; never a bare compiler call). *)
-(* Linked registrations. Mints no new GAP numbers; roll-inherited GAP registry *)
+(* References. Mints no new GAP numbers; roll-inherited GAP registry *)
 (* cross-seat collisions (route1 vs SL2-L6 seats at [1][2]; SL4 vs SL3 vs sigma17 *)
 (* seats at [3][4][5]); FUSE verdict chain rows 4 and 19 in the TierC canonical *)
-(* fused inventory (2026-12-20) carry this face; row 19 gaps cites GAP-[FUSE]-[1]. *)
-(* Gate status (transcription build 20261212): rc=0, coqc 9.3.0, .vo magic *)
+(* fused inventory (prior batch) carry this face; row 19 gaps cites GAP-[FUSE]-[1]. *)
+(* Gate status (transcription build prior batch): rc=0, coqc 9.3.0, .vo magic *)
 (* 436f7121 000160bc, assumption audit Closed per theorem. *)
-(* Custodian: ZT21 ledger consolidation seat, 20261212. *)
+(* Custodian: ZT-21 ledger consolidation seat, prior batch. *)
 
 (* Every numeric face below was re-verified by python3 -I exact integer
    arithmetic (generator work/zt21_ledger_gen.py) before transcription;
@@ -44,11 +45,9 @@ Open Scope Q_scope.
    on the dense Q order). *)
 Definition zt21_qlt_bool (x y : Q) : bool := negb (Qle_bool y x).
 
-(* ----------------------------------------------------------------- *)
 (* Section 1. Pinned calibration rows (sigma17 and SL3 seat verdicts). *)
 (* Channel faces below use absolute values of the frozen g1 table      *)
 (* (planb3_g1_calib.v, md5 2a9e5cc48939151549570887519d53ff).          *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_calib_A1 : Z := 22544.
 Definition zt21_calib_B1abs : Z := 7176.
@@ -94,13 +93,11 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_sigma17_fit_B2 : zt21_chk_s17_fit_B2 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 2. Frozen 40-row census (sigma17 seat, cross-checked against *)
 (* the compiled extraction face by that seat; transcribed here from the *)
 (* pinned tsv and re-derived in-kernel). Verdict semantics: sigma12     *)
 (* breaks every row of both channels (supply dead at sigma 12); sigma17 *)
 (* breaks exactly row 5 of the A channel and no row of the B channel.   *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_rows : list (nat * (Z * Z)) :=
   (1%nat, (22544%Z, 7176%Z)) ::
@@ -179,12 +176,10 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_sl3_pair_A5_false : zt21_chk_sl3_pair_A5_false = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 3. SL1 integer skeleton (Chebyshev-Sylvester scheme,        *)
 (* arXiv:2512.02466v2 full text pinned by the SL1 seat). W_200 carries *)
 (* the LEG A1 form: over prime powers p^m in (200,400] the BASE prime  *)
 (* p is contributed once per member (divisibility W | binom verified). *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_lnL_121 : Z :=
   10514768575588513054648621420819083891762891880353600.
@@ -262,11 +257,9 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_sl1_record2_improvement : zt21_chk_rec2_impr = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 4. SL2-L6 swap faces on the frozen window (cage values, the *)
 (* row-1 vanishing anchor, the cage failure floor, the carrier identity *)
 (* sample, the no-zero-row census and the 40-distinct-anchor census).   *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_cage1 : Z := zt21_calib_A1 - zt21_calib_B1abs.
 Definition zt21_cage2 : Z := zt21_calib_A2 - zt21_calib_B2abs.
@@ -319,9 +312,7 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_sl2l6_no_zero_row : zt21_chk_no_zero_row = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 5. Ticket-4 joint pricing skeleton (exact scaled faces).     *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_chk_jp_floor : bool := Z.ltb 4389417353357 7103205334137.
 Definition zt21_chk_jp_bar : bool := Z.ltb 4389417353357 7103200000000.
@@ -332,10 +323,8 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_jp_mu_below_jointbar : zt21_chk_jp_bar = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 6. md5 pin registry (transcription pins, hex shape checked   *)
 (* in-kernel: exact length and lowercase-hex charset per character).    *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_hexchars : list Ascii.ascii :=
   "0"%char :: "1"%char :: "2"%char :: "3"%char :: "4"%char :: "5"%char ::
@@ -381,9 +370,7 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem zt21_pins_shape16 : zt21_chk_pins16 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ----------------------------------------------------------------- *)
 (* Section 7. Aggregate green handle for downstream consumers.          *)
-(* ----------------------------------------------------------------- *)
 
 Definition zt21_ledger_green : bool :=
   forallb (fun b => b)

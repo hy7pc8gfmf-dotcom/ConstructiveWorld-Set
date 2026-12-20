@@ -1,21 +1,26 @@
-(* s04_b4_mubai_splice_chain.v - mu_bai splice: strict chain FINAL FORM, wave zt98 20261219.
+(* zt98__s04_b4_mubai_splice_chain.v - return-package statement face, push61 batch. *)
+(* Mission. Carry the transcribed statement face as landed; content untouched. *)
+(* Dependencies. From Stdlib Require Import ZArith. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt98__s04_b4_mubai_splice_chain.v *)
+(* s04_b4_mubai_splice_chain.v - mu_bai splice: strict chain FINAL FORM, wave zt98 prior batch.
  *
  * seat    : s04-b4-mubai-splice
- * ticket  : SHARED-zt98-20261219.md section 2 row s04-b4-mubai-splice
+ * ticket  : SHARED-zt98-prior batch.md section 2 row s04-b4-mubai-splice
  *           "mu_bai splice execution (register 07/ZB63 consumption, strict chain final form)"
- * anchors : SHARED-zt98-20261219.md section 0 lines 9-11 (mu band, 13dp band, CHK7 row),
+ * anchors : SHARED-zt98-prior batch.md section 0 lines 9-11 (mu band, 13dp band, CHK7 row),
  *           strict chain row sourced "ZB63 s03" (sibling SHARED-zt97 L9),
  *           floor31(1+sigma/tau) = ZZ2020 published digits (sibling SHARED-zt97 L12),
- *           ZZ2020 published 31-digit truncation (cards/mu-gap-verdict-20261210.md L24)
+ *           ZZ2020 published 31-digit truncation (cards/mu-gap-verdict-prior batch.md L24)
  * form    : FINAL FORM of the global strict chain
  *             7.10186 < mu_bai < 7.1032 < band_lo < 1+sigma/tau < band_hi
  *           The mu_bai operand is UNPINNED on this side (register 07/ZB63 payload
- *           absent; GAP-[ZT98]-[b4-1]) - so the mu_bai links are carried as a
+ *           absent; GAP-[ZT-98]-[b4-1]) - so the mu_bai links are carried as a
  *           UNIVERSAL statement over the admissible window: for EVERY numerator m
  *           with 7.10186 < m/10^5 < 7.1032, the full chain with mu_bai := m/10^5
  *           holds. The pinned tail (7.1032 < band_lo < floor31-window < band_hi) is
  *           pure Z computation a*d <? c*b: no division, no float, no axiom, no
- *           hypothesis beyond the admissibility bounds themselves.
+ *           premise beyond the admissibility bounds themselves.
  * note    : identifier law (zt97 s03 precedent): coqc rejects '-' in filenames,
  *           so the compileable face uses the underscore name; the hyphenated seat
  *           name stays on all non-Coq artifacts.

@@ -1,5 +1,10 @@
+(* zt98__s01_band_coq_band13_table.v - return-package statement face, push61 batch. *)
+(* Mission. Carry the transcribed statement face as landed; content untouched. *)
+(* Dependencies. From Stdlib Require Import ZArith. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt98__s01_band_coq_band13_table.v *)
 (* s01-band-coq_band13_table.v
-   Purpose: 13dp tight-band Coq comparison leg (seat s01-band-coq, wave zt97-20261219).
+   Purpose: 13dp tight-band Coq comparison leg (seat s01-band-coq, wave zt97-prior batch).
    Interface: machine-verified Z-arithmetic comparison table pinning the 13dp band
      (71032053341370/10^13, 71032053341371/10^13) against the ZZ2020 31-digit anchor
      floor31 = 71032053341370017275057734228103 and the SHARED 12dp band.
@@ -13,10 +18,10 @@
 From Stdlib Require Import ZArith.
 Open Scope Z_scope.
 
-(* Anchors, exact, from SHARED-zt97-20261219.md section 0.
+(* Anchors, exact, from SHARED-zt97-prior batch.md section 0.
    floor31 is the ZZ2020 published 31-digit truncation of mu = 1 + sigma/tau:
    floor31 = floor(mu * 10^31), digits byte-identical to piu_zz_constants.v:82
-   as mirrored in card mu-gap-verdict-20261210.md. *)
+   as mirrored in card mu-gap-verdict-prior batch.md. *)
 Definition floor31 : Z := 71032053341370017275057734228103.
 
 (* 13dp tightened band edges as scaled integers: band13_lo/10^13 = 7.1032053341370,

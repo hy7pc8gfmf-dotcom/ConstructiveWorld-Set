@@ -1,4 +1,4 @@
-(* zt21_decay_statement.v - D-SL4-6 decay-half statement face (ZT21 carry).  *)
+(* zt21_decay_statement.v - D-SL4-6 decay-half statement face (ZT-21 carry).  *)
 (* Mission. Pin the machine face |l2_dv (A n) (B n)| = |A n + B n| on the    *)
 (*  SL2 carrier and the exact integer census anchors of the decay survey     *)
 (*  (born window n = 1..6; the census envelope n = 1..72 with its tables     *)
@@ -12,26 +12,24 @@
 (*  nor its certificate inputs - registered, not discharged. The machine     *)
 (*  census verdict on the pinned face (exponential growth, no sign change    *)
 (*  on n = 1..72) is carried by the survey receipt, not asserted here.       *)
-(* Source routing. planb4_g1_ab_def (planb4_g1_A/B), planb4_l2_dv_cast       *)
+(* Dependencies. planb4_g1_ab_def (planb4_g1_A/B), planb4_l2_dv_cast       *)
 (*  (l2_dv := planb3_dv = Qabs (a + b)), planb3_g1_calib (frozen tables).    *)
 (*  Set world ConstructiveWorld_Live .vo closure on the load path.           *)
-(* Linked registrations. ZT21 ticket-3 carry of ZT20E D-SL4-6;               *)
+(* References. ZT-21 ticket-3 carry of ZT-20E D-SL4-6;               *)
 (*  planb3_g1_g2_design.v:45 (planb3_dv); planb4_g1_ab_def.v:72-74 (A/B);    *)
 (*  zt21_decay_census.py (the machine census this face anchors).             *)
 (* Constructivity. All statements Set-carried (Z.eqb / Qeq_bool faces);      *)
 (*  zero new Prop statements; transparent Definitions; no solver;            *)
 (*  auxiliary anchors are one vm_compute steps (house form of                *)
 (*  planb4_g1_ab_def.v Section 2-4).                                         *)
-(* Compile. coqc -Q <LiveTree> "" -Q <TierA> ""                              *)
+(* Build. coqc -Q <LiveTree> "" -Q <TierA> ""                              *)
 (*  zt21_decay_statement.v (Rocq 9.3.0 facade, single lane).                 *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs ZArith.ZArith.
 Require Import planb4_g1_ab_def.
 Require Import planb4_l2_dv_cast.
 
-(* ================================================================== *)
 (* Section 1. The pinned face: l2_dv (A n) (B n) on the SL2 carrier.   *)
-(* ================================================================== *)
 
 Definition zt21_decay_face (n : nat) : Q :=
   l2_dv (planb4_g1_A n) (planb4_g1_B n).
@@ -48,10 +46,8 @@ Example zt21_face_sum_abs_2 :
     (Qabs ((planb4_g1_A 2 + planb4_g1_B 2)%Z # 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 2. Census anchors n = 1..6: the face value equals the       *)
 (* exact integer |A+B| of the machine census (zt21_decay_census.json). *)
-(* ================================================================== *)
 
 Example zt21_census_AB_1 :
   Z.eqb (planb4_g1_A 1 + planb4_g1_B 1)%Z 15368 = true.
@@ -86,11 +82,9 @@ Example zt21_face_num_6 :
   Z.eqb (Qnum (zt21_decay_face 6)) 157295528430136854910924612384 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 3. Frozen-table tie: the A/B channels bite the calibration  *)
 (* package (the born window of planb4_g1_ab_def.v, kept here so the    *)
 (* face carries its supply anchors).                                   *)
-(* ================================================================== *)
 
 Example zt21_A_calib_1 : Z.eqb (planb4_g1_A 1) 22544 = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -104,9 +98,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example zt21_B_calib_6 : Z.eqb (planb4_g1_B 6) (-73447921184485762996861459680)%Z = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 4. Assumption audit.                                        *)
-(* ================================================================== *)
 
 Print Assumptions zt21_decay_face.
 Print Assumptions zt21_face_sum_abs_1.

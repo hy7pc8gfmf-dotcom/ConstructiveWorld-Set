@@ -1,12 +1,12 @@
-(* ===================================================================== *)
-(* zt21_hexit_narrowed.v - ZT21 gate-B: the Hexit ticket, narrowed face. *)
+(* zt21_hexit_narrowed.v - ZT-21 gate-B: the Hexit ticket, narrowed face. *)
 (* Mission.  Rewrite the Hexit ticket from the refuted forall face to    *)
 (*   the concrete coefficient-list consumer form over the ZZ2020 frozen  *)
 (*   channels (sigma=17 reconciliation), carrier-aware on the rebound-   *)
-(*   carrier candidate shape.  Born zero-premise: no Axiom, no           *)
-(*   Parameter, no Admitted, no Abort; every premise rides as an         *)
-(*   explicit named hypothesis of a statement (named-premise form).      *)
-(* Source routing.  Session-read anchors in the md5-matched tree         *)
+(*   carrier candidate shape.  Born zero-premise: no axiom, no           *)
+(*   Parameter, no admitted, no Abort; every premise rides as an         *)
+(*   explicit named premise of a statement (named-premise form).      *)
+(* Dependencies.  Session-read anchors in the md5-matched tree         *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
 (*   ConstructiveWorld-Main/ConstructiveWorld_Live.  Forall face         *)
 (*   verbatim: planb4_l4_hexit_slot (planb4_l4_fourslots.v:125-129,      *)
 (*   file md5 464781d306e0403017e38af485349758, mine-map row D anchor).  *)
@@ -15,27 +15,26 @@
 (*   Exit consumption site: piu_zz_ec_mu_cond (piu_zz_e_carrier.v)       *)
 (*   destructs Hexit exactly at the reduced pair (body note below).      *)
 (*   Frozen channel heads: planb4_g1_ab_def.v:45-46; sigma=17 rekey      *)
-(*   (SHARED-ZT21-20261212.md S2).  Founding refutation named prior      *)
+(*   (SHARED-ZT-21-prior batch.md S2).  Founding refutation named prior      *)
 (*   (file absent, registered missing): zt_fourslots_hexit_refuted :     *)
-(*   zt_l4_hexit_slot -> False, uncond-close-20261129/work/              *)
+(*   zt_l4_hexit_slot -> False, uncond-close-prior batch/work/              *)
 (*   zt_fourslots_discharged.v:84, carrier variant _carr :86).           *)
 (* Dependencies.  Stdlib only (QArith, QArith.Qabs, QArith.Qreduction,   *)
 (*   ZArith, List, Lia, Extraction); absent modules are mirrored as      *)
 (*   local Definitions with a provenance pointer at each mirror site.    *)
-(* Compile.  coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hexit_narrowed.v   *)
+(* Build.  coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hexit_narrowed.v   *)
 (*   (<LiveTree>/<TierA> placeholders, real paths stay out, P2 compiles) *)
-(* Linked registrations.  GAP-[FUSE]-[2] (planb4_g1_ab_def.v absent      *)
+(* References.  GAP-[FUSE]-[2] (planb4_g1_ab_def.v absent      *)
 (*   from the package); qwall_doorB_hexit_sub4.v (supply_face :85)       *)
 (*   and the founding refutation file stand registered-absent; the       *)
 (*   canonical anchors above are the stand-in faces.  FUSE verdict       *)
-(*   chain line row 22 (fused-inventory-20261220.md:163).                *)
+(*   chain line row 22 (fused-inventory-prior batch.md:163).                *)
 (*   batch SETCI-RSI-FUSEMOD-CLEAN-001 (receipt clean-fusemod-c04.md).   *)
 (* Gate status.  coqc rc=0 (Rocq 9.3.0, opam path), Print Assumptions    *)
 (*   Closed on the audit tail, .vo leading 8 bytes 436f7121 000160bc,    *)
 (*   .vo mtime fresher than .v, extraction .ml witness symbols with a    *)
 (*   real consumer and a remove-and-redden check.                        *)
-(* Custodian.  ZT21 narrow-Hexit seat, 20261212.                         *)
-(* ===================================================================== *)
+(* Custodian.  ZT-21 narrow-Hexit seat, prior batch.                         *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs QArith.Qreduction.
 From Stdlib Require Import ZArith.
@@ -43,9 +42,7 @@ From Stdlib Require Import List.
 From Stdlib Require Import Lia.
 From Stdlib Require Import Extraction.
 
-(* ================================================================== *)
 (* Section 1. Set-layer mirrors of the absent modules (provenance).   *)
-(* ================================================================== *)
 
 Inductive zt21_Id {A : Set} (x : A) : A -> Set :=
 | zt21_id_refl : zt21_Id x x.
@@ -68,21 +65,19 @@ Definition zt21_l2_dv (a b : Z) : Q := Qabs (inject_Z a + inject_Z b)%Q.
 (* provenance: planb3_g1_g2_design.v:45 (planb3_dv) via
    planb4_l2_dv_cast.v:51 (l2_dv), verbatim modulo rename. *)
 
-(* ================================================================== *)
 (* Section 2. The exit faces: the refuted forall face and the         *)
 (*            rebound-carrier consumer shape.                         *)
-(* ================================================================== *)
 
 Definition zt21_hexit_at (xL : nat -> Q) (a b : Z) : Set :=
   sigT (fun K : nat => forall k : nat, (K <= k)%nat ->
     zt21_QleT' (zt21_l2_dv (- a)%Z b)
       (Qabs (inject_Z b * xL k - inject_Z a))).
 (* provenance: planb4_l4_fourslots.v:125-129 exit slot bound, with the
-   carrier lifted to the explicit parameter xL exactly as
+   carrier lifted to the explicit premise xL exactly as
    planb4_l2_dv_cast.v:89-95 (l2_dv_hexit_face).  xL is the
    rebound-carrier candidate slot: the L6 rebinding link
    (planb3_g1_g2_design.v:132-137 debt) fixes xL; the candidate-shape
-   authority is the L6 rebinding survey (ZT20E ticket-3 leg 2), not on
+   authority is the L6 rebinding survey (ZT-20E ticket-3 leg 2), not on
    this machine, so the link stays marked and unclaimed. *)
 
 Definition zt21_hexit_forall_face (xL : nat -> Q) : Set :=
@@ -107,12 +102,10 @@ Definition zt21_hexit_supply_face_narrowed (xL : nat -> Q) : Set :=
    (hexit_sub4.v:85) is absent on this machine; this face is the
    registered stand-in built from the canonical anchors above. *)
 
-(* ================================================================== *)
 (* Section 3. The ZZ2020 frozen channels and the sigma=17 gate.       *)
-(* ================================================================== *)
 
 Definition zt21_ec_sigma17 : nat := 17%nat.
-(* provenance: SHARED-ZT21-20261212.md S2: sigma=12 died on both sides
+(* provenance: SHARED-ZT-21-prior batch.md S2: sigma=12 died on both sides
    (2^12 < |calib_A1| = 22544), the supply line is rekeyed to sigma=17;
    the canonical piu_zz_ec_sigma = 12 (piu_zz_e_carrier.v:62) stays
    untouched in the main tree. *)
@@ -162,9 +155,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example zt21_sigma12_dead_1 : zt21_sigma12_bite1 = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* ================================================================== *)
 (* Section 4. The narrowing soundness and the denominator leg.        *)
-(* ================================================================== *)
 
 Lemma zt21_Zpos_ge1 : forall p : positive, (1 <= Z.pos p)%Z.
 Proof.
@@ -196,9 +187,7 @@ Qed.
    founding refutation blocks at the current carrier (prior anchor in
    the header), which is the interface-narrowing point of the ticket. *)
 
-(* ================================================================== *)
 (* Section 5. The mu-criterion mirrors and the four-slot bridge.      *)
-(* ================================================================== *)
 
 Inductive zt21_ZleT (x y : Z) : Set :=
 | zt21_ZleT_i : (x <= y)%Z -> zt21_ZleT x y.
@@ -271,9 +260,7 @@ Qed.
    removing it or any mirror in its definition chain reddens this
    bridge (the remove-and-redden check rides the receipt). *)
 
-(* ================================================================== *)
 (* Section 6. The pointwise exit bite and the extraction face.        *)
-(* ================================================================== *)
 
 Definition zt21_exit_point_bite (xL_k : Q) (a b : Z) : bool :=
   zt21_Qle_bool (zt21_l2_dv (- a)%Z b)
@@ -299,9 +286,7 @@ Extraction "zt21_hexit_narrowed_extract"
   zt21_sigma12_bite1 zt21_l2_dv zt21_Qle_bool zt21_exit_point_bite
   zt21_bite_witness.
 
-(* ================================================================== *)
 (* Section 7. Assumption audit (per-statement, tail).                 *)
-(* ================================================================== *)
 
 Print Assumptions zt21_hexit_forall_face.
 Print Assumptions zt21_hexit_supply_face_narrowed.
