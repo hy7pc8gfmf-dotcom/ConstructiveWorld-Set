@@ -271,6 +271,18 @@ jobs:
             echo "SEED-ERA-GUARD: WARN $era_unk .vo unreadable by od — magic unverified, seeding kept (fail-open)"
           fi
           echo "seeded $(ls ConstructiveWorld_Live/*.vo 2>/dev/null | wc -l) .vo $(ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | wc -l) sidecars (mirror-deleted stale)"
+          # 【SETCI-RSI-SEEDX-001·Rx: RX-13·提取面种子】gate7 v4 fingerprint-skip 驱动读
+          # extraction/rounds/ 前轮账判 SKIP，而 runner 沙箱每次 checkout 重置清零轮账
+          # → 每炉保守全量提取（fp-skip 铸而不触发）。镜像语义（同上 .vo 播种形）：真缓存
+          # face extraction/ 在位则整拷入沙箱 extraction/，modules+rounds 轮账随炉继承；
+          # 目录存在才播（fail-open：缺席=诚实首轮，正确性不依赖本步）。
+          if [ -d /d/ComplexAnalysis/ConstructiveWorld-Set/extraction ]; then
+            mkdir -p extraction
+            cp -rf /d/ComplexAnalysis/ConstructiveWorld-Set/extraction/. extraction/
+            echo "EXTRACTION-SEED: $(find extraction -type f | wc -l) files seeded from real cache face (modules+rounds ledger carry-over)"
+          else
+            echo "EXTRACTION-SEED: real cache face extraction/ absent - honest first round (fail-open)"
+          fi
 
       - name: Build Live tree (order topology, cold, thermal-guarded)
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
@@ -486,6 +498,17 @@ jobs:
             --tree ConstructiveWorld_Live \
             --order ConstructiveWorld_Live/order.txt \
             --json vo_harvest_manifest.json
+          # 【SETCI-RSI-SEEDX-001·Rx: RX-13·提取面回灌】沙箱 extraction/ 回灌真缓存 face：
+          # 下炉 checkout 重置后由 Seed 步取回，fp-skip 轮账跨炉继承闭环（与 step7 种子块
+          # 成对）。本步 if:always()＝红炉也回灌；前置=manifest 生成 rc0（bash -e 语义：
+          # 生成失败则本块不执行，真缓存面保旧，无半写污染）。
+          if [ -d extraction ]; then
+            mkdir -p /d/ComplexAnalysis/ConstructiveWorld-Set/extraction
+            cp -rf extraction/. /d/ComplexAnalysis/ConstructiveWorld-Set/extraction/
+            echo "EXTRACTION-PERSIST: $(find extraction -type f | wc -l) files persisted to real cache face (next round inherits)"
+          else
+            echo "EXTRACTION-PERSIST: sandbox extraction/ absent - nothing to persist"
+          fi
       - name: Upload vo trust cache (cross-machine sync)
         if: always()
         continue-on-error: true
