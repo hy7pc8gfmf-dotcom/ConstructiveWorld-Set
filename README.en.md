@@ -1,7 +1,7 @@
 # ConstructiveWorld: Constructive Mathematics Library (Rocq/Coq)
 
 [![Coq CI](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml/badge.svg?branch=main)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/workflows/coq.yml)
-[![Rocq 9.3 coqchk certified](https://img.shields.io/badge/Rocq%209.3%20coqchk-certified-brightgreen)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/runs/50468934167)
+[![Rocq 9.3 coqchk certified](https://img.shields.io/badge/Rocq%209.3%20coqchk-certified-brightgreen)](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Set/actions/runs/50559883057)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 This repository is the constructive mathematics library accompanying the paper "Constructive three representations of π": the whole library states its existential conclusions with explicit `sigT` witnesses at the `Set` layer, introduces no axioms, and is extractable end to end. Chinese version: [README.md](README.md).
@@ -35,7 +35,7 @@ This repository is the constructive mathematics library accompanying the paper "
 | Item | Value |
 |---|---|
 | Library version | `f4dcb41` (`main` branch, committed 2026-11-21, measured 2026-11-22) |
-| CI certification | most recent settled green run **#93** (run id 50468934167, 2026-12-19 · head `cd47eac` · Windows certification track green: gate1/4/6 pre-guards + cold full-tree build (order topology, thermal-guarded) + gate7 extraction + gate5 vo-binary quarantine + whole-tree `coqchk` kernel recheck + gate2 axiom sentinel CLEAN; macOS observation lane skipped). Same-day earlier green run #88 (head `d9c39f1`) is its ancestor. main has since advanced one CI-side commit (`23002fb` gate7 v4) whose certification run #94 is in flight (at this row's snapshot: gate7 extraction phase) — no conclusion is claimed for it. Certification conclusions follow the Actions page's current state (the sole source of current truth). Snapshot recorded 2026-12-20; previous snapshot ended at run #83 (2026-12-18) |
+| CI certification | most recent settled green run **#97** (run id 50559883057, 2026-12-20 · head `0acb5b9` = current main · Windows certification track 20/20 steps green: gate1/4/6 pre-guards + cold full-tree build (order topology, thermal-guarded) + gate7 extraction (v4 fingerprint-skip + product archive) + gate5 vo-binary quarantine + whole-tree `coqchk` kernel recheck + gate2 axiom sentinel CLEAN; the macOS observation lane is explicit opt-in since `48af0a8`). This run also certifies the new pipeline itself as evolved across the 5 CI-side/docs commits since #93 (head `cd47eac`: gate7 v4, extraction-cache seeding) — zero `.v` changes in between; the certified tree is byte-identical to #93's. Certification conclusions follow the Actions page's current state (the sole source of current truth). Snapshot recorded 2026-12-20; previous snapshot ended at run #93 (same day, earlier) |
 | Axiom audit | convention requirement: a whole-library `coqchk -o` recheck must yield `Axioms: <none>`. The most recent settled green run recorded here is #293 (2026-11-11): gate2 CLEAN, 0 axioms; audit conclusions follow the Actions page's current state, and none beyond it is claimed in advance |
 | Registration order | `order.txt`, 604 rows, no blank lines, covering 595 unique registered files (9 files carry two rows each; `#R0`–`#R232`; measured 2026-11-22) |
 | License | Apache-2.0 (see `LICENSE`) |
