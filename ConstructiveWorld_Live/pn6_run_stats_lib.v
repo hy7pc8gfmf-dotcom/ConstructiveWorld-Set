@@ -1,33 +1,28 @@
-(* ========================================================================= *)
-(* Mission.        Digit-stream-generic certified run statistics library.    *)
-(*                 Every definition is parameterized by the abstract stream  *)
-(*                 digitAt : nat -> nat; nothing depends on pi or on any     *)
-(*                 extractor, so a thin later layer instantiates the stream. *)
-(*                 Contents: bounded run length (runLenAt), prefix maximum   *)
-(*                 (maxRunUpto), threshold-start counts with exact Q mean    *)
-(*                 gap (countRunsGe, avgGap), close pair counts (closePairs),*)
-(*                 record tables (recordList), exhaustive boolean            *)
-(*                 certificates, soundness theorems tying each reported      *)
-(*                 statistic to its certificate: stats_sound_max,            *)
-(*                 stats_sound_counts, and the stats_sound_records_* group,  *)
-(*                 plus three prediction-annotation faces over nat and Q.    *)
-(*                 Fuel rule: every scan takes an explicit fuel bound        *)
-(*                 exceeding the longest run; the instantiating layer fixes  *)
-(*                 fuel from the mu-forbidden run bound or an empirical cap. *)
-(* Dependencies.   Rocq Stdlib only: Bool, PeanoNat, NArith, ZArith,         *)
-(*                 QArith, Lia, List; C0_SetOrderQ for the Set carrier.      *)
-(* References.     Run statistics in Borel normality theory; Bugeaud,        *)
-(*                 Distribution modulo one and Diophantine approximation.    *)
-(* Constructivity. Positions are zero-based; the first N digits are          *)
-(*                 positions 0..N-1, and every fold and boolean table        *)
-(*                 covers exactly that range.  A run is measured forward     *)
-(*                 and may pass the N-th digit; that window semantics is     *)
-(*                 registered here.  Counts are naturals, reference values   *)
-(*                 exact Q, soundness conclusions Set-carried BoolEq.        *)
-(*                 All proofs Defined; zero assumption imports.                          *)
-(* Build.          coqc -native-compiler no -bytecode-compiler yes           *)
-(*                 -Q <sandbox root> "" pn6_run_stats_lib.v                  *)
-(* ========================================================================= *)
+(* ======================================================================= *)
+(* Mission.        Digit-stream-generic certified run statistics library.  *)
+(*                 Every definition is parameterized by the abstract       *)
+(*                 stream digitAt : nat -> nat; a later layer              *)
+(*                 instantiates it.  Contents: run length (runLenAt),      *)
+(*                 (maxRunUpto), threshold-start counts with Q mean gap    *)
+(*                 (countRunsGe, avgGap), close pairs (closePairs), record *)
+(*                 tables (recordList), soundness theorems                 *)
+(*                 (stats_sound_max, stats_sound_counts,                   *)
+(*                 stats_sound_records_* group), and three                 *)
+(*                 prediction-annotation faces.  Fuel rule: fuel           *)
+(*                 must exceed the longest possible run of the             *)
+(*                 scanned stream.                                         *)
+(* Dependencies.   Rocq Stdlib only: Bool, PeanoNat, NArith, ZArith,       *)
+(*                 QArith, Lia, List; C0_SetOrderQ for the Set carrier.    *)
+(* References.     Run statistics in Borel normality theory; Bugeaud,      *)
+(*                 Distribution modulo one and Diophantine approximation.  *)
+(* Constructivity. Positions are zero-based; every fold and boolean table  *)
+(*                 covers exactly positions 0..N-1; a run may pass the     *)
+(*                 N-th digit (registered window semantics).  Counts are   *)
+(*                 naturals, reference values exact Q, soundness results   *)
+(*                 Set-carried BoolEq.  All proofs Defined.                *)
+(* Build.          coqc -native-compiler no -bytecode-compiler yes         *)
+(*                 -Q <sandbox root> "" pn6_run_stats_lib.v                *)
+(* ======================================================================= *)
 
 From Stdlib Require Import Bool PeanoNat NArith ZArith QArith Lia List.
 Require Import C0_SetOrderQ.
@@ -36,18 +31,18 @@ Require Import C0_SetOrderQ.
 (* this leaf; every Q literal below is therefore explicitly %Q-marked.   *)
 Close Scope Q_scope.
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 1.  Set-level boolean equality helper                    *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 Lemma eqb_true_intro : forall a b : nat, a = b -> BoolEq (Nat.eqb a b) true.
 Proof.
   intros a b E. subst b. rewrite Nat.eqb_refl. apply booleq_refl.
 Defined.
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 2.  Bounded run length                                   *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 (* runLenAux digitAt n p i fuel scans the absolute position p with    *)
 (* current length i (invariant p = n + (i - 1)); each step advances   *)
@@ -106,9 +101,9 @@ Proof.
   intros digitAt n f1 f2 H. unfold runLenAt. apply runLenAux_mono. exact H.
 Defined.
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 3.  Prefix fold maximum and the maximum certificate      *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 Definition foldMax (f : nat -> nat) (l : list nat) (acc : nat) : nat :=
   fold_left (fun a x => Nat.max a (f x)) l acc.
@@ -210,9 +205,9 @@ Proof.
     + apply maxRunUpto_ge. exact Hp.
 Defined.
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 4.  Threshold-start counts, mean gap, close pairs        *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 (* verdictTable digitAt N L fuel is the per-position boolean decision *)
 (* table of runLenAt digitAt i fuel >= L over positions 0..N-1.       *)
@@ -225,10 +220,6 @@ Definition verdictTable (digitAt : nat -> nat) (N L fuel : nat) : list bool :=
 (* per-position decision table: the reported count IS the table's     *)
 (* true count by construction, the strongest anti-fake-green form of *)
 (* the counting certificate, immune to count/table atom mismatches.   *)
-(* The table predicate is the concretely bool-typed identity lambda,  *)
-(* not the stdlib polymorphic id: the extractor materializes that id  *)
-(* as an Obj.magic cast, while this lambda carries the same content   *)
-(* and extracts cast-free (the registered _drv_pn6 canon).            *)
 Definition countRunsGe (digitAt : nat -> nat) (N L fuel : nat) : nat :=
   length (filter (fun b : bool => b) (verdictTable digitAt N L fuel)).
 
@@ -237,8 +228,7 @@ Definition countRunsGe (digitAt : nat -> nat) (N L fuel : nat) : nat :=
 (* conversion.                                                         *)
 Theorem stats_sound_counts : forall digitAt N L fuel,
   BoolEq (Nat.eqb (countRunsGe digitAt N L fuel)
-                  (length (filter (fun b : bool => b)
-                                  (verdictTable digitAt N L fuel)))) true.
+                  (length (filter (fun b : bool => b) (verdictTable digitAt N L fuel)))) true.
 Proof.
   intros digitAt N L fuel. apply eqb_true_intro.
   unfold countRunsGe, verdictTable. reflexivity.
@@ -273,9 +263,9 @@ Fixpoint closeAdj (g : nat) (l : list nat) : nat :=
 Definition closePairs (digitAt : nat -> nat) (N L g fuel : nat) : nat :=
   closeAdj g (runStarts digitAt N L fuel).
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 5.  Record tables and their certificates                 *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 Fixpoint recordScan (digitAt : nat -> nat) (fuel cnt i best : nat)
   : list (nat * nat) :=
@@ -358,7 +348,7 @@ Lemma recordsWitnessedB_cons : forall digitAt fuel n a t,
 Proof. reflexivity. Defined.
 
 (* One-step unfolding equation of the record scan (cons case); used to  *)
-(* keep assumption and goal shapes syntactically aligned without        *)
+(*  keep the goal and its premise shapes syntactically aligned without     *)
 (* relying on conversion across an unreducible if.                      *)
 Lemma recordScan_cons : forall digitAt fuel c i best,
   recordScan digitAt fuel (S c) i best =
@@ -541,9 +531,9 @@ Proof.
   rewrite H. apply booleq_refl.
 Defined.
 
-(* -- *)
+(* ---------------------------------------------------------------- *)
 (* Section 6.  Prediction-annotation faces (nat and Q, pure Q refs) *)
-(* -- *)
+(* ---------------------------------------------------------------- *)
 
 (* Growth grid: the N mesh with the exact Q reference log16 N.  The   *)
 (* reference column is annotation only; it is never an input of a     *)

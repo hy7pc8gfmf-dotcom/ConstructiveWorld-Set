@@ -32,18 +32,52 @@ Definition BoolEq_trans (b1 b2 b3 : bool)
   | booleq_refl _ => H1
   end.
 
-(* Extraction-clean proof form: the dependent-match return-type trick
-   renders as Obj.magic in extracted OCaml; inversion on the single
-   refl constructor renders as "assert false (* absurd case *)" with
-   zero Obj.magic, keeping the module born-clean for gate7. *)
+(* Extraction-clean proof form: each host is a fully expanded
+   dependent match on the single refl constructor whose absurd branch
+   discharges the refl index equation through eq_ind and False_rec,
+   so the extracted OCaml is assert false with zero Obj.magic. *)
 Lemma BoolEq_true_false_empty : BoolEq true false -> Empty_set.
 Proof.
-  intros H. inversion H.
+  intros H.
+  exact (let H0 : (fun b : bool => forall _ : @eq bool b false, Empty_set) false :=
+           match H in BoolEq _ b return (forall _ : @eq bool b false, Empty_set) with
+           | booleq_refl _ =>
+               fun H0 : @eq bool true false =>
+               (fun H1 : @eq bool true false =>
+                let H2 : False :=
+                  @eq_ind bool true
+                    (fun e : bool =>
+                     match e return Prop with
+                     | true => True
+                     | false => False
+                     end)
+                    I false H1
+                in
+                False_rec Empty_set H2) H0
+         end in
+         H0 (@eq_refl bool false)).
 Qed.
 
 Lemma BoolEq_false_true_empty : BoolEq false true -> Empty_set.
 Proof.
-  intros H. inversion H.
+  intros H.
+  exact (let H0 : (fun b : bool => forall _ : @eq bool b true, Empty_set) true :=
+           match H in BoolEq _ b return (forall _ : @eq bool b true, Empty_set) with
+           | booleq_refl _ =>
+               fun H0 : @eq bool false true =>
+               (fun H1 : @eq bool false true =>
+                let H2 : False :=
+                  @eq_ind bool false
+                    (fun e : bool =>
+                     match e return Prop with
+                     | true => False
+                     | false => True
+                     end)
+                    I true H1
+                in
+                False_rec Empty_set H2) H0
+         end in
+         H0 (@eq_refl bool true)).
 Qed.
 
 Definition BoolEq_dec (b : bool) : sum (BoolEq b true) (BoolEq b false) :=

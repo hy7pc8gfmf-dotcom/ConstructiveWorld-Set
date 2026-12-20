@@ -1,34 +1,30 @@
 (* ========================================================================= *)
-(* Mission.        Stoneham constant alpha_{2,3} = sum_{k>=1} 1/(3^k 2^(3^k)) *)
-(*                 dynamical-system engine leaf.  Part 1: partial-sum        *)
-(*                 carrier s : nat -> Q built from N.pow powers, with the    *)
-(*                 double-exponential gap (denominator multiplier 2^(2*3^k)) *)
-(*                 giving an explicit tail bound and explicit-modulus        *)
-(*                 Cauchy theorem, plus the QReal face.  Part 2: base-2      *)
-(*                 orbit mechanics x_{n+1} = (2*x_n + r_n/s_n) mod 1 on Q    *)
-(*                 with the Stoneham BBP-type shift identity.  Part 3:       *)
-(*                 local minimal IsNormalWithModulus statement face, the     *)
+(* Mission.        Stoneham constant alpha_{2,3} = sum_{k>=1} 1/(3^k         *)
+(*                 2^(3^k)) dynamical-system engine leaf.  Part 1: the       *)
+(*                 partial-sum carrier s : nat -> Q with the double-         *)
+(*                 exponential gap, an explicit tail bound, an explicit-     *)
+(*                 modulus Cauchy theorem, and the QReal face.  Part 2:      *)
+(*                 base-2 orbit mechanics x_{n+1} = (2*x_n + r_n/s_n)        *)
+(*                 mod 1 on Q with the Stoneham BBP-type shift identity.     *)
+(*                 Part 3: the IsNormalWithModulus statement face, the       *)
 (*                 proven equidistribution-to-normality key bridge, and the  *)
-(*                 deep Stoneham normality core registered as an explicit    *)
+(*                 deep normality core registered as an explicit             *)
 (*                 uninhabited open-goal type (never claimed closed).        *)
 (* Dependencies.   Rocq Stdlib (Bool, PArith, NArith, ZArith, QArith,        *)
-(*                 Qpower, Qabs, Qround, Lia, Lqa) + C0_SetOrderQ +          *)
-(*                 C0_DigitStream + C0_EquidistNormal.                       *)
-(* References.     Stoneham, Acta Arith.: alpha_{b,c} = sum 1/(c^k b^(c^k)); *)
-(*                 Bailey, Borwein, Crandall: "Normal numbers" line (Math.   *)
-(*                 Comp. / Experimental Math.): base-2 normality of         *)
-(*                 alpha_{2,3} via orbit equidistribution; Bailey, Crandall: *)
-(*                 Experimental Math. 10, 191-206 (dynamical normality       *)
-(*                 reduction).  The open goal below is exactly their deep    *)
-(*                 analytic core and is registered, not discharged.          *)
-(* Constructivity. Zero assumption imports, zero Postulated/Abort, zero Prop statement     *)
-(*                 faces, zero Obj.magic; all proofs and definitions         *)
-(*                 Defined.; the open goal is a Set type with no inhabitant  *)
-(*                 provided, documented as open.                             *)
+(*                 Qpower, Qabs, Qround, Lia) + C0_SetOrderQ +               *)
+(*                 C0_DigitStream + C0_EquidistNormal +                      *)
+(*                 pn0_carrier_toolbox.                                      *)
+(* References.     Stoneham, Acta Arith. on alpha_{b,c} = sum                *)
+(*                 1/(c^k b^(c^k)); Bailey, Borwein, Crandall: base-2        *)
+(*                 normality of alpha via orbit equidistribution;            *)
+(*                 Bailey, Crandall: the dynamical normality reduction.      *)
+(* Constructivity. Zero assumption imports, zero proof abandonment, zero    *)
+(*                 Prop statement faces, zero Obj.magic; the open goal is    *)
+(*                 an explicit uninhabited Set type, documented as open.     *)
 (* Build.          coqc -Q <sandbox root> "" pn2_stoneham.v                  *)
 (* ========================================================================= *)
 
-From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia Lqa.
+From Stdlib Require Import Bool PArith NArith ZArith QArith Qpower Qabs Qround Lia.
 Require Import C0_SetOrderQ.
 Require Import C0_DigitStream.
 Require Import C0_EquidistNormal.
@@ -36,9 +32,9 @@ Require Import pn0_carrier_toolbox.
 
 Open Scope Q_scope.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 0. Local verdict-unpacking helpers (same style as the C0 leaves)          *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 Ltac hyp_Zeq H P :=
   match type of H with
@@ -95,8 +91,7 @@ Defined.
 
 (* Discrepancy-split triangle: bounds on |u1 - v1| and |u2 - v2| transfer to
    x - y whenever x - y == (u1 - u2) - (v1 - v2).  The absolute values are
-   unfolded first because the linear solver rejects Qeq hypotheses combined
-   with Qabs hypotheses. *)
+   eliminated first so that the remaining step is plain order reasoning. *)
 Lemma qabs_sub_split_eq : forall u1 u2 v1 v2 c x y : Q,
   x == u1 - u2 -> y == v1 - v2 ->
   (Qabs (u1 - v1) <= c)%Q -> (Qabs (u2 - v2) <= c)%Q ->
@@ -105,7 +100,17 @@ Proof.
   intros u1 u2 v1 v2 c x y Hx Hy Ha Hb.
   pose proof (proj1 (Qabs_Qle_condition (u1 - v1) c) Ha) as [Ha1 Ha2].
   pose proof (proj1 (Qabs_Qle_condition (u2 - v2) c) Hb) as [Hb1 Hb2].
-  split; lra.
+  assert (Ereg : ((u1 - u2) - (v1 - v2) == (u1 - v1) - (u2 - v2))%Q) by ring.
+  assert (Eadd : ((u1 - v1) - (u2 - v2) == (u1 - v1) + (-(u2 - v2)))%Q) by ring.
+  assert (Eneg : (-(c + c) == (- c) + (- c))%Q) by ring.
+  split.
+  - rewrite Hx, Hy, Ereg, Eadd.
+    pose proof (Qopp_le_compat _ _ Hb1) as HB1n.
+    rewrite Qopp_involutive in HB1n.
+    apply Qplus_le_compat. exact Ha2. exact HB1n.
+  - rewrite Hx, Hy, Ereg, Eadd, Eneg.
+    pose proof (Qopp_le_compat _ _ Hb2) as HB2n.
+    apply Qplus_le_compat. exact Ha1. exact HB2n.
 Defined.
 
 (* Workhorse: cross-multiplication lifts Z inequalities to Q quotient order. *)
@@ -211,9 +216,8 @@ Proof.
   assert (PAq : (0 < inject_Z a)%Q) by (unfold Qlt, inject_Z; cbn [Qnum Qden]; lia).
   assert (PBq : (0 < inject_Z p)%Q) by (unfold Qlt, inject_Z; cbn [Qnum Qden]; lia).
   pose proof (Qinv_lt_0_compat (inject_Z p) PBq) as HU.
-  pose proof (Qmult_lt_compat_r 0 (inject_Z a) (Qinv (inject_Z p)) HU PAq) as HF.
   assert (P : (0 < inject_Z a / inject_Z p)%Q).
-  { unfold Qdiv. lra. }
+  { unfold Qdiv. exact (Qmult_lt_0_compat (inject_Z a) (Qinv (inject_Z p)) PAq HU). }
   goal_QltS_from P.
 Defined.
 
@@ -261,9 +265,9 @@ Proof.
   goal_QleS_from P.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 1. Series carrier: terms, partial sums, geometric gap, explicit tail      *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 (* Z-side building blocks: 3^k and 2^(3^k), both via N.pow. *)
 Definition sP3 (k : N) : Z := Z.of_N (N.pow 3 k).
@@ -551,7 +555,14 @@ Proof.
     pose proof (stoneham_term_pos (q + N.succ i)) as TP.
     hyp_Qle IH PIH. hyp_Qlt TP Pt.
     assert (P0 : (0 <= stoneham_tailfrom q (N.succ i))%Q).
-    { pose proof (ctb_qeqs_elim _ _ D) as PDq. lra. }
+    { pose proof (ctb_qeqs_elim _ _ D) as PDq. rewrite PDq.
+      pose proof (Qlt_le_weak 0%Q (stoneham_term (q + N.succ i)) Pt) as Ptle.
+      pose proof (Qplus_le_compat 0%Q (stoneham_tailfrom q i)
+                    (stoneham_term (q + N.succ i)) (stoneham_term (q + N.succ i))
+                    PIH (Qle_refl (stoneham_term (q + N.succ i)))) as PL.
+      apply (Qle_trans _ (0%Q + stoneham_term (q + N.succ i))).
+      - rewrite Qplus_0_l. exact Ptle.
+      - exact PL. }
     goal_QleS_from P0.
 Defined.
 
@@ -597,7 +608,7 @@ Proof.
     assert (Ej : (N.succ q + N.succ i = q + N.succ (N.succ i))%N) by lia.
     assert (P : (stoneham_tailfrom q (N.succ (N.succ i))
               == stoneham_term (N.succ q) + stoneham_tailfrom (N.succ q) (N.succ i))%Q).
-    { rewrite PD1, PIH, PD2, Ej. lra. }
+    { rewrite PD1, PIH, PD2, Ej. ring. }
     goal_QeqS_from P.
 Defined.
 
@@ -648,8 +659,29 @@ Proof.
     pose proof (qquot_sum_eq 1 1 12 (sD (N.succ q)) (11 * sD (N.succ q))%Z
                              P0a Pden11 Hcross2) as HID. hyp_QeqS HID PHID.
     assert (PB : (stoneham_tailfrom q (N.succ j)
-               <= inject_Z 12 / inject_Z ((11 * sD (N.succ q))%Z))%Q)
-      by (rewrite PD1; lra).
+               <= inject_Z 12 / inject_Z ((11 * sD (N.succ q))%Z))%Q).
+    { rewrite PD1.
+      pose proof (Qplus_le_compat
+                    (inject_Z 1 / inject_Z (sD (N.succ q)))
+                    (inject_Z 1 / inject_Z (sD (N.succ q)))
+                    (stoneham_tailfrom (N.succ q) j)
+                    (inject_Z 12 / inject_Z ((11 * sD (N.succ (N.succ q)))%Z))
+                    (Qle_refl (inject_Z 1 / inject_Z (sD (N.succ q)))) PIHq) as P1.
+      pose proof (Qplus_le_compat
+                    (inject_Z 1 / inject_Z (sD (N.succ q)))
+                    (inject_Z 1 / inject_Z (sD (N.succ q)))
+                    (inject_Z 12 / inject_Z ((11 * sD (N.succ (N.succ q)))%Z))
+                    (inject_Z 1 / inject_Z ((11 * sD (N.succ q))%Z))
+                    (Qle_refl (inject_Z 1 / inject_Z (sD (N.succ q)))) PZF) as P2.
+      apply (Qle_trans
+               _ (inject_Z 1 / inject_Z (sD (N.succ q))
+                  + inject_Z 12 / inject_Z ((11 * sD (N.succ (N.succ q)))%Z))).
+      - exact P1.
+      - apply (Qle_trans
+               _ (inject_Z 1 / inject_Z (sD (N.succ q))
+                  + inject_Z 1 / inject_Z ((11 * sD (N.succ q))%Z))).
+        + exact P2.
+        + apply (proj2 (Qle_lteq _ _)). right. exact PHID. }
     goal_QleS_from PB.
 Defined.
 
@@ -666,9 +698,23 @@ Proof.
   pose proof (stoneham_tailfrom_nonneg n (m - n)) as Hnn. hyp_Qle Hnn PX.
   pose proof (stoneham_tailfrom_bound (m - n) n) as HB. hyp_Qle HB PB.
   assert (Hup : (stoneham_sumN n - stoneham_sumN m
-              <= inject_Z 12 / inject_Z ((11 * sD (N.succ n))%Z))%Q) by lra.
+              <= inject_Z 12 / inject_Z ((11 * sD (N.succ n))%Z))%Q).
+  { rewrite PSD.
+    assert (Esm : (stoneham_sumN n - (stoneham_sumN n + stoneham_tailfrom n (m - n))
+                == - (stoneham_tailfrom n (m - n)))%Q) by ring.
+    rewrite Esm.
+    apply (Qle_trans _ 0%Q).
+    - exact (Qopp_le_compat _ _ PX).
+    - apply (Qle_trans _ (stoneham_tailfrom n (m - n))).
+      + exact PX.
+      + exact PB. }
   assert (Hlow : (-(inject_Z 12 / inject_Z ((11 * sD (N.succ n))%Z))
-              <= stoneham_sumN n - stoneham_sumN m)%Q) by lra.
+              <= stoneham_sumN n - stoneham_sumN m)%Q).
+  { rewrite PSD.
+    assert (Esm2 : (stoneham_sumN n - (stoneham_sumN n + stoneham_tailfrom n (m - n))
+                == - (stoneham_tailfrom n (m - n)))%Q) by ring.
+    rewrite Esm2.
+    exact (Qopp_le_compat _ _ PB). }
   assert (P : QleS (Qabs (stoneham_sumN n - stoneham_sumN m))
                    (inject_Z 12 / inject_Z ((11 * sD (N.succ n))%Z))).
   { pose proof (proj2 (Qabs_Qle_condition (stoneham_sumN n - stoneham_sumN m)
@@ -755,10 +801,16 @@ Proof.
                         (inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z)))
                         D1mp) as D1c.
     destruct D1c as [Dc1 Dc2].
+    assert (Eneg : (stoneham_sumN n - stoneham_sumN m
+                == - (stoneham_sumN m - stoneham_sumN n))%Q) by ring.
     assert (Hfl1 : (-(inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))
-                 <= stoneham_sumN n - stoneham_sumN m)%Q) by lra.
+                 <= stoneham_sumN n - stoneham_sumN m)%Q).
+    { rewrite Eneg. exact (Qopp_le_compat _ _ Dc2). }
     assert (Hfl2 : (stoneham_sumN n - stoneham_sumN m
-                 <= inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))%Q) by lra.
+                 <= inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))%Q).
+    { rewrite Eneg.
+      pose proof (Qopp_le_compat _ _ Dc1) as Hn1.
+      rewrite Qopp_involutive in Hn1. exact Hn1. }
     pose proof (proj2 (Qabs_Qle_condition (stoneham_sumN n - stoneham_sumN m)
                         (inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z)))
                         (conj Hfl1 Hfl2)) as PabsP.
@@ -860,17 +912,30 @@ Proof.
                         (inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z)))
                         D1mp) as D1c.
     destruct D1c as [Dc1 Dc2].
+    assert (Enegk : (stoneham_sumN k - stoneham_sumN m
+                 == - (stoneham_sumN m - stoneham_sumN k))%Q) by ring.
     assert (Hfl1 : (-(inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))
-                 <= stoneham_sumN k - stoneham_sumN m)%Q) by lra.
+                 <= stoneham_sumN k - stoneham_sumN m)%Q).
+    { rewrite Enegk. exact (Qopp_le_compat _ _ Dc2). }
     assert (Hfl2 : (stoneham_sumN k - stoneham_sumN m
-                 <= inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))%Q) by lra.
+                 <= inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))%Q).
+    { rewrite Enegk.
+      pose proof (Qopp_le_compat _ _ Dc1) as Hn1.
+      rewrite Qopp_involutive in Hn1. exact Hn1. }
     pose proof (proj2 (Qabs_Qle_condition (stoneham_sumN k - stoneham_sumN m)
                         (inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z)))
                         (conj Hfl1 Hfl2)) as D1mf.
-    assert (Hlow : (- qpow2_neg m <= stoneham_sumN k - stoneham_sumN m)%Q)
-      by (pose proof T2p; lra).
-    assert (Hup : (stoneham_sumN k - stoneham_sumN m <= qpow2_neg m)%Q)
-      by (pose proof T2p; lra).
+    assert (Hlow : (- qpow2_neg m <= stoneham_sumN k - stoneham_sumN m)%Q).
+    { rewrite Enegk.
+      apply (Qle_trans _ (-(inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z)))).
+      - exact (Qopp_le_compat _ _ T2p).
+      - exact (Qopp_le_compat _ _ Dc2). }
+    assert (Hup : (stoneham_sumN k - stoneham_sumN m <= qpow2_neg m)%Q).
+    { rewrite Enegk.
+      apply (Qle_trans _ (inject_Z 12 / inject_Z ((11 * sD (N.succ m))%Z))).
+      - pose proof (Qopp_le_compat _ _ Dc1) as Hn1.
+        rewrite Qopp_involutive in Hn1. exact Hn1.
+      - exact T2p. }
     pose proof (proj2 (Qabs_Qle_condition (stoneham_sumN k - stoneham_sumN m)
                         (qpow2_neg m)) (conj Hlow Hup)) as PABp.
     pose proof (QleS_le _ _ (qpow2_neg_anti_mono k m Hkm)) as PQmk.
@@ -882,10 +947,10 @@ Defined.
 Definition stoneham_alpha : QReal :=
   mkQReal stoneham_sumN stoneham_alpha_cauchy.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 2. Orbit mechanics: x_{n+1} = (2*x_n + r/s) mod 1 on Q, and the           *)
 (*    Stoneham BBP-type shift identity                                       *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 (* Generic Bailey-Crandall-form step with a rational injection r/s. *)
 Definition bc_kick (r s : N -> Q) (n : N) : Q := r n / s n.
@@ -948,7 +1013,7 @@ Proof.
     - apply Qfloor_resp_le. rewrite Pab. apply Qle_refl.
     - apply Qfloor_resp_le. rewrite Pab. apply Qle_refl. }
   assert (P : (Qfrac a == Qfrac b)%Q).
-  { unfold Qfrac. rewrite Pfl. lra. }
+  { unfold Qfrac. rewrite Pfl, Pab. ring. }
   goal_QeqS_from P.
 Defined.
 
@@ -958,7 +1023,7 @@ Proof.
   intro q.
   pose proof (Qfrac_add_int (2 * Qfrac q) (2 * Qfloor q)) as HA.
   assert (H1 : (2 * Qfrac q + inject_Z (2 * Qfloor q) == 2 * q)%Q).
-  { unfold Qfrac. rewrite inject_Z_mult. change (inject_Z 2%Z) with 2%Q. lra. }
+  { unfold Qfrac. rewrite inject_Z_mult. change (inject_Z 2%Z) with 2%Q. ring. }
   apply (QeqS_trans _ (Qfrac (2 * Qfrac q + inject_Z (2 * Qfloor q)))).
   - exact (QeqS_sym _ _ HA).
   - apply qfrac_compat. goal_QeqS_from H1.
@@ -1013,7 +1078,8 @@ Proof.
                        (Qfrac (2 * Qfrac (Qpow_N 2 k * StonehamS K)))).
     { apply qfrac_compat.
       assert (P2m : (2 * bc_orbit (Qfrac (StonehamS K)) stoneham_r stoneham_s k
-                 == 2 * Qfrac (Qpow_N 2 k * StonehamS K))%Q) by lra.
+                 == 2 * Qfrac (Qpow_N 2 k * StonehamS K))%Q)
+        by (rewrite PIH; ring).
       goal_QeqS_from P2m. }
     pose proof (QeqS_trans _ _ _ H1 H2) as H3.
     pose proof (QeqS_trans _ _ _ H3 ED) as H5.
@@ -1027,10 +1093,10 @@ Proof.
     exact (QeqS_trans _ _ _ H5 H6).
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 3. Statement face: IsNormalWithModulus, the equidistribution bridge,      *)
 (*    and the open-goal registration                                         *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 (* Cylinder counter: n < N0 with lo <= u(n) < hi, in C0 counting style. *)
 Definition cyl_count (u : N -> Q) (N0 : N) (lo hi : Q) : N :=
@@ -1054,7 +1120,7 @@ Proof.
                      then 1%N else 0%N))%N).
   { destruct (andb (Qle_bool lo (u k)) (negb (Qle_bool hi (u k))));
       [cbn; lia | cbn; lia]. }
-  goal_NeqS_eq P.
+  goal_NeqS_from P.
 Defined.
 
 Lemma cyl_count_add : forall (u : N -> Q) (N0 : N) (lo hi : Q),
@@ -1065,7 +1131,7 @@ Proof.
   induction N0 as [| k IH] using N.peano_rect.
   - assert (Pz : ((cyl_count u 0%N lo hi + count_lt u 0%N lo)%N
                  = count_lt u 0%N hi)%N) by reflexivity.
-    goal_NeqS_eq Pz.
+    goal_NeqS_from Pz.
   - pose proof (count_lt_succ u k lo) as SL. hyp_NeqS SL EL.
     pose proof (count_lt_succ u k hi) as SH. hyp_NeqS SH EH.
     pose proof (cyl_count_succ u k lo hi) as SC. hyp_NeqS SC EC.
@@ -1076,12 +1142,12 @@ Proof.
       destruct (Qle_bool hi (u k)) eqn:B1.
       + assert (B2t : Qle_bool lo (u k) = true).
         { assert (PHk : (hi <= u k)%Q) by (apply Qle_bool_iff; exact B1).
-          apply Qle_bool_iff. lra. }
+          apply Qle_bool_iff. exact (Qle_trans lo hi (u k) Plohi PHk). }
         rewrite B2t. cbn. lia.
       + destruct (Qle_bool lo (u k)) eqn:B2.
         * cbn. lia.
         * cbn. lia. }
-    goal_NeqS_eq P.
+    goal_NeqS_from P.
 Defined.
 
 (* Local minimal normality-with-modulus statement face for an exact Q orbit:
@@ -1215,7 +1281,7 @@ Proof.
                   == inject_Z (Z.of_N (count_lt u N0 (inject_Z (Z.of_N (N.succ w))
                             / Qpow_N (inject_Z (Z.of_N b)) L))) / inject_Z (Z.of_N N0))%Q)
         by (rewrite PHIA'; ring).
-      lra. }
+      rewrite <- HDA2, PHDA. ring. }
     (* target-frequency identity: 1/b^L = hi - lo *)
     pose proof (injZ_succN w) as HS. hyp_QeqS HS PHS.
     assert (PfbQ : (inject_Z (Z.of_N (N.succ w)) / Qpow_N (inject_Z (Z.of_N b)) L
@@ -1253,9 +1319,9 @@ Proof.
     goal_QleS_from Pfin.
 Defined.
 
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 (* 4. Open-goal registration face                                            *)
-(* -- *)
+(* ------------------------------------------------------------------------- *)
 
 (* Carrier predicate pinning u to the Stoneham doubling orbit: for every
    shift n and every truncation depth K the torus distance from u(n) to the

@@ -11,7 +11,10 @@ on:
       skip_mac:
         description: "Skip the macOS observation job entirely (main lane: mac preflight runs on the PR lane instead; no cross-platform duplicate)"
         required: false
-        default: false
+        # 20261219 user ruling: Windows-side CI only - the macOS job must
+        # never activate by default on ANY face (push / dispatch / PR call
+        # without explicit inputs). Set macos_only=true explicitly to opt in.
+        default: true
         type: boolean
     # Called by set-ci-main.yml (push main + workflow_dispatch) and
     # set-ci-pr.yml (pull_request). workflow_call-only workflows do
@@ -268,6 +271,18 @@ jobs:
             echo "SEED-ERA-GUARD: WARN $era_unk .vo unreadable by od — magic unverified, seeding kept (fail-open)"
           fi
           echo "seeded $(ls ConstructiveWorld_Live/*.vo 2>/dev/null | wc -l) .vo $(ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | wc -l) sidecars (mirror-deleted stale)"
+          # 【SETCI-RSI-SEEDX-001·Rx: RX-13·提取面种子】gate7 v4 fingerprint-skip 驱动读
+          # extraction/rounds/ 前轮账判 SKIP，而 runner 沙箱每次 checkout 重置清零轮账
+          # → 每炉保守全量提取（fp-skip 铸而不触发）。镜像语义（同上 .vo 播种形）：真缓存
+          # face extraction/ 在位则整拷入沙箱 extraction/，modules+rounds 轮账随炉继承；
+          # 目录存在才播（fail-open：缺席=诚实首轮，正确性不依赖本步）。
+          if [ -d /d/ComplexAnalysis/ConstructiveWorld-Set/extraction ]; then
+            mkdir -p extraction
+            cp -rf /d/ComplexAnalysis/ConstructiveWorld-Set/extraction/. extraction/
+            echo "EXTRACTION-SEED: $(find extraction -type f | wc -l) files seeded from real cache face (modules+rounds ledger carry-over)"
+          else
+            echo "EXTRACTION-SEED: real cache face extraction/ absent - honest first round (fail-open)"
+          fi
 
       - name: Build Live tree (order topology, cold, thermal-guarded)
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
@@ -354,7 +369,27 @@ jobs:
             --workdir _gate7_work \
             --timeout 1800 \
             --gate --baseline scripts/gates/gate7_extract_baseline.json \
+            --extraction-dir extraction/ \
+            --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
+
+      # gate7 extraction products (wave G7FP-20261219): --extraction-dir lands
+      # cold .ml/.mli under extraction/modules/ and one per-round summary under
+      # extraction/rounds/; fingerprint-SKIP modules rewrite nothing. Own
+      # upload step, not a path row on vo-trust-cache-set-windows: that
+      # artifact feeds the cross-machine harvest admission, which clears
+      # unregistered files, so the extraction products carry their own name.
+      - name: Upload gate7 extraction products (windows lane)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-windows
+          if-no-files-found: ignore
+          path: |
+            extraction/modules/**
+            extraction/rounds/**
+            extraction/gate7_extract_baseline.next.json
 
       # S7/PA4+PB6：全树模块计数自动化——六维计数三口径分列（注册面/侧树顶层/沙箱）；
       # record-only，缺席口径不红屏（非硬闸，保持原样）。
@@ -387,6 +422,10 @@ jobs:
         if: always()  # 上游红不阻断 gate5 出证（gate3 先例保留语义）
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
+          # Export the active 9.3 library root so control resolution does not depend on
+          # inherited environment (same root as the head of CONTROL_BASES in the script).
+          export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
+          export ROCQLIB="$COQLIB"
           set +e
           python scripts/gates/gate5_vodep_quarantine.py \
             --tree ConstructiveWorld_Live \
@@ -459,8 +498,32 @@ jobs:
             --tree ConstructiveWorld_Live \
             --order ConstructiveWorld_Live/order.txt \
             --json vo_harvest_manifest.json
+          # 【SETCI-RSI-SEEDX-001·Rx: RX-13·提取面回灌】沙箱 extraction/ 回灌真缓存 face：
+          # 下炉 checkout 重置后由 Seed 步取回，fp-skip 轮账跨炉继承闭环（与 step7 种子块
+          # 成对）。本步 if:always()＝红炉也回灌；前置=manifest 生成 rc0（bash -e 语义：
+          # 生成失败则本块不执行，真缓存面保旧，无半写污染）。
+          if [ -d extraction ]; then
+            mkdir -p /d/ComplexAnalysis/ConstructiveWorld-Set/extraction
+            cp -rf extraction/. /d/ComplexAnalysis/ConstructiveWorld-Set/extraction/
+            echo "EXTRACTION-PERSIST: $(find extraction -type f | wc -l) files persisted to real cache face (next round inherits)"
+          else
+            echo "EXTRACTION-PERSIST: sandbox extraction/ absent - nothing to persist"
+          fi
       - name: Upload vo trust cache (cross-machine sync)
         if: always()
+        continue-on-error: true
+        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
+        # intermittently dies at the CreateArtifact first hop (run 50468934167:
+        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
+        # attempt 2 succeeded). These are the artifact client's official knobs
+        # (actions/toolkit packages/artifact config.ts): wider built-in retry
+        # breadth with a 60s backoff ceiling bridges short reachability windows
+        # in-run, and upload concurrency 10 is the maintainers' own setting for
+        # intermittent upload failures (upload-artifact issues #642 #527 #623).
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
           name: vo-trust-cache-set-windows
@@ -495,12 +558,28 @@ jobs:
 
       - name: Upload coqchk logs
         if: always()
+        continue-on-error: true
+        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
+        # intermittently dies at the CreateArtifact first hop (run 50468934167:
+        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
+        # attempt 2 succeeded). These are the artifact client's official knobs
+        # (actions/toolkit packages/artifact config.ts): wider built-in retry
+        # breadth with a 60s backoff ceiling bridges short reachability windows
+        # in-run, and upload concurrency 10 is the maintainers' own setting for
+        # intermittent upload failures (upload-artifact issues #642 #527 #623).
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
           name: coqchk-logs
           # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
           # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
           # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
+          # Single path block (duplicate-key startup-failure fix 20261219:
+          # GitHub rejects YAML duplicate keys that PyYAML silently merges;
+          # the superset list below subsumes the old _chk_all.log row).
           path: |
             ConstructiveWorld_Live/_chk_*.log
             ConstructiveWorld_Live/_*.build.log
@@ -538,7 +617,7 @@ jobs:
   #        解闸动作=套 macA overlay（含填 MAC_ROCQ93_ROOT 实路径）。
   coq-build-macos:
     name: Rocq 9.3 build + coqchk (single Live tree, macOS observation)
-    if: ${{ inputs.skip_mac != true }}
+    if: ${{ inputs.macos_only == true }}
     # 案A 解闸（20261103·Mac 9.3 实装验收过：rocq/coqc/coqchk -v=9.3.0，root 如下 env；解闸条件「Mac 工具包实装且 coqchk=9.3.0」已满足）
     runs-on: [self-hosted, macOS]
     env:
@@ -670,7 +749,23 @@ jobs:
             --order ConstructiveWorld_Live/order.txt \
             --workdir _gate7_work_mac \
             --gate --baseline scripts/gates/gate7_extract_baseline.json \
+            --extraction-dir extraction/ \
+            --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
+
+      # gate7 extraction products (mac lane): same face as the windows step;
+      # per-lane artifact name after vo-trust-cache-set-windows/-macos.
+      - name: Upload gate7 extraction products (mac lane)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-macos
+          if-no-files-found: ignore
+          path: |
+            extraction/modules/**
+            extraction/rounds/**
+            extraction/gate7_extract_baseline.next.json
 
       - name: gate5 vo-binary quarantine (pre-coqchk, token+digest, control-calibrated)
         if: always()

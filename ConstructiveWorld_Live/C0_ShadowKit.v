@@ -22,6 +22,21 @@ Open Scope Q_scope.
 
 Open Scope Q_scope.
 
+(* Q-order to QleS-carrier bridge: Qle is definitionally Qle_bool = true,
+   so the Set-carrier face follows by elimination on the boolean.  Named
+   lemma (not a tactic) because consumers apply it in term position. *)
+Lemma Qle_QleS : forall x y : Q, Qle x y -> QleS x y.
+Proof.
+  intros x y H.
+  unfold QleS.
+  destruct (Qle_bool x y) eqn:Eqb.
+  - exact (booleq_refl true).
+  - exfalso.
+    apply (proj2 (Qle_bool_iff x y)) in H.
+    rewrite Eqb in H.
+    discriminate.
+Qed.
+
 (* ------------------------------------------------------------------------ *)
 (* Section 1. peano_count battery over the two cell counters.               *)
 (* ------------------------------------------------------------------------ *)
