@@ -333,6 +333,8 @@ jobs:
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
           if [ -d ConstructiveWorld_Live ] && ls ConstructiveWorld_Live/*.vo >/dev/null 2>&1; then
+            mkdir -p extraction/rounds
+            echo "$(date -u +%FT%TZ) span-harvest-start" >> extraction/rounds/spans.jsonl
             bash scripts/harvest_vo_cache.sh \
               --from . \
               --into /d/ComplexAnalysis/ConstructiveWorld-Set \
@@ -343,6 +345,7 @@ jobs:
             head -5 harvest_ledger.log 2>/dev/null || true
           else
             echo "HARVEST-SKIP: no compile products on disk (upstream red before build)"
+            echo "$(date -u +%FT%TZ) span-harvest-end" >> extraction/rounds/spans.jsonl  # v5 E-6
           fi
 
 
@@ -504,7 +507,14 @@ jobs:
           # 生成失败则本块不执行，真缓存面保旧，无半写污染）。
           if [ -d extraction ]; then
             mkdir -p /d/ComplexAnalysis/ConstructiveWorld-Set/extraction
-            cp -rf extraction/. /d/ComplexAnalysis/ConstructiveWorld-Set/extraction/
+            # v5 six-clause E-3 (EXTRACT-DESIGN-001 20261221): same-volume
+            # temp+mv per file - torn files never land in the true cache face
+            # (sandbox copy preserved: later upload steps still read it)
+            (cd extraction && find . -type f -print0) | while IFS= read -r -d '' f; do
+              d="/d/ComplexAnalysis/ConstructiveWorld-Set/extraction/$(dirname "$f")"
+              mkdir -p "$d"
+              cp -f "extraction/$f" "$d/.tmp.$$.$(basename "$f")" && mv -f "$d/.tmp.$$.$(basename "$f")" "$d/$(basename "$f")"
+            done
             echo "EXTRACTION-PERSIST: $(find extraction -type f | wc -l) files persisted to real cache face (next round inherits)"
           else
             echo "EXTRACTION-PERSIST: sandbox extraction/ absent - nothing to persist"

@@ -84,8 +84,10 @@ for vo in "$FD"/*.vo; do
     if [ "$have" = "$cur" ]; then same=$((same+1)); continue; fi
   fi
   if [ "$DRY" -eq 1 ]; then ing=$((ing+1)); [ -n "$LEDGER" ] && printf '  WOULD-INGEST %s\n' "$stem" >> "$LEDGER"; continue; fi
-  cp -f "$vo" "$TD/$stem.vo"
-  cp -f "$f" "$sc"
+  # v5 six-clause E-3 (EXTRACT-DESIGN-001 20261221): same-volume temp+mv
+  # admission - a torn write never lands in the trust cache under its name.
+  cp -f "$vo" "$TD/.tmp.$$.$stem.vo" && mv -f "$TD/.tmp.$$.$stem.vo" "$TD/$stem.vo"
+  cp -f "$f" "$TD/.tmp.$$.$stem.md5" && mv -f "$TD/.tmp.$$.$stem.md5" "$sc"
   ing=$((ing+1))
   [ -n "$LEDGER" ] && printf '  INGEST %s v=%s\n' "$stem" "$cur" >> "$LEDGER"
 done

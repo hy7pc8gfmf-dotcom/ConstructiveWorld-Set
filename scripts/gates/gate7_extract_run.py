@@ -352,7 +352,7 @@ def run_module(mod, tree, workdir, coqc, timeout):
     names, exclusions = statement_scan(tree / (mod + ".v"))
     rec = {"names_total": len(names), "magic_ml": None, "magic_mli": None,
            "missing_candidates": [], "driver_rc": None, "secs": None, "note": "",
-           "exclusions": exclusions}
+           "exclusions": exclusions, "ml_bytes": None}
     if not names:
         rec["note"] = "no top-level informative statements -- skipped"
         return rec
@@ -395,6 +395,9 @@ def run_module(mod, tree, workdir, coqc, timeout):
     rec["secs"] = round(time.time() - t0, 1)
     ml = workdir / (mod + ".ml")
     mli = workdir / (mod + ".mli")
+    rec["ml_bytes"] = ml.stat().st_size if ml.exists() else 0  # v5 E-1 tier measure
+    rec["span_t0"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0))
+    rec["span_t1"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")  # v5 E-6 span ledger
     if rc != 0:
         rec["note"] = "driver failed: " + " ".join(tail.split())[-200:]
         return rec
@@ -480,7 +483,17 @@ def main():
             fp = closure_fp(mod, adj, tree) if coqdep_clean else None
             fp_cache[mod] = fp
         b = base.get(mod)
-        if fp and b and b.get("closure_fp") == fp \
+        _bsecs = (b.get("secs") or 0) if b else 0
+        _mlbytes = (b.get("ml_bytes") or 0) if b else 0
+        # v5 six-clause tier gate (EXTRACT-DESIGN-001 E-1/E-2, user order
+        # 20261221): only Tier-SKIP pieces (ml >= 30KB or previous extraction
+        # >= 60s; legacy baseline entries without measurement fields default
+        # ELIGIBLE so the live fp-skip win is preserved) may skip;
+        # Tier-REDEXTRACT pieces re-extract every round (E-2) while their md5
+        # stays registered in the round ledger.
+        _tier_skip = (_mlbytes >= 30720 or _bsecs >= 60.0
+                      or (_mlbytes == 0 and _bsecs == 0))
+        if fp and b and _tier_skip and b.get("closure_fp") == fp \
                 and b.get("driver_rc") == 0 \
                 and b.get("magic_ml") is not None \
                 and b.get("magic_mli") is not None:
@@ -489,6 +502,7 @@ def main():
                    "magic_mli": b.get("magic_mli"),
                    "missing_candidates": list(b.get("missing_candidates") or []),
                    "driver_rc": b.get("driver_rc"), "secs": None,
+                   "ml_bytes": b.get("ml_bytes"),
                    "note": "SKIP closure-fp hit (v4)",
                    "exclusions": list(b.get("exclusions") or []),
                    "closure_fp": fp}
