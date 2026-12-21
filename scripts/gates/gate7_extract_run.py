@@ -106,6 +106,18 @@ v4 fingerprint-skip + product-archive patch (20261219, A+B ruling):
     modules whose archived product is missing).  SKIP modules do not
     rewrite their archived products (git sees zero diff for unchanged
     pieces; only increments land).
+
+v6 observability patch (SETCI-LHFRUIT-001 T1, 20261221, additive only --
+GATE_VER deliberately NOT bumped: judging semantics untouched, so every
+existing closure_fp stays valid):
+  - F2 cap-burn side channel: after each driver run, rc<0 (timeout
+    tree-kill / crash) or secs >= 0.8 * effective timeout appends one
+    TAB-separated line (TS, run, module, rc, secs) to
+    extraction/rounds/cap-burn.jsonl (cwd-relative, handle opened and
+    closed per event).  Exit codes untouched -- cap burn feeds triage,
+    it never red-screens the lane.
+  - F3 progress marker: one `GATE7 [i/N] mod secs=<s> rc=<r>` line per
+    processed module on stdout (SKIP and cold paths alike).
 """
 
 import argparse
@@ -346,7 +358,7 @@ def closure_fp(mod, adj, tree):
     return h.hexdigest()[:16]
 
 
-def run_module(mod, tree, workdir, coqc, timeout):
+def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
     # v2: statement_scan returns (driver names, exclusions); exclusions are
     # recorded additively in the JSON record (gate decisions untouched).
     names, exclusions = statement_scan(tree / (mod + ".v"))
@@ -393,6 +405,24 @@ def run_module(mod, tree, workdir, coqc, timeout):
         rc, tail = -9, "TIMEOUT after %ss (tree-killed pid %d)" % (timeout, p.pid)
     rec["driver_rc"] = rc
     rec["secs"] = round(time.time() - t0, 1)
+    # v6 F2 cap-burn side channel (SETCI-LHFRUIT-001 T1, 20261221): one jsonl
+    # line per driver run that burned its budget cap -- rc<0 (timeout
+    # tree-kill / crash) or secs >= 0.8 * the module's EFFECTIVE timeout
+    # (tiered value above).  Triage consumption only: exit codes and gate
+    # decisions are NOT touched here (cap burn feeds triage, it never
+    # red-screens the lane).  Handle is opened/closed per event.
+    if rc < 0 or rec["secs"] >= 0.8 * timeout:
+        try:
+            _cap_dir = Path("extraction/rounds")  # cwd-relative, same face as
+            _cap_dir.mkdir(parents=True, exist_ok=True)  # CI extraction/rounds/
+            with open(_cap_dir / "cap-burn.jsonl", "a", encoding="utf-8",
+                      newline="\n") as fh:
+                fh.write("\t".join([
+                    time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    run_id, mod, str(rc), str(rec["secs"])]) + "\n")
+        except Exception as exc:  # side channel must never kill the lane
+            print("GATE7-CAPBURN-WRITE-FAILED: %s: %s (driver rc/secs unchanged)"
+                  % (exc.__class__.__name__, exc), file=sys.stderr)
     ml = workdir / (mod + ".ml")
     mli = workdir / (mod + ".mli")
     rec["ml_bytes"] = ml.stat().st_size if ml.exists() else 0  # v5 E-1 tier measure
@@ -474,6 +504,7 @@ def main():
         (xdir / "rounds").mkdir(parents=True, exist_ok=True)
 
     results = {}
+    run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())  # v6 F2 cap-burn run tag
     for i, mod in enumerate(modules, 1):
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
@@ -511,9 +542,11 @@ def main():
             if xdir and not (xdir / "modules" / (mod + ".ml")).exists():
                 backfill_needed.append(mod)
             print("GATE7 [%d/%d] %s SKIP closure-fp=%s" % (i, len(modules), mod, fp))
+            print("GATE7 [%d/%d] %s secs=%s rc=%s"  # v6 F3 progress marker
+                  % (i, len(modules), mod, rec["secs"], rec["driver_rc"]))
             continue
         try:
-            rec = run_module(mod, tree, workdir, args.coqc, args.timeout)
+            rec = run_module(mod, tree, workdir, args.coqc, args.timeout, run_id=run_id)
         except Exception as exc:
             # One crashed module (external termination, spawn failure, odd
             # decode) must not kill the whole gate: record it as a
@@ -547,6 +580,8 @@ def main():
               % (i, len(modules), mod, rec["names_total"], rec["driver_rc"],
                  rec["magic_ml"], rec["magic_mli"], len(rec["missing_candidates"]),
                  rec["note"][:80]))
+        print("GATE7 [%d/%d] %s secs=%s rc=%s"  # v6 F3 progress marker
+              % (i, len(modules), mod, rec["secs"], rec["driver_rc"]))
 
     tot_magic = sum((r["magic_ml"] or 0) + (r["magic_mli"] or 0) for r in results.values())
     tot_missing = sum(len(r["missing_candidates"]) for r in results.values())
