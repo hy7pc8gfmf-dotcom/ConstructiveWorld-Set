@@ -209,39 +209,39 @@ Definition lw381_wsum0s_val :
 (* family lies strictly below one in absolute value. *)
 Theorem lw381_rev_lam1 :
   QltT (Qabs (lw2_lambda n1_381 f1_381)) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 (* Strict reversal at scale one, endpoint floor. *)
 Theorem lw381_rev_rf1 :
   QltT (lw381_rfsum n1_381 f1_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 (* Strict reversal at scale one, pointwise floor. *)
 Theorem lw381_rev_pw1 :
   QltT (lw381_pwsum n1_381 f1_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 (* Strict reversal at scale one, weighted total. *)
 Theorem lw381_rev_wsum1 :
   QltT (lw381_wsum p381 N1_381 m381 Ef1_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 (* The four strict reversals at scale zero. *)
 Theorem lw381_rev_lam0 :
   QltT (Qabs (lw2_lambda n0_381 f0_381)) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 Theorem lw381_rev_rf0 :
   QltT (lw381_rfsum n0_381 f0_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 Theorem lw381_rev_pw0 :
   QltT (lw381_pwsum n0_381 f0_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 Theorem lw381_rev_wsum0 :
   QltT (lw381_wsum p381 N0_381 m381 Ef0_381) (1 # 1)%Q.
-Proof. vm_compute. constructor. Defined.
+Proof. vm_compute. constructor. Qed.
 
 (* The per-node bound-family premise in data form, reposed over the       *)
 (* scaled family: every derivative value at every node of the grid is     *)

@@ -362,6 +362,32 @@ def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
     # v2: statement_scan returns (driver names, exclusions); exclusions are
     # recorded additively in the JSON record (gate decisions untouched).
     names, exclusions = statement_scan(tree / (mod + ".v"))
+    # v5 six-clause A-rule (user order 20261221): Separate Extraction
+    # extracts PROGRAMS; proof constants (Theorem/Lemma/Corollary/
+    # Proposition/Example) have no runtime content - their output is "__"
+    # junk while the codegen walk can grind on huge statement/proof terms
+    # (factorial_block_* certificate faces: 30min cap-kill x8 = 240min per
+    # furnace of pure burn).  Filter the extraction list to program
+    # constants only (Definition/Fixpoint/Function/Instance/Record).
+    try:
+        _src = (tree / (mod + ".v")).read_bytes().decode("utf-8-sig",
+                                                         errors="replace")
+        _proof = {"Theorem", "Lemma", "Corollary", "Proposition", "Example"}
+        _decl = {}
+        for _m in re.finditer(
+                r"^\s*(Theorem|Lemma|Corollary|Proposition|Example|"
+                r"Definition|Fixpoint|Function|Instance)\s+([^\W\d][\w']*)",
+                _src, re.M):
+            _decl[_m.group(2)] = _m.group(1)
+        _kept = [n for n in names if _decl.get(n) not in _proof]
+        _dropped = len(names) - len(_kept)
+        if _dropped:
+            exclusions.append({"name": "%d proof constant(s)" % _dropped,
+                               "reason": "extraction-program-only (A-rule)",
+                               "scope": ""})
+            names = _kept
+    except Exception:
+        pass  # filter is best-effort; unfiltered list keeps legacy behavior
     rec = {"names_total": len(names), "magic_ml": None, "magic_mli": None,
            "missing_candidates": [], "driver_rc": None, "secs": None, "note": "",
            "exclusions": exclusions, "ml_bytes": None}

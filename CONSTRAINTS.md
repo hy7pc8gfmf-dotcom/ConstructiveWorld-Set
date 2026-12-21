@@ -115,6 +115,28 @@ vs. measured figures vs. why the self-check could not see the leak) is
 mandatory before any re-landing. Precedent: `UpAblMetaWindow` recorded
 magic=0 at landing; CI #178 measured 13.
 
+**Extraction-scope policy: program constants only** (2026-12-21, wave
+SETCI-RSI-PUSH61/REPAIR43; gate7 240-min cap-burn autopsy). The 4a
+"extraction diff zero name loss" scope is refined: the extraction diff
+covers **program constants** (`Definition`/`Fixpoint`/`Function`/
+`Instance`/`Record`) only. Proof constants (`Theorem`/`Lemma`/
+`Corollary`/`Proposition`/`Example`) are **out of extraction scope**:
+their OCaml image is `__` (no runtime content — extraction is code
+generation and a certificate is not code), while their codegen walk can
+grind on huge statement/proof term graphs. First-hand measurement:
+`factorial_block_*` certificate faces (N-literal term graphs in the
+million-node class, factorials near 260k) ground the gate7 codegen
+30 min per file — 8 faces x 1800 s cap = 240 min per furnace of pure
+burn with zero engineering output. The certificate evidence of a proof
+constant is the in-kernel Qed reduction itself (machine-checked at
+`Qed`, four-certification chain), which extraction never carried.
+Driver rule landed in `scripts/gates/gate7_extract_run.py`
+(extraction list filtered to program constants; exclusions recorded in
+the round record). Transparency hygiene companion: certificate proofs
+stay `Qed`-sealed — transparent `Defined` vm_compute proofs walk their
+full normalized computation term under extraction and are converted to
+opaque (`LW3FamScale` `lw381_rev_*` eight proofs, this wave).
+
 ## 4. Gate chain (CI order, single Live tree)
 
 ```
