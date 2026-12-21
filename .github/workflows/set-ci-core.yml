@@ -376,6 +376,15 @@ jobs:
             --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
 
+      # SETCI-LHFRUIT-001 T2/F1: spans Gantt overlap reader -- harvest-leg vs
+      # gate7-leg wall clocks side by side (record-only, stdout only, never
+      # gates; absent inputs are loud but stay rc0).
+      - name: spans Gantt overlap table (post-gate7, record-only)
+        if: always()
+        continue-on-error: true
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: python .github/scripts/spans_reader.py
+
       # gate7 extraction products (wave G7FP-20261219): --extraction-dir lands
       # cold .ml/.mli under extraction/modules/ and one per-round summary under
       # extraction/rounds/; fingerprint-SKIP modules rewrite nothing. Own
