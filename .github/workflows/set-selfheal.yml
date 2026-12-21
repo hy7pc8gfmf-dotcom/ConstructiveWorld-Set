@@ -69,9 +69,18 @@ jobs:
             echo "WR_CONC=${{ github.event.workflow_run.conclusion }}" >> "$GITHUB_ENV"
           else
             echo "MODE=heartbeat" >> "$GITHUB_ENV"
+            # Tick dedup (20261221): the */30 heartbeat overlaps the
+            # workflow_run leg; a pass log fresher than 25min means a pass
+            # just completed - short-circuit this scheduled pass.
+            if [ -f _selfheal_pass.log ] && [ -n "$(find _selfheal_pass.log -mmin -25)" ]; then
+              echo "heartbeat: _selfheal_pass.log mtime <25min - fresh pass already ran, skip"
+              echo "HEARTBEAT_SKIP=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
           fi
 
       - name: Run the self-heal legs
+        if: env.HEARTBEAT_SKIP != '1'
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

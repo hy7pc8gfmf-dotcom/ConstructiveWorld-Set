@@ -33,6 +33,11 @@ permissions:
   actions: write
   contents: read
 
+# Tick dedup (20261221): all three triggers are observer/record semantics
+# (red triage watch, scheduled reconcile, dispatch test) - a superseded
+# in-flight pass is safe to cancel, so collapse the */30 pile-up.
+concurrency: {group: rocqwash-triage, cancel-in-progress: true}
+
 jobs:
   triage:
     runs-on: [self-hosted, Windows]
