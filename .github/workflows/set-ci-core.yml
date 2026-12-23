@@ -315,9 +315,9 @@ jobs:
           # 上方 CACHE_WRITEBACK_DIR 同路先例已在产线验证。
           # 【R0 前置硬闸】origin 现版脚本 L8-10 无条件 export 9.1 会覆盖本注入⇒形A 版脚本须先于/同 commit
           # 入树（正本 attn/_setbuild_patch/ci_build_live_cached.sh）；未落则 gate2 banner 钉 9.3.0 红出（fail-loud）。
-      # 20261224 furnace-8 autopsy: 900s per-piece cap is below the heavy tail
-      # (UpReqCf2TvGenSupply class after content fixes; bank/planb4/tau family 400-800s).
-      export PER_FILE_TIMEOUT=2700
+          # 20261224 furnace-8 autopsy: 900s per-piece cap is below the heavy tail
+          # (UpReqCf2TvGenSupply class after content fixes; bank/planb4/tau family 400-800s).
+          export PER_FILE_TIMEOUT=2700
           export COQC="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe"
           export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
           export ROCQLIB="$COQLIB"
