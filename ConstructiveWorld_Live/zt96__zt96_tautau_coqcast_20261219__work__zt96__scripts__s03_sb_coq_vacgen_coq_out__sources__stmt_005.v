@@ -1,3 +1,10 @@
+(* zt96 s03-sb-coq vacgen stmt_005 statement face, repair43 batch. *)
+(* Mission. Carry the reduced-witness Qred identity and window inclusion as a Q conjunction face. *)
+(* Dependencies. From Stdlib Require Import QArith. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" <this-file>.v *)
+(* References. repair-triage.json row; sb sibling statement face in the same batch. *)
+
 From Stdlib Require Import QArith.
 Theorem sb_witness_face :
   (Qred (202657443708768877 # 28530421714662509)%Q
