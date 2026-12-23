@@ -415,26 +415,40 @@ Lemma uc2t_tv3_sum_two : req
      uc2t_enum3)
   (plus one one).
 Proof.
-  exact (req_trans _ _ _
+  (* Kernel-conversion discipline: every intermediate of the trans chain is
+     written in the true whnf shape of the list fold (right-nested, with the
+     trailing (plus _ zero) tail kept explicit); the tail collapse and the
+     final 1+0 merge are routed through cited lemma terms (plus_zero,
+     req_plus_compat, req_trans, req_refl) so the kernel compares req
+     applications structurally and never delta-unfolds real_eq into the
+     Qseq normalization chain. *)
+  exact (req_trans
+           (sumd_list_sum uc2t_w3
+              (fun s : uc2t_w3 => abs (req_minus (uc2t_mu0w3 s) (uc2t_nu0w3 s)))
+              uc2t_enum3)
+           (plus one (plus one zero))
+           (plus one one)
            (req_plus_compat
               (abs (req_minus (uc2t_mu0w3 uc2t_wA) (uc2t_nu0w3 uc2t_wA)))
-              (abs (req_minus (uc2t_mu0w3 uc2t_wA) (uc2t_nu0w3 uc2t_wA)))
+              one
               (plus (abs (req_minus (uc2t_mu0w3 uc2t_wB) (uc2t_nu0w3 uc2t_wB)))
-                    (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC))))
+                    (plus (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC))) zero))
               (plus one zero)
               (uc2t_abs_pt_w3 uc2t_wA)
               (req_plus_compat
                  (abs (req_minus (uc2t_mu0w3 uc2t_wB) (uc2t_nu0w3 uc2t_wB)))
                  one
-                 (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC)))
+                 (plus (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC))) zero)
                  zero
                  (uc2t_abs_pt_w3 uc2t_wB)
-                 (uc2t_abs_pt_w3 uc2t_wC)))
-           (req_plus_compat
-              (abs (req_minus (uc2t_mu0w3 uc2t_wA) (uc2t_nu0w3 uc2t_wA)))
-              one
-              (plus one zero) one
-              (uc2t_abs_pt_w3 uc2t_wA) (req_plus_zero_l one))).
+                 (req_trans
+                    (plus (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC))) zero)
+                    (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC)))
+                    zero
+                    (plus_zero (abs (req_minus (uc2t_mu0w3 uc2t_wC) (uc2t_nu0w3 uc2t_wC))))
+                    (uc2t_abs_pt_w3 uc2t_wC))))
+           (req_plus_compat one one (plus one zero) one
+              (req_refl one) (plus_zero one))).
 Defined.
 
 (* Leg 3: TV3 is strictly positive (req_mult_compat on the inner sum, then
