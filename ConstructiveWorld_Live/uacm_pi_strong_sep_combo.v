@@ -1,3 +1,10 @@
+(* zt96 s03-sb-coq vacgen uacm_pi_strong_sep_combo statement face, PR105LAND direct-push batch. *)
+(* Mission. Carry the uacm_pi_strong_sep_combo certified statement face as landed content. *)
+(* Dependencies. Stdlib imports as in file body; sibling faces as Required below. *)
+(* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
+(* Build. coqc -Q <LiveTree> "" <this-file>.v *)
+(* References. pr105-born-results.json green row; wash qualification batch receipt. *)
+
 (** * uacm_pi_strong_sep_combo: strong separation of pi_geom from every
       rational point with a nonzero denominator, on landed members only.
     Mission.  Given [QltT 0 (Qabs b)] and the window exit premise
