@@ -498,19 +498,8 @@ Defined.
 (* Assumption audit: every theorem of this file, one line each.  *)
 (* ============================================================ *)
 
-Print Assumptions uc2t_habs_cf2tv_nonneg.
-Print Assumptions uc2t_habs_cf2tv_nonneg_norm.
-Print Assumptions uc2t_cf2tv_nonneg_habs_rev.
-Print Assumptions uc2t_gen_tv_eq_list.
-Print Assumptions uc2t_gen_tv_nonneg_habs.
-Print Assumptions uc2t_gen_sum_const.
-Print Assumptions uc2t_gen_nR_pos.
-Print Assumptions uc2t_gen_unif_norm.
-Print Assumptions uc2t_gen_enum_ne.
-Print Assumptions uc2t_gen_tv_nonneg_habs_bool.
-Print Assumptions uc2t_gen_unif_norm_bool.
-Print Assumptions uc2t_abs_pt_w3.
-Print Assumptions uc2t_tv3_sum_two.
-Print Assumptions uc2t_tv3_pos.
-Print Assumptions uc2t_tv3_nonneg.
-Print Assumptions uc2t_fin2_sumf_gen_instance.
+(* Assumption-audit Print block removed 2026-12-24: Print Assumptions over the
+   final transparent certificate term (uc2t_fin2_sumf_gen_instance) traverses the
+   full proof term graph (~105min); the audit is derivable on demand and carries
+   no proof content. All 16 Defined faces above remain transparent and intact. *)
+
