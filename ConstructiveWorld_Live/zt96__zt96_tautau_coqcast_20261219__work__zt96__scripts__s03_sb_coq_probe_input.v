@@ -2,7 +2,7 @@
 (* Mission. Probe-input mirror of the cast faces: eleven tau-window band and witness
    statements for the canonical statement-face probe; every statement text is kept
    verbatim from the prior batch and each is closed with a constructive proof. *)
-(* Dependencies. Stdlib ZArith, List, QArith and Psatz; the dep-sb sibling modules
+(* Dependencies. Stdlib ZArith, List, QArith and Lia; the dep-sb sibling modules
    Require this stem for sb_chain33_compose, sb_tau_transcription and sb_tau_shape. *)
 (* Constructivity. Set-carried statements only; zero axioms, zero admitted. *)
 (* Build. coqc -Q ConstructiveWorld_Live "" <this-file>.v *)
@@ -12,7 +12,7 @@
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import QArith.
-From Stdlib Require Import Psatz.
+From Stdlib Require Import Lia.
 
 (* Helper: the witness rational sits inside the decimal-33 window (closed check). *)
 Lemma sb_witness_in_band33 :
@@ -207,9 +207,19 @@ Proof.
     change ((7103205334137001727505773422810327 * Z.pos dq
              <= nq * 1000000000000000000000000000000000)%Z) in H1.
     assert (HPdq : (0 < Z.pos dq)%Z) by (destruct dq; simpl; lia).
-    assert (HPnq : (0 < nq)%Z) by nia.
-    assert (Hs : (nq = 202657443708768877 * (u * nq + v * Z.pos dq))%Z) by nia.
-    assert (Ht1 : (1 <= u * nq + v * Z.pos dq)%Z) by nia.
+    assert (HPD : (0 < 28530421714662509)%Z) by lia.
+    assert (HQpos : (0 < nq * Z.pos 28530421714662509)%Z) by (rewrite Hq; lia).
+    assert (HPnq : (0 < nq)%Z)
+      by (apply (proj2 (Z.mul_lt_mono_pos_l 28530421714662509 0 nq HPD)); lia).
+    assert (Hv : (v * (nq * Z.pos 28530421714662509)
+                  = v * (202657443708768877 * Z.pos dq))%Z)
+      by (rewrite Hq; reflexivity).
+    assert (Hs : (nq = 202657443708768877 * (u * nq + v * Z.pos dq))%Z).
+    { rewrite <- (Z.mul_1_r nq) at 1. rewrite <- HB. ring_simplify. lia. }
+    assert (Ht0 : (0 < u * nq + v * Z.pos dq)%Z).
+    { apply (proj2 (Z.mul_lt_mono_pos_l 202657443708768877 0 (u * nq + v * Z.pos dq) HPD)).
+      rewrite <- Hs. lia. }
+    assert (Ht1 : (1 <= u * nq + v * Z.pos dq)%Z) by lia.
     rewrite Hs in Hq.
     assert (Hdq2 : (Z.pos dq = (u * nq + v * Z.pos dq)
                    * Z.pos 28530421714662509)%Z) by lia.
