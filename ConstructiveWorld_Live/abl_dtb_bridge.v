@@ -53,12 +53,15 @@ Open Scope Q_scope.
 
 (* ============================================================ *)
 (* Section -1: carrier-specialized NeT witness face.  At a cons      *)
-(*    instance the library carrier NeT (DTPT_Rotation) is the unit   *)
-(*    Set by definition; this forwarder names that value once so     *)
-(*    every guard route shares one witness face.                     *)
+(*    instance the library carrier NeT (DTPT_Rotation) reduces to    *)
+(*    the unit Set; the witness is produced through the sanctioned   *)
+(*    carrier producer (skipn 0 w is definitionally w, DTPT_Rotation *)
+(*    skipn_neT), so every guard route shares one witness face and   *)
+(*    the extraction face stays coercion-free.                       *)
 (* ============================================================ *)
 
-Definition dtb_neT_cons (x : Q) (l : list Q) : NeT (x :: l) := tt.
+Definition dtb_neT_cons (x : Q) (l : list Q) : NeT (x :: l) :=
+  skipn_neT 0 (x :: l) id_refl.
 
 (* ============================================================ *)
 (* Section 0: Q toolbox.  The two transport helpers behind the     *)
