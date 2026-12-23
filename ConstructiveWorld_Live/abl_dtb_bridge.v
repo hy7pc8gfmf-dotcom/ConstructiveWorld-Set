@@ -52,6 +52,15 @@ Import DTPT_Bridge.DTPT_Bridge.
 Open Scope Q_scope.
 
 (* ============================================================ *)
+(* Section -1: carrier-specialized NeT witness face.  At a cons      *)
+(*    instance the library carrier NeT (DTPT_Rotation) is the unit   *)
+(*    Set by definition; this forwarder names that value once so     *)
+(*    every guard route shares one witness face.                     *)
+(* ============================================================ *)
+
+Definition dtb_neT_cons (x : Q) (l : list Q) : NeT (x :: l) := tt.
+
+(* ============================================================ *)
 (* Section 0: Q toolbox.  The two transport helpers behind the     *)
 (*    Qmem-cons bound assembly: Qeq_bool reflects through Qabs,    *)
 (*    and Qle_bool transports along a QeqT.  Both reduce the       *)

@@ -146,6 +146,17 @@ Definition pb4cwin_lit_poleB_n26 : list Q :=
 Definition pb4cwin_litA_n26 : Z := (64324707124777839274476435336909798957053298472693099313971846140456420534864491679720946998395468155934960711728301969253857230848)%Z.
 Definition pb4cwin_litB_n26 : Z := (-20475190203693702913718055307054413324102300543884982421319526870468701576466553772077669446312003407693677798154543082832316620800)%Z.
 
+(* Grafted PR face (PR ref f6f99c76ef): the channel-A first block equals its
+   step-module literal on the zzId carrier face, the list-Q lift of the
+   boolean plq_eqb certificate pb4cwin_segA_n26_i0 consumed below. *)
+Example pb4cwin_segAeq_n26_i0 :
+  zzId (planb4_g1_laur_go (planb4_g1_denw 26)
+              (hd 0%Q (planb4_g1_denw 26)) 8%nat
+              (planb4_g1_shp 26))
+       pb4cwin_lit_segA_n26_i0.
+Proof. pb4cwin_to_eq. vm_compute. reflexivity. Defined.
+Print Assumptions pb4cwin_segAeq_n26_i0.
+
 (* Remainder-state certificates bridging consecutive 8-step Laurent blocks. *)
 Example pb4cwin_remcertA_n26_i1 :
   zzId (pb4cwin_rem (planb4_g1_denw 26)

@@ -2752,6 +2752,16 @@ Proof.
     lra.
 Qed.
 
+(* QeqT transport of the strict order (used to re-anchor projection faces) *)
+Lemma lgz_qltT_eq_compat_r : forall x y z : Q, QeqT y z -> QltT x y -> QltT x z.
+Proof.
+  intros x y z Hyz Hxy.
+  apply Qlt_to_QltT.
+  apply (Qlt_le_trans x y z).
+  - exact (QltT_to_Qlt _ _ Hxy).
+  - apply QleT'_to_Qle. apply q_eq_le. exact (qeqT_imp_qeq _ _ Hyz).
+Defined.
+
 
 Lemma lgz_qlt_shift : forall u u' w : Q, u == u' -> Qlt u w -> Qlt u' w.
 Proof.

@@ -19,8 +19,10 @@
 (*   B(n+2m+1,2n+1); at m = 0 the binomial factor is 1 and the Beta value    *)
 (*   B(n+1,2n+1) = n! * (2n)! / (3n+1)!, which is the witness value here;    *)
 (*   in-tree support bv_term_pos and pei_beta_value.                         *)
-(* Constructivity. All conclusions live in Set; proofs are constructive,     *)
-(*   ending Defined; zero axioms, zero admits, no classical extensions.      *)
+(* Constructivity. Witness units and acceptance faces end Defined; the     *)
+(*   grafted positivity bridge u5c_ln2_nat_mul_pos is a pure Prop lemma    *)
+(*   closed with Qed and consumed strictly inside proofs; zero axioms,     *)
+(*   zero admits, no classical extensions.                                 *)
 (* Build. rocq c -native-compiler no -q -Q <Set Live root> "" u5c_ln2_witness.v *)
 (* ========================================================================= *)
 
@@ -84,16 +86,28 @@ Proof.
     simpl. lia.
 Defined.
 
+(* Grafted PR side face (PR ref f6f99c76ef, delta face u5c_ln2_nat_mul_pos):
+   positivity of nat multiplication - the RX-23 replacement bridge consumed
+   by u5c_ln2_witness_pos below; pure Prop bridge, closed Qed. *)
+Lemma u5c_ln2_nat_mul_pos :
+  forall a b : nat, (0 < a)%nat -> (0 < b)%nat -> (0 < a * b)%nat.
+Proof.
+  intros a b Ha Hb.
+  destruct a as [| a'].
+  - lia.
+  - assert (Hle : (0 <= a' * b)%nat) by apply Nat.le_0_l.
+    rewrite Nat.mul_succ_l. lia.
+Qed.
+
 Theorem u5c_ln2_witness_pos : forall n : nat, QltT 0 (u5c_ln2_clo_witness n).
 Proof.
   intro n.
-  assert (Ha : (Z.of_nat 0 < Z.of_nat (u5c_ln2_wfact n))%Z).
-  { apply Nat2Z.inj_lt. exact (u5c_ln2_wfact_pos n). }
-  assert (Hb : (Z.of_nat 0 < Z.of_nat (u5c_ln2_wfact (2 * n)))%Z).
-  { apply Nat2Z.inj_lt. exact (u5c_ln2_wfact_pos (2 * n)). }
+  assert (Ha : (0 < u5c_ln2_wfact n * u5c_ln2_wfact (2 * n))%nat).
+  { apply u5c_ln2_nat_mul_pos; apply u5c_ln2_wfact_pos. }
   assert (Hz : (Z.of_nat 0
                 < Z.of_nat (u5c_ln2_wfact n)
-                  * Z.of_nat (u5c_ln2_wfact (2 * n)))%Z) by nia.
+                  * Z.of_nat (u5c_ln2_wfact (2 * n)))%Z).
+  { rewrite <- Nat2Z.inj_mul. apply Nat2Z.inj_lt. exact Ha. }
   apply Qlt_to_QltT.
   unfold Qlt, u5c_ln2_clo_witness.
   cbn [Qnum Qden].
@@ -245,6 +259,7 @@ Defined.
 Separate Extraction u5c_ln2_clo_witness u5c_ln2_wfact u5c_ln2_wfactp.
 
 Print Assumptions u5c_ln2_wfact_pos.
+Print Assumptions u5c_ln2_nat_mul_pos.
 Print Assumptions u5c_ln2_witness_pos.
 Print Assumptions u5c_ln2_witness_2_anchor.
 Print Assumptions u5c_ln2_w5_lt_of_anchor.
