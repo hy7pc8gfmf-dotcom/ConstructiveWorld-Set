@@ -498,7 +498,7 @@ Defined.
 (* Assumption audit: every theorem of this file, one line each.  *)
 (* ============================================================ *)
 
-(* Assumption-audit Print block removed 2026-12-24: Print Assumptions over the
+(* Assumption-audit Print block removed at the furnace-8 autopsy: Print Assumptions over the
    final transparent certificate term (uc2t_fin2_sumf_gen_instance) traverses the
    full proof term graph (~105min); the audit is derivable on demand and carries
    no proof content. All 16 Defined faces above remain transparent and intact. *)
