@@ -1755,3 +1755,13 @@ sl4_w2_survey_band.v#R629-d4222be0
 zt96__zt96_tautau_coqcast_20261219__work__zt96__s03_sb_coq_sb_enumerate_faces.v#R630-1bff942d
 cp89c_s4_gate.v#R631-9ea79c61
 cp89c_s6_leaf_fseg_cle.v#R632-93bf6347
+cp89c_s6_leaf_fseg_wfa.v#R633-f9db8412
+cp89c_s6_leaf_fseg_wfb.v#R634-e9b04212
+cp89c_s6_leaf_fseg_wfc.v#R635-6a08586f
+cp89c_s6_leaf_fseg_wfd.v#R636-057b53fc
+cwb_wall_hstep_wtu.v#R637-fc9df6bf
+cwb_wall_hwin_leaf.v#R638-fbce2681
+cwb_wall_hwin_track.v#R639-e8d15ba0
+cwb_wall_outer_strip1024.v#R640-c95643c5
+cwb_wall_hwin_closed.v#R641-87604704
+cwb_wall_outer_window_nbridge.v#R642-ae5546d1
