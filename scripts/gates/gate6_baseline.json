@@ -342,6 +342,13 @@
    "ch2": 0,
    "ch3": 0,
    "names": 80
+  },
+  "DTPT_j.v": {
+   "ch1": 2,
+   "ch2": 0,
+   "ch3": 0,
+   "names": 30,
+   "justification": "G6BC-20261226-1: ch1 x2 = bound higher-order parameters (P : A -> Prop) in constructive Forall helper lemmas Forall_in/Forall_of_pointwise (L106/L118) - universally quantified variables, not Prop-carried statement faces; family precedent stmt_008 (ch1 absorbed); zero consumers"
   }
  }
 }
