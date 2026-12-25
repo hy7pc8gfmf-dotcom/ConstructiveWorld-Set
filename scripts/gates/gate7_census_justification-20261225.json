@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "generated_by": "SETCI-RSI-RED47-001 dispatcher seat (20261225, unattended custody mandate)",
+    "run": "51681351949 (registration furnace, head 9ab80d4b)",
+    "law_ref": "gate7_extract_run.py v4 born-clean clause (L626 NEW-module with magic/missing)",
+    "ruling_id": "G7BC-20261225-1",
+    "ruling": "debt admission: UpAblP6_StateSpace_inst enters the stock-debt ledger at first extraction (magic_ml=19, magic_mli=0); family-structural, zero Prop leakage"
+  },
+  "module": "UpAblP6_StateSpace_inst",
+  "evidence": {
+    "ci_gate7_line": "GATE7 [1656/1740] UpAblP6_StateSpace_inst names=14 rc=0 magic=19/0 missing=0",
+    "direct_extraction_repro": "Extraction Library locally: .ml Obj.magic count = 19, .mli = 0 (byte-consistent with CI)",
+    "names_all_present": true,
+    "missing_candidates": 0,
+    "driver_rc": 0,
+    "magic_locus": "single definition uab34_prodRR (StateSpace Rb 21-field full-class instance); Obj.magic = extraction artifact of ML-Id-in-Set data-carrying proof fields"
+  },
+  "family_precedent": {
+    "baseline_stock_debt_members": [
+      "AlignIdUnclosed (18)",
+      "UpAblD1S2_reqlog_UpReqCauchy (41)",
+      "UpReqBanachInstReal (36)"
+    ],
+    "note": "3 of 4 existing debt members are the same ML-Id data-face family; UpReqBanachInstReal is the direct sibling (full Banach/StateSpace instance module). This is the first post-v4 full-instance module to hit the born-clean clause."
+  },
+  "not_prop_leakage": "mli magic=0, missing=0, all 14 names present in extraction; the debt is the data-face ML-Id proof fields, not erasure/leakage",
+  "growth_guard": "regression law applies from now: any magic growth / new erasure candidate / driver rc drop = red"
+}

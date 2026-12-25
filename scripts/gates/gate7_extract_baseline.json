@@ -22163,6 +22163,24 @@
    "driver_rc": 0,
    "exclusions": [],
    "closure_fp": "25d432a8f654491e"
+  },
+  "UpAblP6_StateSpace_inst": {
+   "names_total": 14,
+   "magic_ml": 19,
+   "magic_mli": 0,
+   "missing_candidates": [],
+   "driver_rc": 0,
+   "exclusions": [
+    {
+     "name": "23 proof constant(s)",
+     "reason": "extraction-program-only (A-rule)",
+     "scope": ""
+    }
+   ],
+   "ml_bytes": 23167,
+   "secs": 1.3,
+   "closure_fp": "9ea64d2a246c48de",
+   "debt": "G7BC-20261225-1"
   }
  },
  "gate_ver": "g7fp1"
