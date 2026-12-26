@@ -1930,3 +1930,6 @@ GaC2_12_CauchyCoeffEst_e.v#R811-75b4c41e
 GaC2_09_DenomZeroSet_g.v#R812-9bb49ce7
 GaC2_09_DenomZeroSet_i.v#R813-8f0b306f
 GaC2_09_DenomZeroSet_j.v#R814-a5ba427b
+hya_ln2_sigma.v#R815-8e9afaef
+hya_v2const.v#R816-a255db61
+hya_ln2_lattice.v#R817-206191c9
