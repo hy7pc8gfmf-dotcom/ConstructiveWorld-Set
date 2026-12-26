@@ -1957,7 +1957,6 @@ DTPT_Entropy_m
 DTPT_m
 DTPT_n
 cp89c_s6_leaf_fseg_lower
-cwb_wall_cp89_closed
 cwb_wall_hstep_strip_basez
 cwb_wall_outer_window_defs
 cp89c_s6_leaf_fseg_face
@@ -1965,6 +1964,5 @@ cwb_wall_hstep_strip_b20p
 cwb_wall_hstep_strip_sqcert
 cwb_wall_outer_window_lcm_bridge
 cwb_wall_outer_window_pow_bridge
-cwb_wall_hstep_strip_applypin
 cwb_wall_outer_window_close
 cwb_wall_hstep_closed
