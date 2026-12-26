@@ -1871,4 +1871,3 @@ cwb_wall_hstep_strip_sqcert.v#R751-a9f46f09
 cwb_wall_outer_window_lcm_bridge.v#R752-29d610b7
 cwb_wall_outer_window_pow_bridge.v#R753-74e35fbd
 cwb_wall_outer_window_close.v#R755-916a0801
-cwb_wall_hstep_closed.v#R756-1dc935ff
