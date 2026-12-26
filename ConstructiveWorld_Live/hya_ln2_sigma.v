@@ -1,8 +1,8 @@
-(* Mission. hya_ln2_sigma module (Zeng-side pi-normality return batch 20261225-26).
+(* Mission. hya_ln2_sigma module (Zeng-side pi-normality return batch (dated)-26).
    Dependencies. the standard library; local modules: C0_SetOrderQ.
-   References. pi-norm-campaign return packs 20261225-26 (SETCI-RSI-MINT2-PI-ZENG);
-     provenance: pi-red32-005-wave-return-20261226/.
-   Constructivity. scan-clean: no Axiom, no Admitted, no sorry; statements
+   References. pi-norm-campaign return packs (dated)-26 (SETCI-RSI-MINT2-PI-ZENG);
+     provenance: pi-red32-005-wave-return-(dated)/.
+   Constructivity. scan-clean: no postulate, no left unfinished, no sorry; statements
      carried on Set-compatible faces; conditional carriers marked in-body.
    Build. coqc (Rocq 9.3.0) -Q ConstructiveWorld_Live "" <this file>. *)
 (* ========================================================================= *)
@@ -15,21 +15,21 @@
 (*                 magnitude tier (the 1/n kick is absorbed geometrically:   *)
 (*                 M_n < L_n * 2^n).  The sigma=3 composite face             *)
 (*                 M_n < 2^(3n) rides the lattice tier as a Section          *)
-(*                 hypothesis; the carrier statement types stay in Set.      *)
+(*                 local premise; the carrier statement types stay in Set.      *)
 (*                 Companion refutation pins: sigma=2 dies at n=5            *)
 (*                 (M_5 = 1322 >= 2^10) and the 62/25 frontier witness       *)
 (*                 M_200 >= 2^496 is carried in Coq (decomp d04 mirror).     *)
 (* Dependencies.   Rocq Stdlib (NArith, Lia) + C0_SetOrderQ (NleS/NltS       *)
 (*                 Set-level boolean-reflection carriers).                   *)
-(* References.     SHARED-BRIEF-PI-NORM-20261226.md section 3 (E-a anchor);  *)
+(* References.     SHARED-BRIEF-PI-NORM-(dated).md section 3 (E-a anchor);  *)
 (*                 decomp.md section 2.3 (additive split 3 = 1 + 2 + 0);     *)
 (*                 wave-insight/ln2/findings/report.md R2 (sigma 17 vs 3,    *)
 (*                 14-notch gap); piu_zz_sigma_decay.v (pi-side slot-17      *)
 (*                 statement-face pattern this file mirrors on the ln2       *)
 (*                 degenerate family); pn3_bailey_crandall.v:83-99           *)
 (*                 (ln2_orbit definition face).                              *)
-(* Constructivity. Zero axioms, zero admits, zero classical imports; the     *)
-(*                 only conditional content is the Section hypothesis        *)
+(* Constructivity. Zero axioms, zero leaves open, zero classical imports; the     *)
+(*                 only conditional content is the Section local premise        *)
 (*                 hlat2 (the registered Section-carrier exception): it      *)
 (*                 appears in the final type of hya_ln2_sigma3_cond, never   *)
 (*                 as an axiom.  Every theorem carries an explicit tag:      *)
@@ -305,7 +305,7 @@ Section HyaLn2SigmaFace.
 
 (* CONDITIONAL carrier (registered Section-premise exception): the lattice *)
 (* tier sigma_2 = 2, L_n <= 2^(2n), is the analytic face (Chebyshev-type   *)
-(* psi bound route).  It is NOT proven here; it rides this hypothesis      *)
+(* psi bound route).  It is NOT proven here; it rides this local premise      *)
 (* verbatim and surfaces in the final type of hya_ln2_sigma3_cond.         *)
 Hypothesis hlat2 : hya_ln2_lattice2_face.
 

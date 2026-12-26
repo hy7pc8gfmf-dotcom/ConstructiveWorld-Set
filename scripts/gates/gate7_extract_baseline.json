@@ -22193,6 +22193,19 @@
    "secs": 60,
    "closure_fp": "760e0fde-adj",
    "debt": "G7BC-20261226-2"
+  },
+  "UpReqBanachInstReal_c": {
+   "names_total": 1,
+   "magic_ml": 34,
+   "magic_mli": 0,
+   "missing_candidates": [],
+   "driver_rc": 0,
+   "exclusions": [],
+   "ml_bytes": 32000,
+   "secs": 1.0,
+   "closure_fp": "v14-adj",
+   "debt": "G7BC-20261227-3",
+   "justification": "Banach-instance letter-variant (dep-healing lineage, consumed by tracked _d); family debt precedent base=36, G7BC-1=19, G7BC-2=11; mli=0 missing=0 zero-Prop-leak"
   }
  },
  "gate_ver": "g7fp1"

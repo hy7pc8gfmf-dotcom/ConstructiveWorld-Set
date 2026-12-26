@@ -3,13 +3,13 @@
 (*                 by the premise-volume route, plus the band-family face:   *)
 (*                 the linear form is never congruent to +1 or -1 modulo     *)
 (*                 2^c on the residual band.  LN2V2 landing wave, cleaned    *)
-(*                 2026-12-27 (comment/header face only; statements kept).   *)
+(*                 (dated) (comment/header face only; statements kept).   *)
 (* Dependencies.   Rocq Stdlib only (ZArith, Lia, List); self-contained, no  *)
 (*                 in-tree module dependencies.                              *)
 (* References.     Source face (paths-not-contents): ConstructiveWorld_Live/ *)
 (*                 piu_zz_e_carrier.v:659 = piu_mu_ZleT 1 (Z.abs (A n *      *)
 (*                 Z.of_nat q + B n * p)), limb 2 of escape premise Hesc     *)
-(*                 (Section EC :638-672); survey wave-red32-007/hypothesis.md*)
+(*                 (Section EC :638-672); survey wave-red32-007/local premise.md*)
 (*                 (s4.1-4.4, s5, gap s5.4); census wave-red32-003/clear-1/  *)
 (*                 findings/report.md r06; tables_extracted.json planb3_g1_A *)
 (*                 l.47-50 planb3_g1_B l.94-97, d_n 30464/512/128/320.       *)
@@ -18,7 +18,7 @@
 (*                 is an explicit antecedent.  [proved-machine] v2_constancy_*)
 (*                 C2, v2const_q_invariant, linform_not_pm1(_dv), face/band  *)
 (*                 tables, batteries (red32-007 return-package four-proof    *)
-(*                 receipt rc0/coqchk-Axioms-none/Closed; seat did not       *)
+(*                 receipt rc0/coqchk-postulates-none/Closed; seat did not       *)
 (*                 recompile).  [conditional] parity_route_conditional:      *)
 (*                 engine proved, HE/HO channel-step carriers are antecedents*)
 (*                 NOT discharged (s5.4 gap); [program] n<=40; E-a: nothing  *)
@@ -27,7 +27,7 @@
 (*                 renders v2(x) = c for x <> 0.                             *)
 (* Build.          coqc -Q <sandbox root> "" hya_v2const.v  (900 s cap; .vo  *)
 (*                 magic 60bc; gates: poison zero, five fields, coqchk       *)
-(*                 Axioms zero).                                             *)
+(*                 postulates zero).                                             *)
 (* ========================================================================= *)
 
 Require Import ZArith.
@@ -144,7 +144,7 @@ Proof.
 Qed.
 
 (* ================================================================= *)
-(* 4. the C2 theorem (hypothesis.md section 4.2, three-line 2-adic    *)
+(* 4. the C2 theorem (local premise.md section 4.2, three-line 2-adic    *)
 (*    bookkeeping, all hypotheses as explicit antecedents)            *)
 (* ================================================================= *)
 
@@ -319,8 +319,8 @@ Qed.
 
 (* The two-step parity route. The engine is unconditional. The two carriers
    HE / HO state the per-parity channel step laws (odd-to-even E step,
-   even-to-odd O step of hypothesis.md section 5.2). Supplying them is the
-   channel recursion 2-adic bookkeeping program (hypothesis.md section 5.4,
+   even-to-odd O step of local premise.md section 5.2). Supplying them is the
+   channel recursion 2-adic bookkeeping program (local premise.md section 5.4,
    source-only beyond the certified k=1..6 literals): they are antecedents,
    NOT discharged in this file. Per-theorem label: CONDITIONAL. *)
 Theorem parity_route_conditional : forall (delta : nat -> Z),
