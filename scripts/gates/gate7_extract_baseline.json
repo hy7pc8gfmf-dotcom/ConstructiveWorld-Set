@@ -22181,6 +22181,18 @@
    "secs": 1.3,
    "closure_fp": "9ea64d2a246c48de",
    "debt": "G7BC-20261225-1"
+  },
+  "UpAblMetaEngine": {
+   "names_total": 75,
+   "magic_ml": 11,
+   "magic_mli": 0,
+   "missing_candidates": [],
+   "driver_rc": 0,
+   "exclusions": [],
+   "ml_bytes": 106000,
+   "secs": 60,
+   "closure_fp": "760e0fde-adj",
+   "debt": "G7BC-20261226-2"
   }
  },
  "gate_ver": "g7fp1"

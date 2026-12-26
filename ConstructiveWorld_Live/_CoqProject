@@ -1859,8 +1859,6 @@ cwb_wall_hwin_track
 cwb_wall_outer_strip1024
 cwb_wall_hwin_closed
 cwb_wall_outer_window_nbridge
-CW219probe
-CW_ConstructiveWorld_220
 CxRealPairCore
 DTPT_Entropy_c
 DTPT_c
@@ -1895,8 +1893,6 @@ UpReqPadeTailPos_a
 UpReqPadeTailPos_d
 UpReqPadeTailPos_e
 UpReqQExpTail_a
-_mc2_baseprefix_probe
-base91_probe
 cp89_lcm_kit
 cwb_rs_induct
 cwb_wall_xfer_proofs
