@@ -349,6 +349,13 @@
    "ch3": 0,
    "names": 30,
    "justification": "G6BC-20261226-1: ch1 x2 = bound higher-order parameters (P : A -> Prop) in constructive Forall helper lemmas Forall_in/Forall_of_pointwise (L106/L118) - universally quantified variables, not Prop-carried statement faces; family precedent stmt_008 (ch1 absorbed); zero consumers"
+  },
+  "hya_v2const.v": {
+   "ch1": 4,
+   "ch2": 0,
+   "ch3": 0,
+   "names": 12,
+   "justification": "G6BC-20261227-2: ch1 x4 = Prop-typed predicate DEFINITIONS (oddz L56/exact2 L152/c2hyp L156/dv L236) - the ln2-lattice working vocabulary consumed by lattice/sigma proofs; definitional faces not unproven claims; zero admits (no Axiom/Admitted tactics); family precedent DTPT_j/stmt_008"
   }
  }
 }
