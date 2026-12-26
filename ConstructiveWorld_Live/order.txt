@@ -1862,3 +1862,15 @@ DTPT_l.v#R741-583ead9c
 DTPT_Entropy_m.v#R742-07934c40
 DTPT_m.v#R743-674d14a4
 DTPT_n.v#R744-f02e7e11
+cp89c_s6_leaf_fseg_lower.v#R745-521e209e
+cwb_wall_cp89_closed.v#R746-f6e903af
+cwb_wall_hstep_strip_basez.v#R747-8f1d2f53
+cwb_wall_outer_window_defs.v#R748-921803f0
+cp89c_s6_leaf_fseg_face.v#R749-8bf7d450
+cwb_wall_hstep_strip_b20p.v#R750-23d4710e
+cwb_wall_hstep_strip_sqcert.v#R751-a9f46f09
+cwb_wall_outer_window_lcm_bridge.v#R752-29d610b7
+cwb_wall_outer_window_pow_bridge.v#R753-74e35fbd
+cwb_wall_hstep_strip_applypin.v#R754-6139adbb
+cwb_wall_outer_window_close.v#R755-916a0801
+cwb_wall_hstep_closed.v#R756-1dc935ff
