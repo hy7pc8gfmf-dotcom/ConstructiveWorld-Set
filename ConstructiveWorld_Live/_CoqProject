@@ -2027,3 +2027,5 @@ GaC2_09_DenomZeroSet_j
 hya_ln2_sigma
 hya_v2const
 hya_ln2_lattice
+cwb_wall_hstep_strip_applypin
+cwb_wall_hstep_closed
