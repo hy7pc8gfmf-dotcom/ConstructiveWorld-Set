@@ -1933,5 +1933,3 @@ GaC2_09_DenomZeroSet_j.v#R814-a5ba427b
 hya_ln2_sigma.v#R815-8e9afaef
 hya_v2const.v#R816-a255db61
 hya_ln2_lattice.v#R817-206191c9
-cwb_wall_hstep_strip_applypin.v#R818-6139adbb
-cwb_wall_hstep_closed.v#R819-1dc935ff
