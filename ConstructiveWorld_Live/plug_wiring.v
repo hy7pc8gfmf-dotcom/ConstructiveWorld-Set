@@ -17,7 +17,7 @@
 (*                 walls untouched (ln2 clear-scaled != ln2 normal).         *)
 (* Build.          coqc -q -native-compiler no -bytecode-compiler yes        *)
 (*                 -Q ConstructiveWorld_Live "" -Q . "" plug_wiring.v        *)
-(* References.     SHARED-BRIEF-LN2V2-20261227.md (landing batch             *)
+(* References.     SHARED-BRIEF-LN2V2-(dated).md (landing batch             *)
 (*                 SETCI-RSI-LN2V2-001 canon, sole content source);          *)
 (*                 brief section 0 fourth carrier (land6 adjud-plug,         *)
 (*                 v62 batch), cleaned from staged                           *)

@@ -1,3 +1,10 @@
+(* Mission. Nair lcm-bound face for the ZBY58 supply line (the lcm
+   bounding lemma consumed downstream; statements conserved verbatim).
+   Dependencies. the Requires declared in the body (see below).
+   References. the ZBY58 supply pack (wave58-passed certification lineage).
+   Constructivity. zero axioms, zero admits; statements closed under the
+     global context.
+   Build. coqc (Rocq 9.3.0) in topological leaf order. *)
 (* ========================================================================= *)
 (* Mission.        The Nair single-point supply theorem for the ln2 lattice  *)
 (*                 tier: L_n = lcm(1..n) <= 2^(2n) for ALL n, proved         *)
@@ -8,7 +15,7 @@
 (*                 ZArith) + C0_SetOrderQ (NleS/NltS Set carriers) +         *)
 (*                 hya_ln2_sigma (consumption ONLY; ZERO modification; the   *)
 (*                 file lives outside the LIVE tree).                        *)
-(* References.     SHARED-BRIEF-PI-NORM-20261226.md sections 3-4; wave-      *)
+(* References.     SHARED-BRIEF-PI-NORM-(dated).md sections 3-4; wave-      *)
 (*                 red32-008 verdict.md sections 4-5 + route.md section      *)
 (*                 4.1 R-C1a; hya_ln2_sigma.v:270-271; Nair 1982-type        *)
 (*                 binomial argument.                                        *)
@@ -19,7 +26,7 @@
 (*                 build command is carried verbatim in the extended header  *)
 (*                 notes block below.                                        *)
 (* ========================================================================= *)
-(* [repair 2026-12-27] LN2V2 repair seat: compact five-field header added    *)
+(* [repair (dated)] LN2V2 repair seat: compact five-field header added    *)
 (* above; the original header block below is carried verbatim (comment       *)
 (* face only; the code face is untouched byte-for-byte).                     *)
 (* ========================================================================= *)
@@ -51,7 +58,7 @@
 (*                 hya_ln2_sigma3_cond, ln2_L_ge1, ln2_p2_add, ln2_p2_ge1,   *)
 (*                 ln2_p2_le, nleS_elim, nltS_of_lt).  ZERO modification to  *)
 (*                 any consumed file; this file lives outside the LIVE tree. *)
-(* References.     SHARED-BRIEF-PI-NORM-20261226.md sections 3-4 (E-a and    *)
+(* References.     SHARED-BRIEF-PI-NORM-(dated).md sections 3-4 (E-a and    *)
 (*                 lattice axis); wave-red32-008/verdict.md sections 4-5     *)
 (*                 (the D <= 2^(2n) supply single point and the two-leg      *)
 (*                 account); wave-red32-008/route.md section 4.1 R-C1a       *)
@@ -202,7 +209,7 @@ Proof.
         rewrite Nat.mul_1_r.
         replace (nair_binom n n + 0)%nat with (nair_binom n n) by lia.
         nia.
-      * (* strict interior: both Pascal terms ride the induction hypothesis *)
+      * (* strict interior: both Pascal terms ride the induction local premise *)
         assert (Hlt : (k < n)%nat) by lia.
         pose proof (IH k Hk') as IHA.
         pose proof (IH (S k) Hlt) as IHB.
@@ -763,7 +770,7 @@ Proof.
         assert (Hd : Nat.divide p (w * q)).
         { exists k. exact Hk. }
         destruct (nair_euclid1 w q Hd) as [H|H]; [exact (Hnw H) | exact (Hnq H)].
-    + (* m <= B: the induction hypothesis *)
+    + (* m <= B: the induction local premise *)
       apply (IH ltac:(lia) m ltac:(lia)).
 Defined.
 
