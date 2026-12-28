@@ -55,7 +55,9 @@ Require Import planb4_u4c3_freezewin_s4.
 Require Import planb4_u4c3_freezewin_s5.
 Require Import planb4_u4c3_freezewin_fold40_aux_a.
 Require Import planb4_u4c3_freezewin_fold40_aux_b.
-Require Import planb4_u4c3_freezewin_fold40_aux_c.
+Require Import planb4_u4c3_freezewin_fold40_aux_c1.
+Require Import planb4_u4c3_freezewin_fold40_aux_c2.
+Require Import planb4_u4c3_freezewin_fold40_aux_c3.
 
 (* ============================================================ *)
 (* Section EX. The three census Examples: statement faces verbatim  *)
