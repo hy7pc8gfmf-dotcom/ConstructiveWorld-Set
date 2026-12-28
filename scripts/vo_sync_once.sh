@@ -43,36 +43,57 @@ if [ "${RUN:-0}" -le "${LAST:-0}" ]; then
   exit 0
 fi
 
-AID=$(curl -s -m 20 ${AUTH:+-H "$AUTH"} \
-  "https://api.github.com/repos/$REPO/actions/runs/$RUN/artifacts?per_page=100" \
-  | ${PY:+"$PY"} -c "import json,sys
+# —— ARTPUB-001 (20261228) 分片兼容：全量名优先；否则 -part1..part8 逐片查找下载合并，
+#    每片独立 fail-open（缺片 WARN 继续·≥1 片成功即算部分同步并标 state；分片是
+#    上传侧的窗口对策，消费侧逐片聚合并保持四闸准入不变）。
+AJ=$(curl -s -m 20 ${AUTH:+-H "$AUTH"} \
+  "https://api.github.com/repos/$REPO/actions/runs/$RUN/artifacts?per_page=100")
+read -r -a IDS <<< "$(printf '%s' "$AJ" | ${PY:+"$PY"} -c "import json,sys
 try:
-    print(next(a['id'] for a in json.load(sys.stdin).get('artifacts', []) if a['name'] == '$ARTIFACT'))
+    arts = json.load(sys.stdin).get('artifacts', [])
+    want = ['$ARTIFACT'] + ['$ARTIFACT-part%d' % p for p in range(1, 9)]
+    order = {n: i for i, n in enumerate(want)}
+    hits = sorted((a for a in arts if a['name'] in order), key=lambda a: order[a['name']])
+    print(' '.join(str(a['id']) for a in hits))
 except Exception:
-    print(0)" 2>/dev/null || echo 0)
-case "${AID:-0}" in ''|*[!0-9]*) AID=0 ;; esac
-if [ "${AID:-0}" -eq 0 ]; then
-  echo "VO_SYNC_ONCE: run $RUN has no $ARTIFACT (peer not green or not uploaded) - mark-seen (fail-open)"
+    print('')
+" 2>/dev/null || echo '')"
+if [ -z "${IDS[*]:-}" ] || [ "${#IDS[@]}" -eq 0 ]; then
+  echo "VO_SYNC_ONCE: run $RUN has none of $ARTIFACT[-partN] (peer not green or not uploaded) - mark-seen (fail-open)"
   echo "$RUN" > "$STATE" 2>/dev/null || true
   exit 0
 fi
+echo "VO_SYNC_ONCE: run $RUN -> ${#IDS[@]} artifact piece(s) to sync"
 
 TMP=$(mktemp -d)
 if [ -z "$TOKEN" ]; then
   echo "VO_SYNC_ONCE: no token, artifact download skipped - fail-open (observe mode, state not written)"
   rm -rf "$TMP"; exit 0
 fi
-if curl -sL -m 600 -H "Authorization: token $TOKEN" \
-     "https://api.github.com/repos/$REPO/actions/artifacts/$AID/zip" -o "$TMP/vo.zip" \
-   && [ -s "$TMP/vo.zip" ] \
-   && unzip -qo "$TMP/vo.zip" -d "$TMP/vo" 2>/dev/null; then
-  N=$(find "$TMP/vo" -name '*.vo' | wc -l)
-  find "$CACHE_DIR" -maxdepth 1 -name '*.vo' -delete 2>/dev/null
-  find "$TMP/vo" -name '*.vo' -exec cp {} "$CACHE_DIR"/ \; 2>/dev/null
-  echo "VO_SYNC_ONCE: run $RUN synced $N .vo -> $CACHE_DIR"
+SYNCED=0; PIECES=0
+for AID in "${IDS[@]}"; do
+  PIECES=$((PIECES + 1))
+  if curl -sL -m 600 -H "Authorization: token $TOKEN" \
+       "https://api.github.com/repos/$REPO/actions/artifacts/$AID/zip" -o "$TMP/vo.zip" \
+     && [ -s "$TMP/vo.zip" ] \
+     && unzip -qo "$TMP/vo.zip" -d "$TMP/vo" 2>/dev/null; then
+    N=$(find "$TMP/vo" -name '*.vo' | wc -l)
+    if [ "$N" -gt 0 ]; then
+      find "$CACHE_DIR" -maxdepth 1 -name '*.vo' -delete 2>/dev/null
+    fi
+    find "$TMP/vo" -name '*.vo' -exec cp {} "$CACHE_DIR"/ \; 2>/dev/null
+    SYNCED=$((SYNCED + N))
+    echo "VO_SYNC_ONCE: piece $PIECES (id $AID) synced $N .vo"
+  else
+    echo "VO_SYNC_ONCE: piece $PIECES (id $AID) download/extract failed - fail-open (continue remaining pieces)"
+  fi
+  rm -rf "$TMP/vo"; mkdir -p "$TMP/vo"
+done
+if [ "$SYNCED" -gt 0 ]; then
+  echo "VO_SYNC_ONCE: run $RUN synced $SYNCED .vo across $PIECES piece(s) -> $CACHE_DIR"
   echo "$RUN" > "$STATE" 2>/dev/null || true
 else
-  echo "VO_SYNC_ONCE: download or extract failed - fail-open (retry next round)"
+  echo "VO_SYNC_ONCE: all $PIECES piece(s) failed - fail-open (retry next round)"
 fi
 rm -rf "$TMP"
 exit 0

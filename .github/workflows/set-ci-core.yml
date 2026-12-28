@@ -388,24 +388,6 @@ jobs:
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: python .github/scripts/spans_reader.py
 
-      # gate7 extraction products (wave G7FP-20261219): --extraction-dir lands
-      # cold .ml/.mli under extraction/modules/ and one per-round summary under
-      # extraction/rounds/; fingerprint-SKIP modules rewrite nothing. Own
-      # upload step, not a path row on vo-trust-cache-set-windows: that
-      # artifact feeds the cross-machine harvest admission, which clears
-      # unregistered files, so the extraction products carry their own name.
-      - name: Upload gate7 extraction products (windows lane)
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: gate7-extraction-windows
-          if-no-files-found: ignore
-          path: |
-            extraction/modules/**
-            extraction/rounds/**
-            extraction/gate7_extract_baseline.next.json
-
       # S7/PA4+PB6：全树模块计数自动化——六维计数三口径分列（注册面/侧树顶层/沙箱）；
       # record-only，缺席口径不红屏（非硬闸，保持原样）。
       - name: Generate tree-stats (six-dimension counts, three-caliber breakdown)
@@ -415,14 +397,6 @@ jobs:
         run: |
           pwsh -File scripts/gen_tree_stats.ps1 -CI -OutFile tree-stats.json
           echo "tree-stats head: $(head -c 300 tree-stats.json)"
-
-      - name: Upload tree-stats
-        continue-on-error: true  # non-certification upload: netred must not gate the coqchk leg (20261224 furnace-11 autopsy)
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: tree-stats
-          path: tree-stats.json
 
       # 闸⑤ .vo/.vos/.vok 二进制依赖层检疫（GATE-VOQ 20260926，E-STAGING-AXFORENSIC-1 判例）。
       # 【SINGLE-TREE 20261007 重排（#C-S00c）】扫描面改指本步 build 的 Live .vo 产物面；
@@ -533,30 +507,6 @@ jobs:
           else
             echo "EXTRACTION-PERSIST: sandbox extraction/ absent - nothing to persist"
           fi
-      - name: Upload vo trust cache (cross-machine sync)
-        if: always()
-        continue-on-error: true
-        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
-        # intermittently dies at the CreateArtifact first hop (run 50468934167:
-        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
-        # attempt 2 succeeded). These are the artifact client's official knobs
-        # (actions/toolkit packages/artifact config.ts): wider built-in retry
-        # breadth with a 60s backoff ceiling bridges short reachability windows
-        # in-run, and upload concurrency 10 is the maintainers' own setting for
-        # intermittent upload failures (upload-artifact issues #642 #527 #623).
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: vo-trust-cache-set-windows
-          if-no-files-found: ignore
-          path: |
-            ConstructiveWorld_Live/*.vo
-            ConstructiveWorld_Live/*.vobuild.md5
-            vo_harvest_manifest.json
-
       # 闸② Axioms 段哨兵：块状态机解析（禁裸 grep——裸 -i error 假配 84 行／-i axiom
       # 假配 2213 行，E422/AX-MATRIX 实证；状态机段外假匹配结构性不可能）。
       # 前置硬要求：coqchk 已带 -o（无 Axioms 段=exit 2 不可判，一律红）。
@@ -580,17 +530,173 @@ jobs:
           python scripts/gates/gate2_axioms_parser.py \
             ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
 
-      - name: Upload coqchk logs
-        if: always()
+
+
+  # 【20261226 用户令】Apple 侧整体取消：coq-build-macos 观察档 job 已摘除
+  # （前史：20261224 硬禁 if:false→20261226 整体摘除·零功能变化·该 job 从未参与 run 结论）
+
+  # ================= SETCI-RSI-ARTPUB-001 (20261228 user three-order) ==================
+  # Artifact publishing moved OUT of the certification job into this dedicated job.
+  # ① sharded staged submission: the two big faces (vo-trust-cache, gate7-extraction)
+  #   are split into 6 deterministic name-order shards; a shard is small and fast, and
+  #   the furnace runs #145/#146/#147 all died at the CreateArtifact FIRST hop with a
+  #   fixed ~21s connect timeout — even a 1-file tree-stats died — so the failure was
+  #   a connectivity window, not payload size; small shards slip through the gaps.
+  # ② continuous retry: every shard runs an attempt A/B/C ladder (each attempt keeps
+  #   the FIXUPLOAD-001 built-in 8x60s retry => up to 24 sends), with 120s/300s waits
+  #   before B/C ("网络堵塞可通过延迟等待"); a leg that exhausts the ladder goes red and
+  #   self-heal triage re-runs THIS job alone (minutes, not the 7h certification job).
+  # ③ no certification scheduling cost: coq-build carries zero upload steps; this job
+  #   needs: coq-build + if: always().
+  # Consumers: the same-machine harvest (harvest_vo_cache.sh four gates) reads the
+  # filesystem and is unaffected by sharding; the cross-machine vo_sync_once.sh is
+  # extended to full-name-first then -part1..part8 merge with per-part fail-open.
+  # Naming law kept: shard names carry the base-name prefix (harvest admission
+  # semantics stay recognisable); extraction shards keep their OWN name family
+  # (G7FP-20261219: harvest admission clears unregistered files, extraction must
+  # never ride on the vo-trust-cache name).
+  artifact-publish:
+    name: publish artifacts (sharded, multi-attempt)
+    needs: [coq-build]
+    if: always()
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Slice workspace products (deterministic name-order split, own slice only)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set -e
+          P=${{ matrix.part }}
+          N=6
+          rm -rf "_upart${P}" "_xpart${P}"
+          mkdir -p "_upart${P}" "_xpart${P}"
+          ls ConstructiveWorld_Live/*.vo 2>/dev/null | sort > _cache_list.txt || true
+          ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | sort >> _cache_list.txt || true
+          if [ -f vo_harvest_manifest.json ]; then echo vo_harvest_manifest.json >> _cache_list.txt; fi
+          sort -u _cache_list.txt -o _cache_list.txt || true
+          TOTAL=$(wc -l < _cache_list.txt)
+          echo "cache slice: part ${P}/${N} of ${TOTAL} files"
+          awk -v p="$P" -v n="$N" 'NR % n == (p - 1) % n' _cache_list.txt > "_cache_part_${P}.txt"
+          while IFS= read -r f; do
+            if [ -f "$f" ]; then cp -f "$f" "_upart${P}/"; fi
+          done < "_cache_part_${P}.txt"
+          echo "cache slice files copied: $(ls "_upart${P}" | wc -l)"
+          (cd extraction 2>/dev/null && find . -type f | sed 's#^\./##' | sort) > _x_list.txt || true
+          XT=$(wc -l < _x_list.txt)
+          echo "extraction slice: part ${P}/${N} of ${XT} files"
+          awk -v p="$P" -v n="$N" 'NR % n == (p - 1) % n' _x_list.txt > "_x_part_${P}.txt"
+          while IFS= read -r f; do
+            if [ -f "extraction/$f" ]; then mkdir -p "_xpart${P}/$(dirname "$f")"; cp -f "extraction/$f" "_xpart${P}/$f"; fi
+          done < "_x_part_${P}.txt"
+          echo "extraction slice files copied: $(find "_xpart${P}" -type f | wc -l)"
+
+      - name: Wait before shard attempt B (connectivity-window delay)
+        if: steps.uca.outcome == 'failure' || steps.xca.outcome == 'failure'
+        shell: C:/Progra~1/Git/bin/bash.exe {0}
+        run: sleep 120
+
+      - name: Upload vo trust cache shard (attempt A)
+        id: uca
         continue-on-error: true
-        # SETCI-RSI-FIXUPLOAD-001 hardening (Rx: RX-12): this endpoint family
-        # intermittently dies at the CreateArtifact first hop (run 50468934167:
-        # tree-stats uploaded at 15:24Z, steps 16/18 hit ETIMEDOUT at 17:35Z,
-        # attempt 2 succeeded). These are the artifact client's official knobs
-        # (actions/toolkit packages/artifact config.ts): wider built-in retry
-        # breadth with a 60s backoff ceiling bridges short reachability windows
-        # in-run, and upload concurrency 10 is the maintainers' own setting for
-        # intermittent upload failures (upload-artifact issues #642 #527 #623).
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _upart${{ matrix.part }}/**
+      - name: Upload vo trust cache shard (attempt B, only if A failed)
+        id: ucb
+        if: steps.uca.outcome == 'failure'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _upart${{ matrix.part }}/**
+      - name: Wait before shard attempt C (longer backoff)
+        if: steps.ucb.outcome == 'failure' || steps.xcb.outcome == 'failure'
+        shell: C:/Progra~1/Git/bin/bash.exe {0}
+        run: sleep 300
+      - name: Upload vo trust cache shard (attempt C, only if B failed)
+        id: ucc
+        if: steps.ucb.outcome == 'failure'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _upart${{ matrix.part }}/**
+
+      - name: Upload gate7 extraction shard (attempt A)
+        id: xca
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _xpart${{ matrix.part }}/**
+      - name: Upload gate7 extraction shard (attempt B, only if A failed)
+        id: xcb
+        if: steps.xca.outcome == 'failure'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _xpart${{ matrix.part }}/**
+      - name: Upload gate7 extraction shard (attempt C, only if B failed)
+        id: xcc
+        if: steps.xcb.outcome == 'failure'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          path: _xpart${{ matrix.part }}/**
+
+      # --- small faces ride part 1 only (single file each; same hardening env) ---
+      - name: Upload tree-stats (small face, part 1)
+        if: matrix.part == 1
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+        uses: actions/upload-artifact@v7
+        with:
+          name: tree-stats
+          if-no-files-found: ignore
+          path: tree-stats.json
+      - name: Upload coqchk logs (small face, part 1)
+        if: matrix.part == 1
+        continue-on-error: true
         env:
           ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
@@ -598,12 +704,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coqchk-logs
-          # gate4_report.json 随本件搭车出证，无独立 gate4 artifact 名——
-          # 按 artifact 名清点会误判「gate4 件缺席」（CI-ARTIFACT-FIX 20260926 三包实勘在案）。
-          # gate3_ci.json 随 gate3 步撤除同步移出清单（#C-S00c）。
-          # Single path block (duplicate-key startup-failure fix 20261219:
-          # GitHub rejects YAML duplicate keys that PyYAML silently merges;
-          # the superset list below subsumes the old _chk_all.log row).
+          if-no-files-found: ignore
           path: |
             ConstructiveWorld_Live/_chk_*.log
             ConstructiveWorld_Live/_*.build.log
@@ -614,8 +715,33 @@ jobs:
             gate6_report.json
             gate7_report.json
             harvest_ledger.log
+      - name: Upload vo harvest manifest + md5 sidecars (meta face, part 1)
+        if: matrix.part == 1
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows-meta
+          if-no-files-found: ignore
+          path: |
+            vo_harvest_manifest.json
+            ConstructiveWorld_Live/*.vobuild.md5
 
-
-
-  # 【20261226 用户令】Apple 侧整体取消：coq-build-macos 观察档 job 已摘除
-  # （前史：20261224 硬禁 if:false→20261226 整体摘除·零功能变化·该 job 从未参与 run 结论）
+      - name: upload publish verdict (infra-class red when a shard upload ladder is exhausted; self-heal reruns this job alone)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          P=${{ matrix.part }}
+          red=0
+          if [ "${{ steps.uca.outcome }}" = "failure" ] && [ "${{ steps.ucb.outcome }}" = "failure" ] && [ "${{ steps.ucc.outcome }}" = "failure" ]; then
+            echo "PUBLISH-RED: vo-trust-cache part ${P} exhausted attempts A/B/C"
+            red=1
+          fi
+          if [ "${{ steps.xca.outcome }}" = "failure" ] && [ "${{ steps.xcb.outcome }}" = "failure" ] && [ "${{ steps.xcc.outcome }}" = "failure" ]; then
+            echo "PUBLISH-RED: gate7-extraction part ${P} exhausted attempts A/B/C"
+            red=1
+          fi
+          if [ "$red" = "1" ]; then exit 1; fi
+          echo "PUBLISH-GREEN part ${P}: shards landed (or absent-but-ignored)"
