@@ -363,6 +363,13 @@
    "ch3": 0,
    "names": 8,
    "justification": "G6BC-20261227-3: ch1 x1 = Prop-typed predicate definition (ln2-lattice working vocabulary, consumed by nair supply theorem); definitional face not unproven claim; zero admits; family precedent hya_v2const/DTPT_j/stmt_008"
+  },
+  "atg_sawin_lemma.v": {
+   "ch1": 15,
+   "ch2": 0,
+   "ch3": 0,
+   "names": 92,
+   "justification": "G6BC-20261229-1: ch1 x15 = Prop-typed predicate DEFINITIONS (zcongr L36/square_m L181/row_congr L224/zcongr_mat L227/in_range_rows L588/in_range_cols L590/rank_ge L593/is_diagonal L923/unimodular_pair L925/smith_nf_existence_claim L928/smith_nf_rank_claim L934/mat_zero L960/sawin_F1_claim L962/sawin_F2_claim L967) - the matrix congruence/Smith-NF claim working vocabulary of the Sawin rank lemma line consumed by batch stems atg_sawin_battery/atg_sawin_extract; definitional faces not unproven claims (Definitions are truth-neutral); zero admits (no Axiom/Admitted), zero classical imports; family precedent hya_v2const (G6BC-20261227-2 ch1 x4)/DTPT_j (G6BC-20261226-1)"
   }
  }
 }
