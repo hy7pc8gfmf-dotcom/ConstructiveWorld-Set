@@ -604,8 +604,8 @@ jobs:
         id: uca
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -617,8 +617,8 @@ jobs:
         if: steps.uca.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -634,8 +634,8 @@ jobs:
         if: steps.ucb.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -647,8 +647,8 @@ jobs:
         id: xca
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -660,8 +660,8 @@ jobs:
         if: steps.xca.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -673,8 +673,8 @@ jobs:
         if: steps.xcb.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -687,8 +687,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
         uses: actions/upload-artifact@v7
         with:
           name: tree-stats
@@ -698,8 +698,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -719,8 +719,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 8
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 60
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 50
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 15
         uses: actions/upload-artifact@v7
         with:
           name: vo-trust-cache-set-windows-meta
