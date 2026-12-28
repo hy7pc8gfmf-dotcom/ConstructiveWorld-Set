@@ -1,6 +1,6 @@
 (* Mission. cp89 closure stage face (structural).
    Dependencies. the standard library.
-   References: the closure baseline certificates (tier-2 volumes in this
+   References. the closure baseline certificates (tier-2 volumes in this
      repository's docs and ledger faces).
    Constructivity. every statement is closed under the global context; the
      module is free of axiom carriers, proof abandonment and classical imports.
