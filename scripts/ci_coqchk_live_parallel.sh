@@ -11,6 +11,19 @@
 #                                 _chk_all.log preserving per-lane Chicken banner + Axioms
 #                                 sections, so gate2's banner grep and the block-state-machine
 #                                 parser consume the merged log unchanged).
+# 【ANCH-INHERIT-001 C-1 coqchk 双通道（20261229）】
+#   COQCHK_MODULES_FILE set (non-empty) -> lanes distribute ONLY the listed modules
+#   (the incremental reverify set decided by scripts/coqchk_incremental.py; one module
+#   name per line). Absent/unset -> default full-tree roster, byte-identical to the
+#   pre-dual-channel behavior. After ALL lanes pass (both serial and parallel path),
+#   the verdict ledger extraction/coqchk/verdict_ledger.json is merged ATOMICALLY
+#   (same-volume tmp + rename inside scripts/coqchk_incremental.py merge): reverified
+#   modules are re-stamped {vo_md5, verdict:'ok', run:$RUN_ID}; inherited modules keep
+#   their entries untouched (inheritance = last kernel-check still bit-valid via vo md5
+#   equality). Stdout gains the contract line:
+#     COQCHK-INCREMENTAL reverify=N inherited=M
+#   Ledger merge failure after a passing certification = step failure (fail-loud: the
+#   P-2 acceptance greps the marker; a silently skipped merge would poison inheritance).
 # Fallback contract identical to the serial script: _chk_all.log + COQCHK_EXIT + banner
 # grep + gate2 parser all keep their meaning; any lane failure = step failure (fail-loud).
 set -u
@@ -23,13 +36,42 @@ case "$COQCHK" in
 esac
 cd "$(dirname "$0")/.." || exit 1
 log="ConstructiveWorld_Live/_chk_all.log"
+RUN_ID="${GITHUB_RUN_ID:-0}"
+# ANCH-INHERIT-001: atomic verdict-ledger merge after all lanes pass (both paths).
+merge_verdict_ledger() {
+  margs=(merge --tree ConstructiveWorld_Live
+         --ledger extraction/coqchk/verdict_ledger.json
+         --run-id "$RUN_ID")
+  [ -n "${COQCHK_MODULES_FILE:-}" ] && margs+=(--modules-file "$COQCHK_MODULES_FILE")
+  mout="$(python scripts/coqchk_incremental.py "${margs[@]}")" \
+    || { echo "COQCHK-LEDGER-MERGE-FAIL: verdict ledger merge errored (rc=$?); certification stayed green but bookkeeping must not silently skip (fail-loud)"; exit 1; }
+  echo "$mout"
+  echo "$mout" | grep -q "COQCHK-INCREMENTAL reverify=" \
+    || { echo "COQCHK-LEDGER-MARKER-ABSENT: merge output missing the COQCHK-INCREMENTAL contract line (fail-loud)"; exit 1; }
+}
 mods=()
-for vo in ConstructiveWorld_Live/*.vo; do
-  [ -e "$vo" ] || { echo "COQCHK-FAIL: no .vo products in ConstructiveWorld_Live (build step missing?)"; exit 1; }
-  b="$(basename "$vo" .vo)"
-  case "$b" in _*) continue ;; esac
-  mods+=("$b")
-done
+if [ -n "${COQCHK_MODULES_FILE:-}" ]; then
+  # ANCH-INHERIT-001 incremental channel: distribute only the decided reverify set.
+  [ -f "$COQCHK_MODULES_FILE" ] || { echo "COQCHK-FAIL: COQCHK_MODULES_FILE=$COQCHK_MODULES_FILE not found (decision step bug)"; exit 1; }
+  while IFS= read -r line; do
+    line="${line%$'\r'}"
+    [ -z "$line" ] && continue
+    case "$line" in \#*) continue ;; esac
+    [ -e "ConstructiveWorld_Live/$line.vo" ] \
+      || { echo "COQCHK-FAIL: COQCHK_MODULES_FILE lists '$line' but its .vo is absent (build surface mismatch)"; exit 1; }
+    mods+=("$line")
+  done < "$COQCHK_MODULES_FILE"
+  [ "${#mods[@]}" -gt 0 ] \
+    || { echo "COQCHK-FAIL: COQCHK_MODULES_FILE=${COQCHK_MODULES_FILE} parsed to zero modules"; exit 1; }
+  echo "coqchk module selection: modules-file=${COQCHK_MODULES_FILE} modules=${#mods[@]} (ANCH-INHERIT-001 incremental channel)"
+else
+  for vo in ConstructiveWorld_Live/*.vo; do
+    [ -e "$vo" ] || { echo "COQCHK-FAIL: no .vo products in ConstructiveWorld_Live (build step missing?)"; exit 1; }
+    b="$(basename "$vo" .vo)"
+    case "$b" in _*) continue ;; esac
+    mods+=("$b")
+  done
+fi
 if [ "${#mods[@]}" -eq 0 ]; then
   echo "COQCHK-FAIL: zero certifiable modules"
   exit 1
@@ -44,6 +86,7 @@ if [ "$K" -le 1 ] || [ "$K" -ge "$n" ]; then
   rc=$?
   echo "COQCHK_EXIT=$rc"
   if [ "$rc" -eq 0 ] && grep -q "Modules were successfully checked" "$log"; then
+    merge_verdict_ledger
     echo "COQCHK_ALL_PASS"
     exit 0
   fi
@@ -112,6 +155,7 @@ for j in "${!lane_rc[@]}"; do cat "${lane_rc[$j]}" >> "$log" 2>/dev/null; done
 echo "COQCHK_PARALLEL_SUMMARY lanes=$K modules=$n fail=$fail"
 echo "COQCHK_EXIT=$fail"
 if [ "$fail" -eq 0 ] && grep -q "Modules were successfully checked" "$log"; then
+  merge_verdict_ledger
   echo "COQCHK_ALL_PASS"
   exit 0
 fi

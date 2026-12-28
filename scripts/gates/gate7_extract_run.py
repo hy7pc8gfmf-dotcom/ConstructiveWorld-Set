@@ -118,6 +118,53 @@ existing closure_fp stays valid):
     it never red-screens the lane.
   - F3 progress marker: one `GATE7 [i/N] mod secs=<s> rc=<r>` line per
     processed module on stdout (SKIP and cold paths alike).
+
+v7 Tier-REDEXTRACT real-extraction batching + E-6 stage-span ledger
+(20261229, user order; §八 E-6 lead pieces):
+  - E-6 span ledger: the driver's stage machines (baseline_load / fp_scan /
+    skip_scan / extract_batches / audit / ledger_write) each append ONE
+    completed span -- fields exactly phase/start/end/dur_s/detail -- to
+    extraction/rounds/spans-gate7.jsonl (JSONL, cwd-relative, same face as
+    the v6 cap-burn channel; each line is appended when its stage closes, so
+    a killed run still leaves its completed stages).  start/end are UTC
+    %Y-%m-%dT%H:%M:%SZ -- the same timestamp grammar spans_reader parses --
+    and spans_reader.py consumes the face additively via --spans (its
+    default spans.jsonl faces are untouched).  Record-only: never gates.
+  - Tier-REDEXTRACT batching: the round's real-extraction items (the
+    non-skip work list) are grouped BATCH_SIZE=10 per batch; each batch
+    mints ONE merged driver -- all member Requires first, then ONE Separate
+    Extraction listing every member's names (single-command rule kept:
+    multi-command drivers would keep only the last command's files).
+    Separate Extraction writes module-named files, so the products land as
+    workdir/<mod>.{ml,mli} exactly like solo drivers, and per-module
+    accounting (magic counts, presence, ml_bytes) reads each module's OWN
+    files -- the born-clean ledger stays per-module and mode-independent.
+  - Scope-collision guard: a bare extraction name resolves against the
+    ambient scope of ALL the batch's Requires; if a candidate member shares
+    a top-level definition name (any declaration kind -- conservative
+    superset via _name_surface) with a member already in the batch, it
+    flushes the current batch and opens the next one.  Every formed batch
+    therefore has a collision-free ambient scope and per-module name
+    resolution is identical to solo drivers.
+  - Fail-isolation (two phases retained): a failed batch driver (rc!=0,
+    timeout tree-kill, spawn crash) falls back to the proven solo run_module
+    path for EVERY member, after unlinking any stale partial products the
+    failed driver may have left -- a batch is a throughput device only and
+    can never change a judgment.
+  - Magic-count equivalence invariant: name selection (statement_scan + the
+    v5 A-rule program-constant filter) moved verbatim into extraction_names
+    -- the ONE list feeding both solo and merged drivers -- and per-module
+    magic/missing are computed by the same accounting face
+    (account_from_products) in both modes.  Local A/B (git-HEAD solo run vs
+    v7 batch run) must show identical per-module magic_ml/magic_mli/
+    missing_candidates; the gate's baseline comparison itself is untouched.
+  - GATE_VER bumps g7fp1 -> g7fp2 (rationale at the constant): driver
+    minting changed for cold items, so furnace 1 after deployment re-mints
+    the whole ledger through the batch face, then fp skip resumes under
+    g7fp2.  The Tier-SKIP machine (tier eligibility, fp match, record copy)
+    and the 1800s cap mechanism (explicit --timeout verbatim + tiered
+    default + tree-kill + cap-burn side channel, now via the one shared
+    _coqc_run face) are untouched.
 """
 
 import argparse
@@ -142,7 +189,48 @@ DEFAULT_COQC = r"C:/Rocq-Platform~9.1~2026.01/bin/coqc.exe"
 # bump it.  Minted "g7fp1" at v4 birth; the committed baseline carries no
 # fp fields, so furnace 1 after deployment is a full cold re-extraction that
 # mints the ledger (same cost as the pre-v4 status quo).
-GATE_VER = "g7fp1"
+# v7 bump g7fp1 -> g7fp2 (20261229): the merged Tier-REDEXTRACT batch driver
+# CHANGES DRIVER MINTING for cold items.  By this version's own causal law a
+# judged quantity is a function of (vo closure, driver-minting code, coqc
+# build) -- not bumping would let records minted by solo drivers be
+# skip-copied while the re-extraction that would refresh them now runs under
+# merged drivers, mixing minting generations in one ledger.  So every
+# existing closure_fp invalidates in one stroke: furnace 1 after deployment
+# re-mints the whole ledger through the batch face (the Tier-SKIP machine
+# itself is untouched; only the minting generation rotates), and fp skip
+# resumes on the next furnace with records minted under g7fp2.
+GATE_VER = "g7fp2"
+
+# v7 E-6: stage-span ledger face.  CWD-relative, same face as the v6
+# cap-burn channel (CI lands it in extraction/rounds/).  One JSON object per
+# COMPLETED stage span -- fields exactly phase/start/end/dur_s/detail.
+# Phase names = the driver's stage machines: baseline_load / fp_scan /
+# skip_scan / extract_batches / audit / ledger_write.
+SPAN_LEDGER_RELPATH = Path("extraction") / "rounds" / "spans-gate7.jsonl"
+
+# v7: Tier-REDEXTRACT merged-driver batch size (user order 20261229: 10).
+BATCH_SIZE = 10
+
+
+def span_write(phase, t0, t1, detail):
+    """v7 E-6: append ONE completed stage span to
+    extraction/rounds/spans-gate7.jsonl (cwd-relative, same face as the v6
+    cap-burn channel).  JSONL, fields exactly phase/start/end/dur_s/detail;
+    start/end are UTC %Y-%m-%dT%H:%M:%SZ (the timestamp grammar
+    .github/scripts/spans_reader.py parses).  Fail-open like cap-burn: a
+    ledger write failure prints and drops the span, never the lane."""
+    try:
+        SPAN_LEDGER_RELPATH.parent.mkdir(parents=True, exist_ok=True)
+        rec = {"phase": phase,
+               "start": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)),
+               "end": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t1)),
+               "dur_s": round(t1 - t0, 2),
+               "detail": str(detail)}
+        with open(SPAN_LEDGER_RELPATH, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as exc:  # side channel must never kill the lane
+        print("GATE7-SPAN-WRITE-FAILED: %s: %s (span dropped, lane untouched)"
+              % (exc.__class__.__name__, exc), file=sys.stderr)
 
 # v2 face 1 -- keywords excluded from the captured statement NAME set.
 # Rationale (corrected per independent review 20261029): this tree proves a
@@ -358,9 +446,39 @@ def closure_fp(mod, adj, tree):
     return h.hexdigest()[:16]
 
 
-def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
-    # v2: statement_scan returns (driver names, exclusions); exclusions are
-    # recorded additively in the JSON record (gate decisions untouched).
+# ---- v7 shared faces: name selection, coqc execution, product accounting ---
+# (batch mode and solo mode share these literally, so a batch judgment is the
+#  same judgment a solo run would have minted -- the born-clean ledger stays
+#  per-module and mode-independent.)
+
+# v7: conservative superset of a module's top-level definition names (any
+# declaration-keyword occurrence, scope-agnostic on purpose -- feeds ONLY the
+# batch collision guard, never the driver list).
+_DECL_NAME_RE = re.compile(
+    r"^\s*(?:Theorem|Lemma|Corollary|Proposition|Example|Definition|Fixpoint|"
+    r"Function|Instance|Record|Inductive|CoInductive|Class|Scheme|Let)\s+"
+    r"([^\W\d][\w']*)", re.M)
+
+
+def _name_surface(mod, tree):
+    """v7: conservative superset of mod's definition names (scope-agnostic).
+    Unreadable source -> empty set (guard information absent; such a module
+    fails its own scan later anyway and never reaches a batch)."""
+    try:
+        src = strip_comments(
+            (tree / (mod + ".v")).read_bytes().decode("utf-8-sig",
+                                                      errors="replace"))
+        return set(_DECL_NAME_RE.findall(src))
+    except Exception:
+        return set()
+
+
+def extraction_names(mod, tree):
+    """v7: THE one name list feeding both solo and merged-batch drivers.
+    statement_scan (v2) + the v5 A-rule program-constant filter, moved here
+    verbatim from run_module.  Identical per-module lists in both modes are
+    the magic-count-equivalence precondition: same requested names -> same
+    extraction -> same per-module judgment."""
     names, exclusions = statement_scan(tree / (mod + ".v"))
     # v5 six-clause A-rule (user order 20261221): Separate Extraction
     # extracts PROGRAMS; proof constants (Theorem/Lemma/Corollary/
@@ -388,25 +506,16 @@ def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
             names = _kept
     except Exception:
         pass  # filter is best-effort; unfiltered list keeps legacy behavior
-    rec = {"names_total": len(names), "magic_ml": None, "magic_mli": None,
-           "missing_candidates": [], "driver_rc": None, "secs": None, "note": "",
-           "exclusions": exclusions, "ml_bytes": None}
-    if not names:
-        rec["note"] = "no top-level informative statements -- skipped"
-        return rec
-    if timeout is None:
-        # v3 WF-C: tiered budget by names_total (None = caller gave no
-        # explicit --timeout).  <=50 names keep the historical 240s; larger
-        # drivers get 600s (240s tree-killed LW3FamScale).  An explicit
-        # --timeout is honored verbatim (backward compatible).
-        timeout = 240 if len(names) <= 50 else 600
-    rec["timeout_eff"] = timeout  # v3: additive audit field
-    driver = workdir / ("_gate7_%s_driver.v" % mod)
-    driver.write_text(
-        "From Stdlib Require Import Extraction.\n"
-        "Require Import %s.\n"
-        "Separate Extraction %s.\n" % (mod, " ".join(names)),
-        encoding="utf-8")
+    return names, exclusions
+
+
+def _coqc_run(driver, workdir, tree, coqc, timeout, run_id, tag):
+    """v7: the ONE coqc execution face for every driver (solo and batch), so
+    the cap mechanism is literally shared code.  Timeout semantics untouched:
+    an explicit --timeout is honored verbatim (CI 1800s cap); None keeps the
+    v3 tiered budget by the driver's own names_total.  The v6 F2 cap-burn
+    side channel fires identically (tag = solo module name or batch tag).
+    Returns (rc, secs, tail, t0, t1)."""
     t0 = time.time()
     p = subprocess.Popen([coqc, "-native-compiler", "no", "-q", "-Q", str(tree), "",
                               driver.name],
@@ -429,15 +538,14 @@ def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
         except subprocess.TimeoutExpired:
             out, err = "", ""
         rc, tail = -9, "TIMEOUT after %ss (tree-killed pid %d)" % (timeout, p.pid)
-    rec["driver_rc"] = rc
-    rec["secs"] = round(time.time() - t0, 1)
+    secs = round(time.time() - t0, 1)
     # v6 F2 cap-burn side channel (SETCI-LHFRUIT-001 T1, 20261221): one jsonl
     # line per driver run that burned its budget cap -- rc<0 (timeout
-    # tree-kill / crash) or secs >= 0.8 * the module's EFFECTIVE timeout
-    # (tiered value above).  Triage consumption only: exit codes and gate
-    # decisions are NOT touched here (cap burn feeds triage, it never
-    # red-screens the lane).  Handle is opened/closed per event.
-    if rc < 0 or rec["secs"] >= 0.8 * timeout:
+    # tree-kill / crash) or secs >= 0.8 * the driver's EFFECTIVE timeout.
+    # Triage consumption only: exit codes and gate decisions are NOT touched
+    # here (cap burn feeds triage, it never red-screens the lane).  Handle is
+    # opened/closed per event.
+    if rc < 0 or secs >= 0.8 * timeout:
         try:
             _cap_dir = Path("extraction/rounds")  # cwd-relative, same face as
             _cap_dir.mkdir(parents=True, exist_ok=True)  # CI extraction/rounds/
@@ -445,18 +553,29 @@ def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
                       newline="\n") as fh:
                 fh.write("\t".join([
                     time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                    run_id, mod, str(rc), str(rec["secs"])]) + "\n")
+                    run_id, tag, str(rc), str(secs)]) + "\n")
         except Exception as exc:  # side channel must never kill the lane
             print("GATE7-CAPBURN-WRITE-FAILED: %s: %s (driver rc/secs unchanged)"
                   % (exc.__class__.__name__, exc), file=sys.stderr)
+    return rc, secs, tail, t0, time.time()
+
+
+def account_from_products(mod, names, exclusions, workdir, driver_rc, secs,
+                          t0, t1, note=""):
+    """v7: post-driver per-module accounting, the exact run_module face
+    (ml_bytes, span stamps, Obj.magic counts + mangle presence on THIS
+    module's own .ml/.mli) -- batch and solo mint identical judged
+    quantities per module."""
     ml = workdir / (mod + ".ml")
     mli = workdir / (mod + ".mli")
-    rec["ml_bytes"] = ml.stat().st_size if ml.exists() else 0  # v5 E-1 tier measure
+    rec = {"names_total": len(names), "magic_ml": None, "magic_mli": None,
+           "missing_candidates": [], "driver_rc": driver_rc, "secs": secs,
+           "note": note, "exclusions": exclusions,
+           "ml_bytes": ml.stat().st_size if ml.exists() else 0}
     rec["span_t0"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0))
-    rec["span_t1"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")  # v5 E-6 span ledger
-    if rc != 0:
-        rec["note"] = "driver failed: " + " ".join(tail.split())[-200:]
-        return rec
+    rec["span_t1"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t1))  # v5 E-6 span ledger
+    if driver_rc != 0:
+        return rec  # failure note already set by the caller; nothing counted
     if not ml.exists():
         rec["note"] = "no .ml produced (extraction silently skipped?)"
         return rec
@@ -470,6 +589,68 @@ def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
         if not any(c in blob for c in mangle_candidates(nm)):
             missing.append(nm)
     rec["missing_candidates"] = missing
+    return rec
+
+
+def run_batch(batch, tree, workdir, coqc, timeout, run_id, tag):
+    """v7 Tier-REDEXTRACT batching: ONE merged driver for up to BATCH_SIZE
+    real-extraction modules.  `batch` is [(mod, names), ...].  The
+    single-command rule (top of this docstring) is kept: all member Requires
+    first, then ONE Separate Extraction listing every member's names --
+    multi-command drivers would silently keep only the last command's files.
+    Separate Extraction writes module-named files, so per-module products
+    land as workdir/<mod>.{ml,mli} exactly like solo drivers.
+    Returns (rc, secs, tail, t0, t1, timeout_eff)."""
+    reqs, names_all = [], []
+    for mod, names in batch:
+        reqs.append("Require Import %s." % mod)
+        names_all.extend(names)
+    driver = workdir / ("_gate7_%s_driver.v" % tag)
+    driver.write_text(
+        "From Stdlib Require Import Extraction.\n"
+        + "\n".join(reqs) + "\n"
+        + "Separate Extraction %s.\n" % " ".join(names_all),
+        encoding="utf-8")
+    if timeout is None:
+        # v3 WF-C tiering, same rule applied to the driver actually run (the
+        # merged driver's names_total is the batch sum).  An explicit
+        # --timeout (CI 1800s cap) is honored verbatim.
+        timeout = 240 if len(names_all) <= 50 else 600
+    rc, secs, tail, t0, t1 = _coqc_run(driver, workdir, tree, coqc, timeout,
+                                       run_id, tag)
+    return rc, secs, tail, t0, t1, timeout
+
+
+def run_module(mod, tree, workdir, coqc, timeout, run_id=""):
+    # v2: statement_scan returns (driver names, exclusions); exclusions are
+    # recorded additively in the JSON record (gate decisions untouched).
+    # v7: scan + the v5 A-rule moved verbatim into extraction_names -- the
+    # ONE shared name list for solo AND merged-batch drivers (identical
+    # per-module lists are the magic-count-equivalence precondition).
+    names, exclusions = extraction_names(mod, tree)
+    if not names:
+        return {"names_total": 0, "magic_ml": None, "magic_mli": None,
+                "missing_candidates": [], "driver_rc": None, "secs": None,
+                "note": "no top-level informative statements -- skipped",
+                "exclusions": exclusions, "ml_bytes": None}
+    if timeout is None:
+        # v3 WF-C: tiered budget by names_total (None = caller gave no
+        # explicit --timeout).  <=50 names keep the historical 240s; larger
+        # drivers get 600s (240s tree-killed LW3FamScale).  An explicit
+        # --timeout is honored verbatim (backward compatible).
+        timeout = 240 if len(names) <= 50 else 600
+    driver = workdir / ("_gate7_%s_driver.v" % mod)
+    driver.write_text(
+        "From Stdlib Require Import Extraction.\n"
+        "Require Import %s.\n"
+        "Separate Extraction %s.\n" % (mod, " ".join(names)),
+        encoding="utf-8")
+    rc, secs, tail, t0, t1 = _coqc_run(driver, workdir, tree, coqc, timeout,
+                                       run_id, mod)  # v7: one shared exec face
+    note = "" if rc == 0 else "driver failed: " + " ".join(tail.split())[-200:]
+    rec = account_from_products(mod, names, exclusions, workdir, rc, secs,
+                                t0, t1, note=note)
+    rec["timeout_eff"] = timeout  # v3: additive audit field
     return rec
 
 
@@ -512,16 +693,35 @@ def main():
     for old in workdir.glob("*.mli"):
         old.unlink()
 
-    # v4: baseline loaded BEFORE the loop so both gate and census modes can
-    # skip fingerprint hits; adjacency from coqdep (same resolution the
-    # driver compile performs).
+    # ---- v7 E-6 stage spans: baseline_load / fp_scan / skip_scan / --------
+    # extract_batches / audit / ledger_write.  One completed span per stage,
+    # appended at stage close to extraction/rounds/spans-gate7.jsonl
+    # (fields exactly phase/start/end/dur_s/detail; record-only).
+
+    results = {}
+    run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())  # v6 F2 cap-burn run tag
+
+    # E-6 baseline_load (v4: loaded BEFORE the loop so both gate and census
+    # modes can skip fingerprint hits)
+    _t0 = time.time()
     base = {}
     if args.baseline and Path(args.baseline).is_file():
         base = json.loads(Path(args.baseline).read_text(encoding="utf-8")).get("modules", {})
+    span_write("baseline_load", _t0, time.time(),
+               "run=%s baseline=%s entries=%d"
+               % (run_id, args.baseline or "-", len(base)))
+
+    # E-6 fp_scan (v4 coqdep whole-tree adjacency: the same loadpath
+    # resolution the driver compile performs)
+    _t0 = time.time()
     adj, coqdep_clean = dep_adj_coqdep(tree, modules, args.coqc)
     if not coqdep_clean:
         print("GATE7-V4: coqdep resolution warnings -> fingerprint skip "
               "DISABLED this round (conservative full re-extraction)")
+    span_write("fp_scan", _t0, time.time(),
+               "run=%s coqdep_clean=%s order=%d"
+               % (run_id, coqdep_clean, len(modules)))
+
     fp_cache = {}
     skip_hits, cold_mods, backfill_needed = [], [], []
     xdir = Path(args.extraction_dir) if args.extraction_dir else None
@@ -529,8 +729,14 @@ def main():
         (xdir / "modules").mkdir(parents=True, exist_ok=True)
         (xdir / "rounds").mkdir(parents=True, exist_ok=True)
 
-    results = {}
-    run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())  # v6 F2 cap-burn run tag
+    N = len(modules)
+    # ---- E-6 skip_scan: the v4/v5 tier decision for the WHOLE order before
+    # any extraction.  Judgments are identical to the v6 interleaved pass:
+    # fp, tier eligibility and baseline match are deterministic reads with no
+    # cross-module coupling, so deciding first and extracting after cannot
+    # change any skip/cold classification.
+    _t0 = time.time()
+    work = []  # [(i, mod, fp)] the round's real-extraction items
     for i, mod in enumerate(modules, 1):
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
@@ -567,25 +773,25 @@ def main():
             skip_hits.append(mod)
             if xdir and not (xdir / "modules" / (mod + ".ml")).exists():
                 backfill_needed.append(mod)
-            print("GATE7 [%d/%d] %s SKIP closure-fp=%s" % (i, len(modules), mod, fp))
+            print("GATE7 [%d/%d] %s SKIP closure-fp=%s" % (i, N, mod, fp))
             print("GATE7 [%d/%d] %s secs=%s rc=%s"  # v6 F3 progress marker
-                  % (i, len(modules), mod, rec["secs"], rec["driver_rc"]))
+                  % (i, N, mod, rec["secs"], rec["driver_rc"]))
             continue
-        try:
-            rec = run_module(mod, tree, workdir, args.coqc, args.timeout, run_id=run_id)
-        except Exception as exc:
-            # One crashed module (external termination, spawn failure, odd
-            # decode) must not kill the whole gate: record it as a
-            # driver_failed entry and keep scanning the remaining modules.
-            print("GATE7 [%d/%d] %s DRIVER-CRASH %s: %s"
-                  % (i, len(modules), mod, exc.__class__.__name__,
-                     str(exc)[:120]))
-            rec = {"names_total": None, "magic_ml": None, "magic_mli": None,
-                   "missing_candidates": [], "driver_rc": -99, "secs": None,
-                   "note": "DRIVER-CRASH (caught; run continues)",
-                   "exclusions": []}
-        rec["closure_fp"] = fp  # v4: minted in the same furnace as the judgment
-        cold_mods.append(mod)
+        work.append((i, mod, fp))
+    span_write("skip_scan", _t0, time.time(),
+               "run=%s scanned=%d skip_hits=%d real_extract=%d"
+               % (run_id, len(results) + len(work), len(skip_hits), len(work)))
+
+    # ---- E-6 extract_batches: Tier-REDEXTRACT real-extraction batching ---
+    # (v7: BATCH_SIZE=10 real-extraction items per merged driver; collision-
+    #  free ambient scope per batch; fail-isolation fallback per item.)
+    _t0 = time.time()
+    n_batches = n_batch_ok = n_fallback_items = 0
+    batch_items = []       # [(i, mod, fp, names, exclusions)] current batch
+    pending_surf = set()   # union of member _name_surface (collision guard)
+    pending_ext = set()    # union of member extraction lists
+
+    def archive_product(mod):
         if xdir:
             ml = workdir / (mod + ".ml")
             mli = workdir / (mod + ".mli")
@@ -593,22 +799,125 @@ def main():
                 (xdir / "modules" / (mod + ".ml")).write_bytes(ml.read_bytes())
             if mli.exists():
                 (xdir / "modules" / (mod + ".mli")).write_bytes(mli.read_bytes())
-        results[mod] = rec
-        # v4.1 (G7FP-20261219 final verification): single pass.  The legacy
-        # second extraction loop below this line re-ran EVERY module and
-        # overwrote results[mod] with a fresh record that carries no
-        # closure_fp -- that clobbered the minted fingerprint ledger (every
-        # baseline_fp landed as null, so no module could ever skip) and
-        # doubled the extraction cost of every round.  The loop is removed;
-        # the per-module census line (unchanged v1 format) is printed here in
-        # the one remaining pass.
+
+    def print_module_lines(i, mod, rec):
+        # v4.1 single-pass per-module census line (unchanged v1 format --
+        # .github/scripts/preflight_set.py parses exactly this face), plus
+        # the v6 F3 progress marker.
         print("GATE7 [%d/%d] %s names=%s rc=%s magic=%s/%s missing=%d %s"
-              % (i, len(modules), mod, rec["names_total"], rec["driver_rc"],
+              % (i, N, mod, rec["names_total"], rec["driver_rc"],
                  rec["magic_ml"], rec["magic_mli"], len(rec["missing_candidates"]),
                  rec["note"][:80]))
         print("GATE7 [%d/%d] %s secs=%s rc=%s"  # v6 F3 progress marker
-              % (i, len(modules), mod, rec["secs"], rec["driver_rc"]))
+              % (i, N, mod, rec["secs"], rec["driver_rc"]))
 
+    def flush_batch():
+        nonlocal n_batches, n_batch_ok, n_fallback_items, batch_items
+        if not batch_items:
+            return
+        n_batches += 1
+        tag = "batch%03d" % n_batches
+        members = [(m, nm) for _, m, _f, nm, _ex in batch_items]
+        print("GATE7-BATCH [%s] merged driver (%d module(s)): %s"
+              % (tag, len(members), "+".join(m for m, _ in members)[:200]))
+        try:
+            rc, secs, tail, bt0, bt1, teff = run_batch(
+                members, tree, workdir, args.coqc, args.timeout, run_id, tag)
+        except Exception as exc:
+            # Spawn failure / odd decode on the merged driver: the same
+            # fail-isolation contract as a coqc rc!=0.
+            rc = -99
+            secs = teff = None
+            tail = "%s: %s" % (exc.__class__.__name__, str(exc)[:120])
+            bt0 = bt1 = time.time()
+        if rc == 0:
+            n_batch_ok += 1
+            for i, mod, fp, names, exclusions in batch_items:
+                rec = account_from_products(mod, names, exclusions, workdir,
+                                            rc, secs, bt0, bt1)
+                rec["timeout_eff"] = teff          # v3 additive audit field
+                rec["batch"] = tag                 # v7 additive: merged mint
+                rec["closure_fp"] = fp  # v4: minted in the same furnace as the judgment
+                cold_mods.append(mod)
+                archive_product(mod)
+                results[mod] = rec
+                print_module_lines(i, mod, rec)
+        else:
+            # Fail-isolation (two phases retained): the batch is ONLY a
+            # throughput device -- every member is re-extracted by the proven
+            # solo path.  Stale-product guard first: a failed merged driver
+            # may have left partial files; a solo run must account ONLY its
+            # own fresh product.
+            n_fallback_items += len(batch_items)
+            print("GATE7-BATCH [%s] FAILED rc=%s %s -> per-item fallback (%d)"
+                  % (tag, rc, " ".join((tail or "").split())[-160:],
+                     len(batch_items)))
+            for i, mod, fp, _names, _ex in batch_items:
+                for stale in (workdir / (mod + ".ml"), workdir / (mod + ".mli")):
+                    if stale.exists():
+                        stale.unlink()
+                try:
+                    rec = run_module(mod, tree, workdir, args.coqc,
+                                     args.timeout, run_id=run_id)
+                except Exception as exc:
+                    # One crashed module (external termination, spawn
+                    # failure, odd decode) must not kill the whole gate:
+                    # record it as a driver_failed entry and keep going.
+                    print("GATE7 [%d/%d] %s DRIVER-CRASH %s: %s"
+                          % (i, N, mod, exc.__class__.__name__,
+                             str(exc)[:120]))
+                    rec = {"names_total": None, "magic_ml": None, "magic_mli": None,
+                           "missing_candidates": [], "driver_rc": -99, "secs": None,
+                           "note": "DRIVER-CRASH (caught; run continues)",
+                           "exclusions": []}
+                rec["closure_fp"] = fp  # v4: minted in the same furnace as the judgment
+                rec["batch"] = tag + "-fallback"   # v7 additive provenance
+                cold_mods.append(mod)
+                archive_product(mod)
+                results[mod] = rec
+                print_module_lines(i, mod, rec)
+        batch_items = []
+
+    for i, mod, fp in work:
+        names, exclusions = extraction_names(mod, tree)
+        if not names:
+            rec = {"names_total": 0, "magic_ml": None, "magic_mli": None,
+                   "missing_candidates": [], "driver_rc": None, "secs": None,
+                   "note": "no top-level informative statements -- skipped",
+                   "exclusions": exclusions, "ml_bytes": None}
+            rec["closure_fp"] = fp  # v4: minted in the same furnace as the judgment
+            cold_mods.append(mod)
+            archive_product(mod)
+            results[mod] = rec
+            print_module_lines(i, mod, rec)
+            continue
+        # v7 scope-collision guard: a bare extraction name resolves against
+        # the ambient scope of ALL the batch's Requires.  If this module
+        # shares a top-level definition name (any declaration kind, via the
+        # conservative _name_surface) with a member already batched, the
+        # later import would shadow the earlier one and the merged driver
+        # could extract a different definition than a solo driver would.
+        # Such a module flushes the current batch and opens the next: every
+        # formed batch keeps a collision-free ambient scope, so per-module
+        # name resolution is identical to solo mode.
+        surf = _name_surface(mod, tree)
+        ext = set(names)
+        if batch_items and ((ext & pending_surf) or (pending_ext & surf)):
+            flush_batch()
+            pending_surf, pending_ext = set(), set()
+        batch_items.append((i, mod, fp, names, exclusions))
+        pending_surf |= surf
+        pending_ext |= ext
+        if len(batch_items) >= BATCH_SIZE:
+            flush_batch()
+            pending_surf, pending_ext = set(), set()
+    flush_batch()
+    span_write("extract_batches", _t0, time.time(),
+               "run=%s real_extract=%d batches=%d batch_ok=%d fallback_items=%d"
+               % (run_id, len(work), n_batches, n_batch_ok, n_fallback_items))
+
+    # ---- E-6 audit: totals + the baseline regression judgment (unchanged) --
+    _t0 = time.time()
     tot_magic = sum((r["magic_ml"] or 0) + (r["magic_mli"] or 0) for r in results.values())
     tot_missing = sum(len(r["missing_candidates"]) for r in results.values())
     failed = sorted(m for m, r in results.items() if r["driver_rc"] not in (0, None))
@@ -646,6 +955,15 @@ def main():
     else:
         print("GATE7-CENSUS: modules=%d magic_total=%d missing_candidates=%d driver_failed=%s"
               % (len(results), tot_magic, tot_missing, ",".join(failed) or "-"))
+    span_write("audit", _t0, time.time(),
+               "run=%s modules=%d magic_total=%d missing=%d driver_failed=%d "
+               "gate=%s red=%s"
+               % (run_id, len(results), tot_magic, tot_missing, len(failed),
+                  "on" if args.gate else "off", "1" if rc == 1 else "0"))
+
+    # ---- E-6 ledger_write: gate7 json / baseline promotion / round record --
+    _t0 = time.time()
+    baseline_written = False
 
     if args.json_out:
         Path(args.json_out).write_text(
@@ -673,6 +991,7 @@ def main():
                 json.dumps({"modules": modules_out, "gate_ver": GATE_VER},
                            ensure_ascii=False, indent=1),
                 encoding="utf-8")
+            baseline_written = True
             print("GATE7-BASELINE-WRITTEN: %s (gate_ver=%s, skip_hits=%d/%d)"
                   % (args.baseline_out, GATE_VER, len(skip_hits), len(results)))
     if xdir:
@@ -681,11 +1000,18 @@ def main():
                      "skip_hits": len(skip_hits), "cold": len(cold_mods),
                      "skip_modules": skip_hits, "cold_modules": cold_mods,
                      "backfill_needed": backfill_needed,
+                     # v7 additive: Tier-REDEXTRACT batch faces
+                     "batches": n_batches, "batch_ok": n_batch_ok,
+                     "fallback_items": n_fallback_items,
                      "ts": time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}
         (xdir / "rounds" / ("gate7-" + round_rec["ts"] + ".json")).write_text(
             json.dumps(round_rec, ensure_ascii=False, indent=1), encoding="utf-8")
         print("GATE7-ARCHIVE: %s/modules +%d products, skip=%d cold=%d"
               % (str(xdir), len(cold_mods), len(skip_hits), len(cold_mods)))
+    span_write("ledger_write", _t0, time.time(),
+               "run=%s json_out=%s baseline_out=%s baseline_written=%s archive=%s"
+               % (run_id, bool(args.json_out), args.baseline_out or "-",
+                  baseline_written, bool(xdir)))
     return rc
 
 

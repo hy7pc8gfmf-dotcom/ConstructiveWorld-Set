@@ -163,6 +163,31 @@ if [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then
   fi
 fi
 
+# ---- 20261229 build-skip batch precompute (~40min process-tax seat) -----------
+# One python pass (scripts/build_skip_precompute.py) computes every order.txt
+# module's SKIP verdict with the exact judgment semantics of the loop below --
+# order parsing, coqdep graph, vo_md5/closure fingerprint, sidecar token reads,
+# legacy load probe; the .py header carries the line-by-line mirror map. The
+# loop then sends SKIP-class items through a lightweight log+counter branch
+# (no per-item spawned judgment) and leaves every TODO item on the untouched
+# original body below, which re-derives its verdict with the true mid-loop .vo
+# state exactly as this script did pre-patch (including vo_md5 memo invalidation
+# at the `unset VOMD5` on compile and the byte-identical-recompile corner).
+# CACHE-BUILD-SUMMARY / CACHE-BUILD-DEPCHECK branches and counters unchanged.
+# Degradation contract mirrors the DEP-PRECHECK fail-loud above: if the
+# precompute cannot run, refuse (never fall back to own-digest-only judgment).
+declare -A SKIPVERDICT=()
+if command -v python >/dev/null 2>&1 && COQDEP="$COQDEP" python scripts/build_skip_precompute.py; then
+  while read -r _bsf _bswhy || [ -n "$_bsf" ]; do
+    [ -n "$_bsf" ] || continue
+    SKIPVERDICT["${_bsf%.v}"]="$_bswhy"
+  done < _build_skip.txt
+else
+  echo "BUILD-FAIL: SKIP-PRECOMPUTE failed -- refusing a degraded per-item run (python output above)"
+  echo "CACHE-BUILD-SUMMARY compiled=0 skipped=0 fail=1"
+  exit 1
+fi
+
 while IFS= read -r line || [ -n "$line" ]; do
   f="${line%%\#*}"          # strip trailing #R-anchor
   f="${f%$'\r'}"            # CRLF-safe
@@ -176,6 +201,19 @@ while IFS= read -r line || [ -n "$line" ]; do
   v="$LIVE/$m.vo"
   log="$LIVE/_$m.build.log"
   sc="$LIVE/_$m.vobuild.md5"
+  # 20261229 batch-precomputed SKIP: lightweight branch (log + counter, zero
+  # spawned judgment commands). The verdict was derived with the same semantics
+  # as the full block below; TODO items still traverse that block untouched.
+  # legacy-sidecar load-validated items: the sidecar migration write happened in
+  # the precompute pass; vld counts here exactly where the block below counted it.
+  if [ -n "${SKIPVERDICT[$m]:-}" ]; then
+    echo "$f SKIP(${SKIPVERDICT[$m]})"
+    case "${SKIPVERDICT[$m]}" in
+      "legacy-sidecar load-validated") vld=$((vld+1)) ;;
+    esac
+    s=$((s+1))
+    continue
+  fi
   # 20261030 digest sidecar guard (run 67 lesson): a seeded .vo from an older
   # generation of the same-named .v shadows the checkout -- seed cp refreshes
   # mtimes, so "vo newer than v" alone is unsound for relanded pieces. Skip

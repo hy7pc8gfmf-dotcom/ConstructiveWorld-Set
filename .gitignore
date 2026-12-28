@@ -11,3 +11,10 @@
 .nra.cache
 *.vobuild.md5
 extraction/
+
+ConstructiveWorld_Live/_build_logs/
+ConstructiveWorld_Live/_chk_lanes/
+ConstructiveWorld_Live/_*.build.log
+ConstructiveWorld_Live/_coqchk_reverify.txt
+scripts/order.txt.R0-*
+ConstructiveWorld_Live/_lcmfix_*.log

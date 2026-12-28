@@ -16,6 +16,11 @@ on:
         # without explicit inputs). Set macos_only=true explicitly to opt in.
         default: true
         type: boolean
+      anchor_mode:
+        description: "ANCH-INHERIT-001: coqchk ANCHOR furnace (full-tree, ledger re-seed) vs incremental dual-channel (reverify changed/new/consumer-closure/canary only; missing ledger auto-falls back to full tree)"
+        required: false
+        default: false
+        type: boolean
     # Called by set-ci-main.yml (push main + workflow_dispatch) and
     # set-ci-pr.yml (pull_request). workflow_call-only workflows do
     # not appear in the Actions tab, which is what keeps the main-tree
@@ -36,6 +41,12 @@ jobs:
     # 20261104: Set had no wall (Main has 960) - run #176 ground 5h in a gate7
     # pipe deadlock with zero ceiling. 720min >= cold build + gate7 worst case.
     timeout-minutes: 720
+    env:
+      # ANCH-INHERIT-001 (20261229): anchor_mode dispatch input -> COQCHK_ANCHOR.
+      # "true" = anchor furnace (full-tree coqchk, ledger re-seed); anything else =
+      # incremental dual-channel (scripts/coqchk_incremental.py decides; missing
+      # ledger auto-falls back to full tree = fail-safe, never an under-check).
+      COQCHK_ANCHOR: ${{ inputs.anchor_mode == true }}
     steps:
       # Ref quiescence + source fetch (20261206 channel hardening).  The API
       # face can serve 200/OK garbage through poisoned resolve pins, which
@@ -437,6 +448,36 @@ jobs:
             exit 1
           fi
 
+      # 【ANCH-INHERIT-001 C-1 20261229】coqchk 双通道模式判定（coqchk 步前防呆）：
+      #   COQCHK_ANCHOR=true（dispatch anchor_mode）→ 锚炉全树（COQCHK_MODULES_FILE 不设=缺省行为字节不变）；
+      #   否则跑 scripts/coqchk_incremental.py 决策引擎读 verdict 账 diff：
+      #     mode=incremental → GITHUB_ENV 注入 COQCHK_MODULES_FILE=重验清单（变动∪新∪消费闭包∪金丝雀）；
+      #     mode=anchor（账缺失/损坏/形状非法/gate_ver 异代/输入不完备）→ 全树回退=防呆（只收紧不放松）；
+      #   决策行 `COQCHK-INCR-DECISION reverify=N inherited=M total=T mode=…` 落运行日志（P-2 验收 grep 面）；
+      #   决策引擎本身崩溃=非零退出=本步红（fail-loud，禁静默降级）。
+      - name: coqchk mode decision (anchor explicit / incremental ledger / fallback-to-full-tree)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          if [ "${COQCHK_ANCHOR:-false}" = "true" ]; then
+            echo "COQCHK-MODE: anchor furnace (dispatch anchor_mode=true) - full-tree certification, ledger re-seeded after pass"
+          else
+            out="$(python scripts/coqchk_incremental.py \
+              --tree ConstructiveWorld_Live \
+              --order ConstructiveWorld_Live/order.txt \
+              --ledger extraction/coqchk/verdict_ledger.json \
+              --out ConstructiveWorld_Live/_coqchk_reverify.txt)"
+            echo "$out"
+            case "$out" in
+              *mode=incremental*)
+                echo "COQCHK-MODE: incremental dual-channel (reverify list -> COQCHK_MODULES_FILE)"
+                echo "COQCHK_MODULES_FILE=ConstructiveWorld_Live/_coqchk_reverify.txt" >> "$GITHUB_ENV" ;;
+              *mode=anchor*)
+                echo "COQCHK-MODE: honest full-tree fallback (ledger absent/corrupt/incomplete inputs) - 防呆" ;;
+              *)
+                echo "COQCHK-DECISION-GARBLED: no mode= token in decision line - fail-loud"; exit 1 ;;
+            esac
+          fi
+
       # coqchk 认证：单 Live 树共享闭包单趟 -o（scripts/ci_coqchk_live.sh 自足实现，
       # 判据=EXIT=0 且 "Modules were successfully checked" → COQCHK_ALL_PASS，
       # 日志落 ConstructiveWorld_Live/_chk_all.log），温控包裹照旧。
@@ -462,6 +503,9 @@ jobs:
           # 实证同族）——旧版共享单树 + 数百 -admit 双雷齐爆，新版已双除（私有拷贝破共享；-admit 全面退役，每道真实
           # 闭包核验自身目标集）。SET_CHK_JOBS=10 用户令（Main CHK_JOBS=12 − 2）。本地实证：PCHK_PACK_ONLY 干验
           # rc=0，10 道 88/89 均衡装箱，argv 峰值 1731 字符（32K 墙余量 19 倍）。回退=换回 ci_coqchk_live.sh 一行。
+          # 【ANCH-INHERIT-001 C-1 20261229】COQCHK_MODULES_FILE 若经 GITHUB_ENV 注入（模式判定步 mode=incremental），
+          # 脚本各道只分发重验集（变动∪新∪消费闭包∪金丝雀），道全过后原子合并 verdict 账并打
+          # COQCHK-INCREMENTAL reverify=N inherited=M 契约行；缺省（锚炉/账回退）全树行为不变。
           export SET_CHK_JOBS="10"
           pwsh -File D:/ComplexAnalysis/infra/thermal/cpu_guard_v3.ps1 -Command "bash scripts/ci_coqchk_live_parallel.sh" -LoadLimit 60 -CoolSec 5 -MaxWaitSec 14400 -TempLimit 98 -AllowG3 -GearForce 0
 
@@ -708,6 +752,7 @@ jobs:
           path: |
             ConstructiveWorld_Live/_chk_*.log
             ConstructiveWorld_Live/_*.build.log
+            ConstructiveWorld_Live/_coqchk_reverify.txt
             gate1_ci.json
             gate2_verdict.json
             gate4_report.json
@@ -715,6 +760,10 @@ jobs:
             gate6_report.json
             gate7_report.json
             harvest_ledger.log
+      # ANCH-INHERIT-001 (20261229): the coqchk verdict ledger rides the meta face for
+      # audit. It also lives inside the extraction/ tree, so the seed block
+      # (EXTRACTION-SEED) and the persist block (EXTRACTION-PERSIST) carry it across
+      # rounds automatically, and the gate7-extraction shards mirror it.
       - name: Upload vo harvest manifest + md5 sidecars (meta face, part 1)
         if: matrix.part == 1
         continue-on-error: true
@@ -728,6 +777,7 @@ jobs:
           path: |
             vo_harvest_manifest.json
             ConstructiveWorld_Live/*.vobuild.md5
+            extraction/coqchk/verdict_ledger.json
 
       - name: upload publish verdict (infra-class red when a shard upload ladder is exhausted; self-heal reruns this job alone)
         if: always()

@@ -16,6 +16,11 @@ on:
         required: false
         default: false
         type: boolean
+      anchor_mode:
+        description: "ANCH-INHERIT-001: coqchk ANCHOR furnace - full-tree certification (212min semantic-invariant), re-seeds the verdict ledger; default false = incremental dual-channel (20-40min, ledger-missing auto-falls back to full tree)"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   certification:
@@ -24,4 +29,5 @@ jobs:
     with:
       macos_only: ${{ inputs.macos_only == true }}
       skip_mac: ${{ inputs.macos_only != true }}
+      anchor_mode: ${{ inputs.anchor_mode == true }}
     secrets: inherit
