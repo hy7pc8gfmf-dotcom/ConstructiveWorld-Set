@@ -642,14 +642,14 @@ jobs:
       - name: Wait before shard attempt B (connectivity-window delay)
         if: steps.uca.outcome == 'failure' || steps.xca.outcome == 'failure'
         shell: C:/Progra~1/Git/bin/bash.exe {0}
-        run: sleep 120
+        run: sleep 600
 
       - name: Upload vo trust cache shard (attempt A)
         id: uca
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -661,8 +661,8 @@ jobs:
         if: steps.uca.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -678,8 +678,8 @@ jobs:
         if: steps.ucb.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -691,8 +691,8 @@ jobs:
         id: xca
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -704,8 +704,8 @@ jobs:
         if: steps.xca.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -717,8 +717,8 @@ jobs:
         if: steps.xcb.outcome == 'failure'
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -731,8 +731,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
         uses: actions/upload-artifact@v7
         with:
           name: tree-stats
@@ -742,8 +742,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
         with:
@@ -768,8 +768,8 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 150
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 20
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
         uses: actions/upload-artifact@v7
         with:
           name: vo-trust-cache-set-windows-meta
