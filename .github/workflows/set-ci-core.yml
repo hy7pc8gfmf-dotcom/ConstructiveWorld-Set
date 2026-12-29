@@ -169,7 +169,13 @@ jobs:
       # 红只增不减，禁降档）。
       # 【SINGLE-TREE 20261007 重排（#C-S00c）】--tree 收窄为 ConstructiveWorld_Live
       # 单树（vo 树已退役），词表/扫描单元/启发式口径零改动。
-      - name: gate4 comment guard (pre-build, exit1=red exit2=yellow artifact-only)
+      # 【SETCI-RSI-CIWATCHHEAL Rx-3】gate4 红改为标记不中止：rc=1 分支置 GATE4_RED=1
+      # 经 GITHUB_ENV 传递并留 GATE4-RED(marker) 炉志行，本步继续绿灯，后续
+      # gate6/seed/build 照跑——红因不再遮蔽上游（过去 gate4 红立即 exit 1，
+      # build 红因与证据面同炉全灭）。判定零弱化：作业尾终局判定步（见 gate2 步后）
+      # 读旗 exit 1，红炉最终仍红，只是中止点后移；UNEXPECTED-EXIT 分支保持
+      # exit 1 fail-loud 不动；GITHUB_ENV 缺席时 fail-open 只留 env-warn echo。
+      - name: gate4 comment guard (pre-build, red=marked-not-aborted, yellow artifact-only)
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}
         run: |
           set +e
@@ -179,8 +185,8 @@ jobs:
           rc=$?
           set -e
           if [ "$rc" -eq 1 ]; then
-            echo "GATE4-RED: comment-guard hard violations — see gate4_report.json artifact"
-            exit 1
+            echo "GATE4-RED(marker): comment-guard hard violations — see gate4_report.json artifact; marked, not aborted here (job tail restores the red)"
+            { [ -n "${GITHUB_ENV:-}" ] && echo "GATE4_RED=1" >> "$GITHUB_ENV"; } || echo "GATE4-RED-ENV-WARN: GITHUB_ENV unavailable — flag not propagated (fail-open)"
           elif [ "$rc" -eq 2 ]; then
             echo "GATE4-YELLOW: review-only findings — artifact-collected, not red"
             exit 0
@@ -601,6 +607,16 @@ jobs:
             || { echo "GATE-BANNER-FAIL: coqchk 代际非 9.3（COQLIB/COQCHK 钉代失守或形A脚本未入树，log 不可作公理判据）"; exit 1; }
           python scripts/gates/gate2_axioms_parser.py \
             ConstructiveWorld_Live/_chk_all.log --json gate2_verdict.json
+
+      # 【SETCI-RSI-CIWATCHHEAL Rx-3】作业尾终局判定：gate4 标记红（GATE4_RED=1）在此
+      # 恢复为炉级红——if:always() 保证前序步红也执行；旗=1 → exit 1 红出（判定零弱化，
+      # 仅中止点后移，build/证据面已同炉走完，分片 publish(if:always) 照常留证）。
+      - name: gate4 red final verdict (job tail, marked-not-aborted upstream)
+        if: always()
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          [ "${GATE4_RED:-0}" = "1" ] && { echo "GATE4-RED-FINAL: gate4 hard violations were marked upstream — verdict red, build artifacts preserved"; exit 1; } || true
+          echo "GATE4-FINAL: no gate4 red mark — verdict not gate4-red"
 
 
 

@@ -22,6 +22,21 @@
 #     .v AND own digest matches sidecar token 1 AND sidecar token 2 == closure digest
 #     (or sidecar is legacy one-token and the load probe passes). why strings and the
 #     STALE messages are byte-identical to the bash.
+#   * mtime-suspect demotion ....... (SETCI-RSI-CIWATCHHEAL Rx-2a) after the skip
+#     verdict above, one fail-safe guard re-checks the PRE-SEED SOURCE face (the dev
+#     tree the workflow seed step copies from; seed cp lines :235-236 of
+#     .github/workflows/set-ci-core.yml): if any direct dependency .vo is strictly
+#     newer than this module's own .vo IN THAT FACE, the skip verdict is demoted to
+#     TODO (counted todo_mtime_suspect) and the item re-runs the original loop body
+#     instead of the lightweight branch. Why: the seed cp refreshes sandbox mtimes
+#     (run-67 lesson: "seed cp refreshes mtimes") and destroys the source build
+#     order, while a sidecar
+#     re-stamped after the fact can certify a .vo whose binary linkage predates a
+#     newer-generation dependency .vo (mixed-generation pair); dep-newer-than-own in
+#     the source face is positive evidence of exactly that. Fail-safe direction only:
+#     the demotion can only move an item from SKIP to TODO (more real compiles, zero
+#     fewer checks); an absent or unreadable source face leaves every verdict
+#     identical to the three-condition form.
 #   * loop dynamics ................ :126 comment + :238 `unset VOMD5[$m]`: a
 #     dependency that truly compiles mid-loop changes its .vo before its dependents
 #     are judged ("deps are final when their dependents are processed"). A single
@@ -34,7 +49,9 @@
 #     inside the body. The propagation therefore only routes items between the
 #     lightweight branch and the original body; it never overrides the body.
 # Counting contract: skip items take the lightweight (log+counter) branch; every
-# TODO item runs the original compile path. CACHE-BUILD-SUMMARY / CACHE-BUILD-DEPCHECK
+# TODO item runs the original compile path. todo_mtime_suspect counts the Rx-2a
+# demotions; demoted items ride the original compile path like every other TODO.
+# CACHE-BUILD-SUMMARY / CACHE-BUILD-DEPCHECK
 # 口径 is decided by the bash loop exactly as before; this script only classifies.
 # Outputs (repo root): _build_skip.txt  "<entry.v> <why>"  (skip set, order order)
 #                      _build_todo.txt  "<entry.v>"         (compile set, order order)
@@ -55,6 +72,13 @@ LIVE = "ConstructiveWorld_Live"
 COQDEP_BATCH = 150  # :70 (20261203 ARG_MAX guard)
 SKIP_FILE = "_build_skip.txt"
 TODO_FILE = "_build_todo.txt"
+# Rx-2a fourth-check face: the pre-seed SOURCE tree (dev tree) the workflow seed
+# step copies from, in Windows-native form because this script runs under native
+# python. Never the sandbox copy: the seed cp refreshes those mtimes. Override with
+# SKIP_PRECOMPUTE_SOURCE_LIVE; a missing face leaves the fourth check inert.
+SOURCE_LIVE = os.environ.get(
+    "SKIP_PRECOMPUTE_SOURCE_LIVE",
+    "D:/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live")
 
 
 def md5_file(path):
@@ -179,6 +203,7 @@ class Judge:
     def __init__(self, deps_of):
         self.deps_of = deps_of
         self.vomd5 = {}
+        self.srcmt = {}  # Rx-2a: memoised SOURCE-face mtimes (None = absent)
 
     def vo_md5(self, m):
         if m not in self.vomd5:
@@ -191,6 +216,28 @@ class Judge:
         if acc == "":
             return "-"
         return hashlib.md5(acc.encode("utf-8")).hexdigest()
+
+    def src_mtime(self, m):
+        # Rx-2a fourth check: mtime of SOURCE_LIVE/<m>.vo, i.e. the pre-seed source
+        # face, never the sandbox copy (the seed cp refreshes those). None = the
+        # face or the file is absent: no evidence, and the check must not demote.
+        if m not in self.srcmt:
+            self.srcmt[m] = mtime_ns(os.path.join(SOURCE_LIVE, m + ".vo"))
+        return self.srcmt[m]
+
+    def mtime_suspect(self, m):
+        # true iff some direct dependency .vo is strictly newer than this module's
+        # own .vo in the SOURCE face (bash -nt semantics: equal is NOT newer).
+        # Demoting such skip candidates is the only effect; a False leaves the
+        # three-condition verdict untouched, so the skip set can only shrink.
+        own = self.src_mtime(m)
+        if own is None:
+            return False
+        for d in self.deps_of.get(m, ()):
+            dmt = self.src_mtime(d)
+            if dmt is not None and dmt > own:
+                return True
+        return False
 
     def probe_load_ok(self, m, coqc, env):
         # :142-149 -- verdict-only mirror; the sidecar writeback stays with the caller
@@ -278,7 +325,8 @@ def main():
     # time the dependent is judged, so the dependent is routed to the original body.
     skip_rows = []        # (entry, why) fast-path skip
     todo_rows = []        # entry, compile path
-    cnt = {"plain": 0, "stale_closure": 0, "stale_legacy": 0, "missing_v": 0}
+    cnt = {"plain": 0, "stale_closure": 0, "stale_legacy": 0, "missing_v": 0,
+           "mtime_suspect": 0}
     skip_direct = 0
     skip_legacy_probe = 0
     propagated = 0
@@ -339,6 +387,14 @@ def main():
             todo_set.add(m)
             propagated += 1
             cnt["stale_legacy" if sc_dep == "" else "stale_closure"] += 1
+        elif judge.mtime_suspect(m):
+            # Rx-2a demotion (fail-safe: only ever converts a would-be SKIP into a
+            # TODO; the verdicts above are untouched). The item re-runs the original
+            # loop body, which re-derives the verdict on the sandbox state exactly
+            # as pre-patch; todo_mtime_suspect counts the demotion.
+            todo_rows.append(f)
+            todo_set.add(m)
+            cnt["mtime_suspect"] += 1
         else:
             skip_rows.append((f, verdict[len("skip "):]))
             if verdict.startswith("skip legacy"):
@@ -366,10 +422,11 @@ def main():
     print("SKIP-PRECOMPUTE-DEP: graph_nodes=%d order_entries=%d" % (len(deps_of), len(entries)))
     print("SKIP-PRECOMPUTE: order=%d skip=%d todo=%d todo_plain=%d todo_stale_closure=%d "
           "todo_stale_legacy=%d missing_v=%d skip_direct=%d skip_legacy_probe=%d propagated=%d "
-          "legacy_sidecar_writeback=%d" % (
+          "legacy_sidecar_writeback=%d todo_mtime_suspect=%d" % (
               len(entries), len(skip_rows), len(todo_rows),
               cnt["plain"], cnt["stale_closure"], cnt["stale_legacy"], cnt["missing_v"],
-              skip_direct, skip_legacy_probe, propagated, legacy_writeback))
+              skip_direct, skip_legacy_probe, propagated, legacy_writeback,
+              cnt["mtime_suspect"]))
     return 0
 
 
