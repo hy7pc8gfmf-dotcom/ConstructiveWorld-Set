@@ -282,6 +282,34 @@ jobs:
             echo "SEED-ERA-GUARD: WARN $era_unk .vo unreadable by od — magic unverified, seeding kept (fail-open)"
           fi
           echo "seeded $(ls ConstructiveWorld_Live/*.vo 2>/dev/null | wc -l) .vo $(ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | wc -l) sidecars (mirror-deleted stale)"
+          # 【SETCI-RSI-FRZ-001·冻结提取面种子】gate7 fp-skip 读 extraction/rounds 前轮账；沙箱
+          # extraction/ 每 checkout 重置 → 冷面保守全量提取（数千件提取税）。冻结 zip
+          # （frozen-cache/ 随 checkout 在场·确定性封装·再生律 K-rhythm 单提交换代）=
+          # 跨机冷启动面：zip md5 对 FROZEN-MANIFEST 钉值验真后解冻 modules+rounds
+          # → gate7 fp-skip 大面积 SKIP。验真失败/解冻失败=不解冻（fail-safe 诚实冷提取，
+          # 禁半冻结态）；warm 面（modules 已数百件+）不消费。
+          FRZ_ZIP="frozen-cache/extraction_frozen.zip"
+          FRZ_PIND5="$(sed -n 's/^zip_md5: *//p' frozen-cache/FROZEN-MANIFEST.md 2>/dev/null | head -1)"
+          if [ -f "$FRZ_ZIP" ] && [ -n "$FRZ_PIND5" ]; then
+            FRZ_ACT="$(md5sum "$FRZ_ZIP" | cut -d' ' -f1)"
+            FRZ_COLD="$(ls extraction/modules/*.ml extraction/modules/*.mli 2>/dev/null | wc -l)"
+            if [ "$FRZ_ACT" = "$FRZ_PIND5" ]; then
+              if [ "$FRZ_COLD" -lt 100 ]; then
+                mkdir -p extraction
+                if python -I -c "import zipfile;zipfile.ZipFile(r'frozen-cache/extraction_frozen.zip').extractall(r'extraction/')"; then
+                  echo "FRZ-RESTORE: thawed $(find extraction -type f | wc -l) files into sandbox extraction/ (cold face; pin $FRZ_PIND5 verified)"
+                else
+                  echo "FRZ-RESTORE: unzip FAILED - honest cold extraction this round (fail-safe)"
+                fi
+              else
+                echo "FRZ-RESTORE: extraction face warm ($FRZ_COLD files) - zip not consumed"
+              fi
+            else
+              echo "FRZ-RESTORE: PIN-MISMATCH act=$FRZ_ACT pin=$FRZ_PIND5 - refusing to thaw (fail-safe)"
+            fi
+          else
+            echo "FRZ-RESTORE: zip or manifest absent - honest cold extraction (fail-open)"
+          fi
           # 【SETCI-RSI-SEEDX-001·Rx: RX-13·提取面种子】gate7 v4 fingerprint-skip 驱动读
           # extraction/rounds/ 前轮账判 SKIP，而 runner 沙箱每次 checkout 重置清零轮账
           # → 每炉保守全量提取（fp-skip 铸而不触发）。镜像语义（同上 .vo 播种形）：真缓存
