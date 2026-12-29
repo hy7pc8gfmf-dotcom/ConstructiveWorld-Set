@@ -2,7 +2,9 @@
 # SETCI-LHFRUIT-001 T2/F1 patch-spans-reader: spans Gantt overlap table.
 # In: spans.jsonl lines "TS\tEVENT\t[module]" (writer: set-ci-core.yml harvest
 # step) + rounds/gate7-*.json per-round summaries (writer: gate7
-# --extraction-dir). Out: ONE merged markdown Gantt table to STDOUT ONLY
+# --extraction-dir) + spans-gate7.jsonl JSON spans (v7 E-6 face, fields
+# phase/start/end/dur_s/detail; consumed only on explicit --spans).
+# Out: ONE merged markdown Gantt table to STDOUT ONLY
 # (zero disk writes, record-only, never gates): harvest-leg vs gate7-leg,
 # two UTC wall clocks side by side, overlap/clock-skew made visible so the
 # "2+3=8h" account reconciles. Absent inputs are loud but stay rc0.
@@ -32,9 +34,26 @@ def _fmt(t):
 
 
 def parse_lines(lines):
-    """Pair *-start/*-end keyed by event base + module; leftovers loud."""
+    """Pair *-start/*-end keyed by event base + module; leftovers loud.
+    v7: also accepts the gate7 E-6 JSON face (one COMPLETED span per line,
+    fields exactly phase/start/end/dur_s/detail -- writer: gate7_extract_run
+    span_write, extraction/rounds/spans-gate7.jsonl), rendered as its own leg
+    without touching the -start/-end pairing face."""
     rows, opens = [], {}
     for ln in lines:
+        if ln.lstrip().startswith("{"):
+            try:
+                r = json.loads(ln)
+                t0 = _ts(str(r["start"]))
+                t1 = _ts(str(r["end"])) if r.get("end") else None
+                dur = r.get("dur_s")
+                if dur is None and t1 is not None:
+                    dur = (t1 - t0).total_seconds()
+                rows.append(("gate7-span-leg", str(r["phase"]),
+                             str(r.get("detail") or "-"), t0, t1, dur))
+            except (ValueError, KeyError, TypeError) as e:
+                print("SPAN-SKIP: malformed json span %r (%s)" % (ln[:60], e))
+            continue
         f = ln.split()  # writer (yml echo) emits spaces; tabs accepted alike
         if not ln.strip():
             continue
