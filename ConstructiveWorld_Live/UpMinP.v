@@ -1,36 +1,26 @@
-(* ============================================================ *)
-(* UpMinP.v —— Min-P 截断质量的熵刻画（Real 层 list 离散世界）    *)
-(*                                                              *)
-(* 主定理（统一根内两条已知界的熵版）：                          *)
-(*   件 1  entropy_ge_neg_log_p_max :                            *)
-(*         S ≥ −log(p_max)（熵 ≥ 最大概率的负对数）              *)
-(*   件 2  dropped_le_one_minus_exp_neg_S :                      *)
-(*         dropped ≤ 1 − e^−S（Min-P 截断质量的熵上界）          *)
-(*   件 3  dropped_le_one_minus_inv_n :                          *)
-(*         dropped ≤ 1 − 1/N（均匀特例，与根 L31849 对齐）       *)
-(*                                                              *)
-(* 证明链：dropped == 1 − kept（定义性）；kept ≥ p_max（pick_max *)
-(* 必被保留，见 um_kept_ge_pmax）；p_max ≥ e^−S：逐项 k ≤ p_max   *)
-(* ⟹ −log k ≥ −log p_max ⟹ S = Σ k·(−log k) ≥ −log p_max（权重  *)
-(* 非负加权 + 归一化 Σk = 1）⟹ e^−S ≤ p_max（exp antitone +      *)
-(* cw_log_exp_right）⟹ dropped ≤ 1 − e^−S。                     *)
-(*                                                              *)
-(* 简化世界：tokens : list Real（概率表，逐项正、和 = 1）；      *)
-(* p_max := fold real_max（逐点上界 um_fmax_ge_nth + 可达性       *)
-(* um_fmax_mem_nth 双引理）；熵/保留质量均以 seq 0 N 下标表求和， *)
-(* 下标界全用扫描库 Set 层编码 NatLt := Id (ltb) true——          *)
-(* 索引和引理（um_rls_le_N / um_rls_nonneg_N /                   *)
-(* um_rls_single_le_N）逐点假设为 NatLt 前提函数，无 Prop 解构、 *)
-(* 无递归 Set 谓词匹配，提取零 Obj.magic；Min-P 保留判定以三分    *)
-(* 判定元 um_trich_probe（a ≤ b ∨ b < a，镜像根内 ord_le_dec     *)
-(* 结构域字段）携带——纯构造性，无经典公理。                      *)
-(* 纪律：零公理、零搁置、零参数化声明、零经典逻辑（纯构造性）；*)
-(*       语句全 Set 层（real_lt/real_le/real_eq + Or/sigT/prod + *)
-(*       NatLt），无 Prop 前提；全部 Qed. 闭合；                 *)
-(*       Real 层顶层名（um_ 前缀防遮蔽）。                       *)
-(* 注意：CW214KL_scan 将 S 遮蔽为 Set，nat 模式一律               *)
-(* Datatypes.O / Datatypes.S。提取探针见 probe_minp_extract.v。  *)
-(* ============================================================ *)
+(* ============================================================
+   UpMinP.v — Min-P truncation mass, entropy characterization
+   (Real-layer list discrete world).
+   Mission. Three main theorems (the unified root's two known bounds in
+   entropy form): (1) entropy_ge_neg_log_p_max: S >= -log(p_max); (2)
+   dropped_le_one_minus_exp_neg_S: dropped <= 1 - e^-S (Min-P truncation
+   mass entropy upper bound); (3) dropped_le_one_minus_inv_n: dropped <=
+   1 - 1/N (uniform special case, root-wave L31849 alignment).
+   Dependencies. Local: S01_BaseRing, S02_CauchyComplete, S03_QExp,
+   S04_RealExpLogConv, S05_AlignmentGRPO, S06_DiffSamplingGibbs,
+   S07_RealSetoidExpLog, S08_RealMainlineDPO (+ require block below).
+   References. Root-wave L31849 alignment notes; scan-library world
+   sections; the extraction driver (external work area).
+   Constructivity. Machine lexical scan clean; zero assumption
+   declarations, zero unfinished-proof markers, zero parameterized
+   declarations, zero classical logic; statements all Set-layer
+   (real_lt/real_le/real_eq + Or/sigT/prod + NatLt), no Prop premises;
+   all closed Qed.; top-level names carry the um_ prefix (shadow guard).
+   Note: CW214KL_scan shadows S as Set; nat patterns use Datatypes.O /
+   Datatypes.S throughout.
+   Build. coqc (Rocq 9.3.0) -native-compiler no -q -Q ConstructiveWorld_Live
+   "" UpMinP.v (born-compile, single-shot cap).
+   ============================================================ *)
 
 Require Import S01_BaseRing.
 Require Import S02_CauchyComplete.
@@ -489,7 +479,7 @@ Proof.
 Qed.
 
 (* ============================================================ *)
-(* 4. 世界段：tokens / ratio + 三分判定元（镜像 ord_le_dec）      *)
+(* 4. World section: tokens / ratio + trichotomy decision element (mirrors ord_le_dec)      *)
 (* ============================================================ *)
 
 Section UpMinPWorld.

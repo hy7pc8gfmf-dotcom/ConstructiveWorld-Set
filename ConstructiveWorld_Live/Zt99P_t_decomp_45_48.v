@@ -1,17 +1,23 @@
-(* Seat: s03-table-cast
-   Wave: zt99-v5flip-final-20261219
-   Criteria: SHARED-zt99-20261219.md section 2 row s03-table-cast (v5 canonical table cast face, Coq runbook)
-   Timestamp: 2026-12-19
-   Write-domain: work/zt99/scripts/ (statement face only; zero compile this wave per SHARED header "zero-compile wave")
-
-   v5 canonical table statement face (compile-pending; runbook in findings/s03-table-cast.md).
-   Zero axioms, zero Parameters, zero Hypotheses, zero Admitted. Computation theorems are
-   vm_compute-closed boolean faces; universal/enclosure faces are Prop-typed Definitions
-   cast as statement faces only, never asserted (SHARED section-9 maturity cap).
-   Compile runbook note: the wave glob keeps the hyphenated file name; the compile-authorized
-   wave must copy this file to an underscore name first (Coq module names reject '-',
-   the zt97 s01-band-coq tsk_0016 precedent) and compile under Rocq 9.3 / vo magic 60bc.
-*)
+(* Mission. Zt99P_t_decomp_45_48.v — v5 canonical table cast face: value pins of the
+   ZZ2020 published digits, the mu unconditional band, the 13dp tightened
+   band, the CHK7 tau cross anchor, floor pins, and the B1 discriminator
+   (seat s03-table-cast, zt99-v5flip-final wave, Coq runbook row
+   s03-table-cast).  Computation theorems are vm_compute-closed boolean
+   faces (compile-ready, born-verified); enclosure shapes are statement
+   faces only.
+   Dependencies. Stdlib ZArith only.
+   References. The zt99 shared runbook (external work-order area, dp rows
+   and band rows); the mu-gap verdict card (external cards area); zt96 T4
+   lock vector; zt98 claims c05-c10 shapes; re-derivation driver
+   s03-table-cast_verify.py V15 (external scripts area).
+   Constructivity. Machine lexical scan clean; zero assumption
+   declarations, zero unfinished-proof markers, zero parameterized
+   declarations; computation theorems vm_compute-closed boolean faces;
+   universal/enclosure faces are Prop-typed Definitions cast as statement
+   faces only, never asserted (maturity cap section 9 of the zt99 shared
+   runbook).
+   Build. coqc (Rocq 9.3.0) -native-compiler no -q -Q ConstructiveWorld_Live
+   "" Zt99P_t_decomp_45_48.v (born-compile, single-shot cap). *)
 
 From Stdlib Require Import ZArith.
 Open Scope Z_scope.
@@ -19,20 +25,20 @@ Open Scope Z_scope.
 (* ---- value pins (digit faces of the v5 canonical table) ---- *)
 
 (* ZZ2020 published 31 fractional digits as one integer 7 + dp1..dp31
-   (SHARED-zt99-20261219.md:11 dp1-31 row; cards/mu-gap-verdict-20261210.md:24). *)
+   (zt99 shared runbook:11 dp1-31 row; mu-gap-verdict card:24). *)
 Definition floor31 : Z := 71032053341370017275057734228103.
 
-(* mu unconditional band (SHARED-zt99-20261219.md:9), numerators at 10^12. *)
+(* mu unconditional band (zt99 shared runbook:9), numerators at 10^12. *)
 Definition band12_lo_num : Z := 7103205334137.
 Definition band12_hi_num : Z := 7103205334138.
 Definition scale12 : Z := 1000000000000.
 
-(* 13dp tightened band (SHARED-zt99-20261219.md:10), numerators at 10^13. *)
+(* 13dp tightened band (zt99 shared runbook:10), numerators at 10^13. *)
 Definition band13_lo_num : Z := 71032053341370.
 Definition band13_hi_num : Z := 71032053341371.
 Definition scale13 : Z := 10000000000000.
 
-(* CHK7 tau cross anchor (SHARED-zt99-20261219.md:11). *)
+(* CHK7 tau cross anchor (zt99 shared runbook:11). *)
 Definition n_chk7 : Z := 202657443708768877.
 Definition tau_z : Z := 28530421714662509.
 
@@ -43,11 +49,11 @@ Definition t46 : Z := 71032053341370017275057734228103277434585821130.
 Definition t47 : Z := 710320533413700172750577342281032774345858211302.
 
 (* B1 discriminator string 77434585821130 as dp33..46 of the ratio
-   (SHARED-zt99-20261219.md:15; zt98 off-by-one resolution c08). *)
+   (zt99 shared runbook:15; zt98 off-by-one resolution c08). *)
 Definition disc14 : Z := 77434585821130.
 
 (* mu_hcage anti-mix faces: SHARED 20dp face and the zt75 50dp read
-   (SHARED-zt99-20261219.md:17; zt75-d4acoq-20261216/data/synthesis-4gen.md:57). *)
+   (zt99 shared runbook:17; zt75-d4acoq wave/data/synthesis-4gen.md:57). *)
 Definition hcage20 : Z := 438941735335759384377.
 Definition hcage50 : Z := 438941735335759384377129658374457269124294077429728.
 

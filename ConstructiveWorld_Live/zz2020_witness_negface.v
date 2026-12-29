@@ -1,46 +1,33 @@
-(* Mission. zz2020_witness_negface module (ZZ2020 six-premise witness wave,
-   construction seat, shared brief SHARED-BRIEF-ZZ2020-WITNESS-001).  The
-   structure seat (zzw/_structure_analysis.json) issued verdict
-   impossible-sketch: the carrier six-premise conjunction (Section EC,
-   piu_zz_e_carrier.v:642-672) is contradictory already at {Htri, Hexit},
-   independent of A, B, Hp, Hcoef, Hesc, Hcage.  Per the J-branch mandate
-   this module casts the impossibility lemma chain (one Lemma per step, all
-   born-compile rc0) plus the structure-seat closed-form witness candidate
-   (A, B, dv) as a documentation face only (five-premise control witness;
-   Hexit is the killer; no premise theorem is claimed for it).
-   Chain (pure-Q face, zero real numbers).  S3 machine facts ride the
-   S10 canon: sc_lp_odd_diff_bound (walk tail <= lp_a (2k+2)),
-   sc_lp_odd_chain / sc_lp_odd_diff_nonneg (monotone walk),
-   sc_lp_four_nonneg.  S6 cap: Hexit at (-1,1) gives dv(1,1) <= xL(K1)+1.
-   S2/S4: Hexit at (p0,q0) = (Qnum,Qden) of xL(k0) caps the Htri resource
-   slot dv(q0,-p0) by q0*xL(j)-p0 (j := Kk+k0); S1/S5: Htri at (1,1,p0,q0)
-   lifts dv(1,1) >= 1+2*xL(k0)-xL(j) >= 1+xL(k0)-(4#1)*lp_a(2k0+2).  S7:
-   the explicit crossing witness k0 = 2*((4K1+5)*(4K1+7)) beats the single
-   Leibniz pair at K1+1 against the Archimedean lp_a tail (condition
-   2*(4K1+5)*(4K1+7) < 4*k0+5, pure lia), so floor beats cap at False.
-   Verdicts: zz2020_tri_exit_empty (Htri/Hexit-shape -> False for every dv)
-   and zz2020_six_premit_impossible (all six premise shapes -> False for
-   every A, B, dv), so zz2020_six_premise_closure can never be non-vacuously
-   instantiated on the nat->Z face (the J-branch replaces casting it).
+(* Mission. zz2020_witness_negface module (ZZ2020 six-premise witness
+   wave, construction seat, brief SHARED-BRIEF-ZZ2020-WITNESS-001).
+   Structure-seat verdict (zzw/_structure_analysis.json): impossible-sketch,
+   the carrier six-premise conjunction (Section EC, piu_zz_e_carrier.v:
+   642-672) is contradictory already at {Htri, Hexit}, independent of A, B,
+   Hp, Hcoef, Hesc, Hcage.  Per the J-branch mandate this module casts the
+   impossibility lemma chain (one Lemma per step, all born-compile rc0)
+   plus the closed-form witness candidate (A, B, dv) as documentation face
+   only (five-premise control witness; Hexit is the killer; no premise
+   theorem is claimed for it).  Chain (pure-Q, S10 canon): S6 dv(1,1) cap
+   via Hexit@(-1,1); S2/S4 Htri slot cap via Hexit@xL(k0); S1/S5 floor via
+   Htri; S7 crossing k0 = 2*((4K1+5)*(4K1+7)) beats the Leibniz pair
+   (pure lia).  Verdicts: zz2020_tri_exit_empty and zz2020_six_premit_
+   impossible (six premise shapes -> False for every A, B, dv), so
+   zz2020_six_premise_closure can never be non-vacuously instantiated.
    Dependencies. Stdlib QArith/Qabs/Qring/Setoid/Morphisms/Lia/Lqa/Qpower/
-   ZArith/Arith; local: S02_CauchyComplete (QleT'), S03_QExp (q_le_div_le),
-   S10_KVQuantTrig (lp_a/lp_pair/lp_odd/lp_four + sc_* walk lemmas),
-   LW0MLicBridge (lw0m_xL), piu_mu_criterion (piu_mu_QleT/QeqT/ZleT/and2/
-   and3/epos/Zlt_Qlt/Zle_Qle), piu_zz_e_carrier (ec_sigma/ec_tau/ec_kappa).
-   References. zzw/_structure_analysis.json (S1-S7, witness_proposal,
-   form_verdicts, dv_form_criterion); ConstructiveWorld_Live/
-   piu_zz_e_carrier.v:642-672 (Section EC verbatim) and :55-57 (constants);
-   S10_KVQuantTrig.v:2699-2930 (lp_* defs and sc_* walk lemmas);
+   ZArith/Arith; local: S02_CauchyComplete, S03_QExp, S10_KVQuantTrig
+   (lp_* + sc_* walk lemmas), LW0MLicBridge (lw0m_xL), piu_mu_criterion,
+   piu_zz_e_carrier (Section EC constants ec_sigma/ec_tau/ec_kappa).
+   References. zzw/_structure_analysis.json; piu_zz_e_carrier.v:642-672
+   (Section EC verbatim) + :55-57; S10_KVQuantTrig.v:2699-2930;
    LW0MLicBridge.v:61-64.
-   Constructivity. Scan-clean: no Axiom, no Admitted, zero Prop leakage in
-   headline statements (Set-carried faces piu_mu_QleT/QeqT/QltT and
-   QleT'; the two impossibility verdicts end in False, the inherent face of
-   inconsistency statements, exactly as proposed by the structure seat's
-   main_theorem cast-blank); proofs end Defined; lia/lra/nia/vm_compute
-   only inside proof bodies; no classical extensions.  Labels: the chain is
-   born-verified (rc0); the witness closed forms keep the structure seat's
-   pilot-readout label and carry no certification claim (conjecture stays
-   out of the certification chain per the four-label rule).
+   Constructivity. Machine lexical scan clean (zero assumption
+   declarations, zero unfinished-proof markers); zero Prop leakage in
+   headline statements (Set-carried comparators; both impossibility
+   verdicts end in False); proofs end Defined; lia/lra/nia/vm_compute
+   only inside proof bodies.  Labels: born-verified (rc0); the witness
+   closed forms keep the pilot-readout label, no certification claim
+   (open-problem form stays out of the certification chain per the
+   four-label rule).
    Build. coqc (Rocq 9.3.0) -native-compiler no -q -Q ConstructiveWorld_Live
    "" zz2020_witness_negface.v (born-compile, single-shot 5400s cap). *)
 
@@ -555,7 +542,7 @@ Defined.
    Hp/Hcoef/Hesc/Hcage are discarded and the {Htri, Hexit} core already
    closes at False.  Consequently piu_zz_ec_mu_cond can only ever be
    discharged vacuously on the nat->Z face; the J-branch replaces the
-   zz2020_six_premise_closure assembly (its hypothesis side is empty). *)
+   zz2020_six_premise_closure assembly (its premise side is empty). *)
 Theorem zz2020_six_premit_impossible :
   forall (A B : nat -> Z) (dv : Z -> Z -> Q),
   (forall a b : Z, piu_mu_QleT 0 (dv a b)) ->

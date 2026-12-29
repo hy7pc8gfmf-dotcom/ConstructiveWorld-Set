@@ -2011,3 +2011,7 @@ bbp_pi_integral.v#R893-d8865a0e
 bbp_pi_final.v#R894-d04af4e8
 atg_sawin_extract.v#R895-f400e649
 atg_sawin_battery.v#R896-dac2f580
+Zt99P_t_scale_algebra.v#R897-62b5b0ee
+Zt99P_t_decomp_45_48.v#R898-0c8650c3
+UpMinP.v#R899-bceabe76
+zz2020_witness_negface.v#R900-ab1a2c86
