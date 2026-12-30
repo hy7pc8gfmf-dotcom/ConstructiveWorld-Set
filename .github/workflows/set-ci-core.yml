@@ -697,93 +697,23 @@ jobs:
           done < "_x_part_${P}.txt"
           echo "extraction slice files copied: $(find "_xpart${P}" -type f | wc -l)"
 
-      - name: Wait before shard attempt B (connectivity-window delay)
-        if: steps.uca.outcome == 'failure' || steps.xca.outcome == 'failure'
+      # SETCI-RSI-UPRESUME-001 (20261230 user order: no retry-count limits; resumable):
+      # the fixed A/B/C ladder is replaced by a per-file resumable uploader
+      # (scripts/upload_artifact_resumable.py) that talks the Results API directly:
+      # per-file resume via manifest (survives retries/reruns on the self-hosted
+      # workspace), UNBOUNDED retry loop (60s backoff) bounded only by the job
+      # timeout-minutes. Shard-level resume additionally holds across rerun-failed-jobs
+      # (green shards are never re-run). Self-heal verdict wording preserved below.
+      - name: Upload vo trust cache shard (resumable per-file, unbounded retry)
+        id: upl_u
+        continue-on-error: true
         shell: C:/Progra~1/Git/bin/bash.exe {0}
-        run: sleep 600
-
-      - name: Upload vo trust cache shard (attempt A)
-        id: uca
+        run: python -I scripts/upload_artifact_resumable.py --dir "_upart${{ matrix.part }}" --name "vo-trust-cache-set-windows-part${{ matrix.part }}"
+      - name: Upload gate7 extraction shard (resumable per-file, unbounded retry)
+        id: upl_x
         continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: vo-trust-cache-set-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _upart${{ matrix.part }}/**
-      - name: Upload vo trust cache shard (attempt B, only if A failed)
-        id: ucb
-        if: steps.uca.outcome == 'failure'
-        continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: vo-trust-cache-set-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _upart${{ matrix.part }}/**
-      - name: Wait before shard attempt C (longer backoff)
-        if: steps.ucb.outcome == 'failure' || steps.xcb.outcome == 'failure'
         shell: C:/Progra~1/Git/bin/bash.exe {0}
-        run: sleep 300
-      - name: Upload vo trust cache shard (attempt C, only if B failed)
-        id: ucc
-        if: steps.ucb.outcome == 'failure'
-        continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: vo-trust-cache-set-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _upart${{ matrix.part }}/**
-
-      - name: Upload gate7 extraction shard (attempt A)
-        id: xca
-        continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: gate7-extraction-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _xpart${{ matrix.part }}/**
-      - name: Upload gate7 extraction shard (attempt B, only if A failed)
-        id: xcb
-        if: steps.xca.outcome == 'failure'
-        continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: gate7-extraction-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _xpart${{ matrix.part }}/**
-      - name: Upload gate7 extraction shard (attempt C, only if B failed)
-        id: xcc
-        if: steps.xcb.outcome == 'failure'
-        continue-on-error: true
-        env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
-          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
-          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
-        uses: actions/upload-artifact@v7
-        with:
-          name: gate7-extraction-windows-part${{ matrix.part }}
-          if-no-files-found: ignore
-          path: _xpart${{ matrix.part }}/**
-
+        run: python -I scripts/upload_artifact_resumable.py --dir "_xpart${{ matrix.part }}" --name "gate7-extraction-windows-part${{ matrix.part }}"
       # --- small faces ride part 1 only (single file each; same hardening env) ---
       - name: Upload tree-stats (small face, part 1)
         if: matrix.part == 1
@@ -843,12 +773,12 @@ jobs:
         run: |
           P=${{ matrix.part }}
           red=0
-          if [ "${{ steps.uca.outcome }}" = "failure" ] && [ "${{ steps.ucb.outcome }}" = "failure" ] && [ "${{ steps.ucc.outcome }}" = "failure" ]; then
-            echo "PUBLISH-RED: vo-trust-cache part ${P} exhausted attempts A/B/C"
+          if [ "${{ steps.upl_u.outcome }}" = "failure" ]; then
+            echo "PUBLISH-RED: vo-trust-cache part ${P} uploader exhausted (timeout/reject)"
             red=1
           fi
-          if [ "${{ steps.xca.outcome }}" = "failure" ] && [ "${{ steps.xcb.outcome }}" = "failure" ] && [ "${{ steps.xcc.outcome }}" = "failure" ]; then
-            echo "PUBLISH-RED: gate7-extraction part ${P} exhausted attempts A/B/C"
+          if [ "${{ steps.upl_x.outcome }}" = "failure" ]; then
+            echo "PUBLISH-RED: gate7-extraction part ${P} uploader exhausted (timeout/reject)"
             red=1
           fi
           if [ "$red" = "1" ]; then exit 1; fi
