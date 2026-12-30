@@ -278,12 +278,22 @@ while IFS= read -r line || [ -n "$line" ]; do
     # cache is maintained by the compile itself, no ledger to desync.
     mkdir -p "$LIVE/_vocache"
     cp -f "$v" "$LIVE/_vocache/$vkey.vo" 2>/dev/null
+    # SKIPRESTORE-002 (user order 20261230: every compile product lands in the local
+    # repo trust-cache dir, red furnace included - the next furnace continues from the
+    # previous products): the keyed write-back to CACHE_WRITEBACK_DIR/_vocache is
+    # UNCONDITIONAL - deliberately OUTSIDE the PML era gate. A keyed entry is
+    # self-identifying content (consumed only when a future build's exact inputs hash
+    # to the same key, in which case it is by definition the correct product), so it
+    # cannot poison a dirty-era tree the way a working-tree .vo copy could. The
+    # working-tree .vo write-back below stays PML-gated (that copy CAN cross eras).
+    if [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then
+      mkdir -p "$CACHE_WRITEBACK_DIR/_vocache" 2>/dev/null
+      cp -f "$v" "$CACHE_WRITEBACK_DIR/_vocache/$vkey.vo" 2>/dev/null
+    fi
     if [ "$PML" -eq 1 ]; then
       # 20261210 subdirectory modules land structure-preserving (Local/X.vo keeps Local/)
       mkdir -p "$CACHE_WRITEBACK_DIR/$(dirname "$m")" 2>/dev/null
       cp -f "$LIVE/$m.vo" "$CACHE_WRITEBACK_DIR/$m.vo" 2>/dev/null && pmln=$((pmln+1))
-      mkdir -p "$CACHE_WRITEBACK_DIR/_vocache" 2>/dev/null
-      cp -f "$v" "$CACHE_WRITEBACK_DIR/_vocache/$vkey.vo" 2>/dev/null
     fi
   fi
 done < "$LIVE/order.txt"
