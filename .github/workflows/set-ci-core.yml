@@ -677,6 +677,8 @@ jobs:
           mkdir -p "_upart${P}" "_xpart${P}"
           ls ConstructiveWorld_Live/*.vo 2>/dev/null | sort > _cache_list.txt || true
           ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | sort >> _cache_list.txt || true
+          # SKIPRESTORE-002: the keyed cache rides the cross-machine artifact face
+          ls ConstructiveWorld_Live/_vocache/*.vo 2>/dev/null | sort >> _cache_list.txt || true
           if [ -f vo_harvest_manifest.json ]; then echo vo_harvest_manifest.json >> _cache_list.txt; fi
           sort -u _cache_list.txt -o _cache_list.txt || true
           TOTAL=$(wc -l < _cache_list.txt)

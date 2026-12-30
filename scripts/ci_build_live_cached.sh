@@ -301,6 +301,16 @@ rm -rf "$PROBE_DIR" 2>/dev/null
 if [ "$fail" -ne 0 ]; then
   echo "BUILD-FAIL: one or more files failed (true RC accounted above)"
 fi
+# SETCI-RSI-SKIPRESTORE-002 (20261230): the keyed cache mirrors back UNCONDITIONALLY -
+# even on a red furnace (the per-compile write-back above already landed every rc0
+# product; this final pass catches migrate-only entries and is fail==0-independent).
+# The working-tree .vo mirror below stays green-gated + era-guarded (that copy CAN
+# cross eras; keyed entries cannot - same key = same inputs = correct product).
+if [ -d "$LIVE/_vocache" ] && [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then
+  mkdir -p "$CACHE_WRITEBACK_DIR/_vocache"
+  cp -f "$LIVE"/_vocache/*.vo "$CACHE_WRITEBACK_DIR/_vocache/" 2>/dev/null
+  echo "CACHE-WRITEBACK: keyed cache mirrored unconditionally -> $CACHE_WRITEBACK_DIR/_vocache"
+fi
 # 20261029 green-gated write-back: on a fully green build, mirror the freshly
 # compiled .vo back into the local dev-tree trust cache (CACHE_WRITEBACK_DIR).
 # Era guard: skip when the dev tree has uncommitted tracked modifications --
