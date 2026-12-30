@@ -342,51 +342,35 @@ def main():
             cnt["missing_v"] += 1
             continue
         v = os.path.join(LIVE, m + ".vo")
-        sc = os.path.join(LIVE, "_" + m + ".vobuild.md5")
         cur = md5_file(vf)
         cdig = judge.closure_digest(m)
         digests[m] = cdig
-        sc_own, sc_dep = sidecar_tokens(sc)
         deps_here = deps_of.get(m, ())
-        verdict = None  # "skip <why>" | "stale_closure" | "stale_legacy" | None=plain todo
-        if (os.path.isfile(v) and mtime_ns(v) > mtime_ns(vf) and cur != "" and sc_own == cur):
-            if sc_dep == cdig:                       # :193-194
-                verdict = "skip vo-newer+digest+closure"
-            elif sc_dep == "":                       # :195-201 legacy one-token sidecar
-                if any(d in todo_set for d in deps_here):
-                    # upstream rebuilt before this item's loop position: the probe
-                    # would load against the rebuilt .vo and fail (:200 message)
-                    verdict = "stale_legacy"
-                elif judge.probe_load_ok(m, coqc, env):
-                    verdict = "skip legacy-sidecar load-validated"
-                    try:
-                        # :197 sidecar migration write; a failed redirection in the
-                        # bash (missing parent dir) simply leaves no sidecar either
-                        with open(sc, "w", newline="\n") as fh:
-                            fh.write("%s %s\n" % (cur, cdig))
-                        legacy_writeback += 1
-                    except OSError:
-                        pass
-                else:
-                    verdict = "stale_legacy"
-            else:                                    # :203-205
-                verdict = "stale_closure"
+        # SETCI-RSI-SKIPRESTORE-002: content-addressed vo cache replaces the sidecar ledger.
+        # key = md5("<own .v md5>|<closure digest>") over CURRENT inputs; a cache entry is
+        # exactly "the vo compiled from these inputs" -> restore it into the tree and skip.
+        # No mtime test (a cache hit is strictly stronger); no sidecar reads (abolished).
+        own = md5_file(vf)
+        ckey = hashlib.md5(("%s|%s" % (own, cdig)).encode("utf-8")).hexdigest()
+        cv = os.path.join(LIVE, "_vocache", ckey + ".vo")
+        verdict = None  # "skip <why>" | None=plain todo
+        if cur != "" and os.path.isfile(cv):
+            try:
+                shutil.copyfile(cv, v)
+                verdict = "skip vo-key-cache-hit"
+            except OSError:
+                verdict = None
         if verdict is None:                          # plain todo: original compile path
             todo_rows.append(f)
             todo_set.add(m)
             cnt["plain"] += 1
-        elif verdict.startswith("stale_"):
-            todo_rows.append(f)
-            todo_set.add(m)
-            cnt[verdict] += 1
         elif any(d in todo_set for d in deps_here):
-            # dynamics propagation: reclassified TODO; the original body re-derives
-            # the verdict (normally its :203-205/:200 STALE branch, stale counter
-            # included; byte-identical upstream recompiles still skip inside the body)
+            # dynamics propagation: reclassified TODO; a dep is going to be rebuilt, so this
+            # item's key (computed over the pre-loop dep vos) would not match at loop time.
             todo_rows.append(f)
             todo_set.add(m)
             propagated += 1
-            cnt["stale_legacy" if sc_dep == "" else "stale_closure"] += 1
+            cnt["stale_closure"] += 1
         elif judge.mtime_suspect(m):
             # Rx-2a demotion (fail-safe: only ever converts a would-be SKIP into a
             # TODO; the verdicts above are untouched). The item re-runs the original

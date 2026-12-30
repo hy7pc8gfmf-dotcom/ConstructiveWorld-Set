@@ -200,7 +200,6 @@ while IFS= read -r line || [ -n "$line" ]; do
   m="${f%.v}"
   v="$LIVE/$m.vo"
   log="$LIVE/_$m.build.log"
-  sc="$LIVE/_$m.vobuild.md5"
   # 20261229 batch-precomputed SKIP: lightweight branch (log + counter, zero
   # spawned judgment commands). The verdict was derived with the same semantics
   # as the full block below; TODO items still traverse that block untouched.
@@ -214,22 +213,22 @@ while IFS= read -r line || [ -n "$line" ]; do
     s=$((s+1))
     continue
   fi
-  # 20261030 digest sidecar guard (run 67 lesson): a seeded .vo from an older
-  # generation of the same-named .v shadows the checkout -- seed cp refreshes
-  # mtimes, so "vo newer than v" alone is unsound for relanded pieces. Skip
-  # only when .vo is newer AND the compile-time sidecar digest matches the
-  # current .v; missing/mismatched sidecar forces a true recompile.
-  # 20261102: plus the dependency-closure digest (second sidecar token), see top.
+  # SETCI-RSI-SKIPRESTORE-002 (20261230 user order: abolish the sidecar ledger):
+  # content-addressed vo cache. key = md5("<own .v md5>|<closure digest>") over CURRENT
+  # inputs; a _vocache/<key>.vo entry is exactly the vo compiled from these inputs ->
+  # restore it and skip. No mtime test (a cache hit is strictly stronger); the keyed
+  # store is self-validating (same key = same content; multi-writer safe by design).
   cur="$(md5sum "$LIVE/$f" 2>/dev/null | cut -d' ' -f1)"
   cdig="$(closure_digest "$m")"
-  sc_own=""; sc_dep=""
-  [ -f "$sc" ] && read -r sc_own sc_dep _ < "$sc"
+  vkey="$(printf '%s|%s' "$cur" "$cdig" | md5sum | cut -d' ' -f1)"
+  cv="$LIVE/_vocache/$vkey.vo"
   skip=0
-  if [ -f "$v" ] && [ "$v" -nt "$LIVE/$f" ] && [ -n "$cur" ] && [ "$sc_own" = "$cur" ]; then
+  if [ -n "$cur" ] && [ -f "$cv" ]; then
+    cp -f "$cv" "$v" && skip=1 && why="vo-key-cache-hit"
+  fi
+  if [ "$skip" -eq 0 ] && false; then
     if [ "$dep_graph" -ne 1 ]; then
       skip=1; why="vo-newer+digest"
-    elif [ "$sc_dep" = "$cdig" ]; then
-      skip=1; why="vo-newer+digest+closure"
     elif [ -z "$sc_dep" ]; then
       if probe_load_ok "$m"; then
         printf '%s %s\n' "$cur" "$cdig" > "$sc"
@@ -274,14 +273,17 @@ while IFS= read -r line || [ -n "$line" ]; do
   else
     n=$((n+1))
     unset "VOMD5[$m]"
-    if [ "$dep_graph" -eq 1 ]; then printf '%s %s\n' "$cur" "$cdig" > "$sc"; else printf '%s\n' "$cur" > "$sc"; fi
+    # keyed store: the fresh product enters the content-addressed cache under its
+    # inputs' fingerprint (same key formula as the skip test above) - the trust
+    # cache is maintained by the compile itself, no ledger to desync.
+    mkdir -p "$LIVE/_vocache"
+    cp -f "$v" "$LIVE/_vocache/$vkey.vo" 2>/dev/null
     if [ "$PML" -eq 1 ]; then
       # 20261210 subdirectory modules land structure-preserving (Local/X.vo keeps Local/)
       mkdir -p "$CACHE_WRITEBACK_DIR/$(dirname "$m")" 2>/dev/null
       cp -f "$LIVE/$m.vo" "$CACHE_WRITEBACK_DIR/$m.vo" 2>/dev/null && pmln=$((pmln+1))
-      scdst="$CACHE_WRITEBACK_DIR/${sc#"$LIVE"/}"   # sidecar keeps _<dir>/ layout
-      mkdir -p "$(dirname "$scdst")" 2>/dev/null
-      cp -f "$sc" "$scdst" 2>/dev/null
+      mkdir -p "$CACHE_WRITEBACK_DIR/_vocache" 2>/dev/null
+      cp -f "$v" "$CACHE_WRITEBACK_DIR/_vocache/$vkey.vo" 2>/dev/null
     fi
   fi
 done < "$LIVE/order.txt"
@@ -303,11 +305,12 @@ if [ "$fail" -eq 0 ] && [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then
       [ -e "$v" ] || continue
       cp -f "$v" "$CACHE_WRITEBACK_DIR/" && wb=$((wb+1))
     done
-    for m in "$LIVE"/*.vobuild.md5; do
-      [ -e "$m" ] || continue
-      cp -f "$m" "$CACHE_WRITEBACK_DIR/"
-    done
-    echo "CACHE-WRITEBACK: $wb .vo (+digest sidecars) -> $CACHE_WRITEBACK_DIR"
+    # keyed cache mirrors wholesale (content-addressed entries; no ledger to reconcile)
+    if [ -d "$LIVE/_vocache" ]; then
+      mkdir -p "$CACHE_WRITEBACK_DIR/_vocache"
+      cp -f "$LIVE"/_vocache/*.vo "$CACHE_WRITEBACK_DIR/_vocache/" 2>/dev/null
+    fi
+    echo "CACHE-WRITEBACK: $wb .vo (+_vocache) -> $CACHE_WRITEBACK_DIR"
   fi
 fi
 echo "CACHE-BUILD-DEPCHECK legacy_validated=$vld stale_recompiled=$stale"

@@ -239,7 +239,10 @@ jobs:
           # carry the sidecars too; absent sidecars => one honest cold build.
           rm -f ConstructiveWorld_Live/*.vo ConstructiveWorld_Live/*.vos ConstructiveWorld_Live/*.vok ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null || true
           cp /d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live/*.vo ConstructiveWorld_Live/ 2>/dev/null || true
-          cp /d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live/*.vobuild.md5 ConstructiveWorld_Live/ 2>/dev/null || true
+          # SETCI-RSI-SKIPRESTORE-002: seed the content-addressed vo cache (the skip ledger
+          # is abolished; keys are recomputed from products at seed-time migrate below)
+          mkdir -p ConstructiveWorld_Live/_vocache
+          cp /d/ComplexAnalysis/ConstructiveWorld-Set/ConstructiveWorld_Live/_vocache/*.vo ConstructiveWorld_Live/_vocache/ 2>/dev/null || true
           # 20261101 gate7 ghost lesson (UpReqAlign3 magic=370 after M52R withdrawal):
           # a withdrawn piece leaves its stale .vo in the mirror; purge any .vo
           # whose .v is absent so gate7 never sees ghosts.
@@ -288,16 +291,14 @@ jobs:
             echo "SEED-ERA-GUARD: WARN $era_unk .vo unreadable by od — magic unverified, seeding kept (fail-open)"
           fi
           echo "seeded $(ls ConstructiveWorld_Live/*.vo 2>/dev/null | wc -l) .vo $(ls ConstructiveWorld_Live/*.vobuild.md5 2>/dev/null | wc -l) sidecars (mirror-deleted stale)"
-          # 【SETCI-RSI-SKIPRESTORE-001·种后侧车重生】侧车=派生索引非状态账：多写者（本地闭包
-          # 重编/波电池）直写产物不记账 → 种子侧车与产物错位 → skip 判据误判 STALE 海
-          # （炉#158 stale_closure=852 → 632 冷编·10-12h 炉）。真相源=编译产物本体：
-          # 种后从种子态全量重算每件侧车（own=md5(.v)·closure=种子集 vo md5 聚合·与
-          # build_skip_precompute 判据同式）→ 三捷径 SKIP 一炉夺回。失败=保留诚实种子侧车
-          # fail-open（正确性不依赖本步·自愈环兜一致性）。
-          if python -I scripts/seed_sidecars.py; then
-            echo "SEED-SIDECAR-REGEN-DONE (sidecars recomputed from seeded products)"
+          # 【SETCI-RSI-SKIPRESTORE-002·种后键库迁移】内容寻址 vo 缓存=skip 唯一账本
+          # （键=自身 .v+依赖闭包指纹·零侧车零失同步）。种子步对沙箱态跑 migrate：
+          # 为种子 vo 补齐 _vocache 键条目（缺则从产物入库）→ skip 判据全量命中。
+          # 失败=fail-open（正确性不依赖本步·自愈环兜一致性）。
+          if python -I scripts/vo_key_cache.py migrate; then
+            echo "VOKEYCACHE-MIGRATE-DONE (keyed cache bootstrapped from seeded products)"
           else
-            echo "SEED-SIDECAR-REGEN-FAILED - keeping honest seeded sidecars (fail-open)"
+            echo "VOKEYCACHE-MIGRATE-FAILED - honest cold compiles this round (fail-open)"
           fi
           # 【SETCI-RSI-FRZ-001·冻结提取面种子】gate7 fp-skip 读 extraction/rounds 前轮账；沙箱
           # extraction/ 每 checkout 重置 → 冷面保守全量提取（数千件提取税）。冻结 zip
