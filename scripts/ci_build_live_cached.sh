@@ -259,6 +259,43 @@ while IFS= read -r line || [ -n "$line" ]; do
   rc=$?
   echo "$f EXIT=$rc"
   if [ "$rc" -ne 0 ]; then
+    # SKIPRESTORE-002 self-heal (r1 prescription, landed 20261230): a load failure of the
+    # exact form "Compiled library X ... makes inconsistent assumptions over library Y"
+    # means X.vo is a stale-generation product (e.g. blessed by a seed-time migrate over a
+    # pre-heal tree moment). Invalidate the named culprit - working vo AND its keyed cache
+    # entries are unreachable by key surgery, so simply remove the working vo; its keyed
+    # entry stays but can only be restored for the OLD input state, never the current one -
+    # then recompile X once and retry THIS file once. Bounded: one invalidation per file,
+    # no loops; if the retry still fails the furnace fails loud exactly as before.
+    culprit=""
+    if grep -q "makes inconsistent assumptions over library" "$log" 2>/dev/null; then
+      culprit="$(sed -n 's/.*[Cc]ompiled library[[:space:]]\+\([A-Za-z0-9_]\+\).*makes inconsistent.*/\1/p' "$log" | head -1)"
+    fi
+    retried=0
+    if [ -n "$culprit" ] && [ -f "$LIVE/$culprit.vo" ]; then
+      echo "SELF-HEAL: $m failed on stale-generation $culprit.vo - invalidating and recompiling it once"
+      rm -f "$LIVE/$culprit.vo" "$LIVE/$culprit.vos" "$LIVE/$culprit.vok" "$LIVE/$culprit.glob" 2>/dev/null
+      if [ -n "${CACHE_WRITEBACK_DIR:-}" ]; then rm -f "$CACHE_WRITEBACK_DIR/$culprit.vo" 2>/dev/null; fi
+      timeout "${PER_FILE_TIMEOUT:-2700}" \
+        "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$culprit.v" > "$LIVE/_$culprit.build.log" 2>&1
+        hrc=$?
+      echo "$culprit EXIT=$hrc (self-heal recompile)"
+      if [ "$hrc" -eq 0 ]; then
+        mkdir -p "$LIVE/_vocache"
+        # store the healed product under its own key (deps already current at this point)
+        hown="$(md5sum "$LIVE/$culprit.v" 2>/dev/null | cut -d' ' -f1)"
+        hcdig="$(closure_digest "$culprit")"
+        hkey="$(printf '%s|%s' "$hown" "$hcdig" | md5sum | cut -d' ' -f1)"
+        cp -f "$LIVE/$culprit.vo" "$LIVE/_vocache/$hkey.vo" 2>/dev/null
+        timeout "${PER_FILE_TIMEOUT:-2700}" \
+          "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
+        rc=$?
+        retried=1
+        echo "$f EXIT=$rc (self-heal retry)"
+      fi
+    fi
+  fi
+  if [ "$rc" -ne 0 ] && [ "$retried" -eq 0 ]; then
     # 20261210 run-49 lesson: a failed recompile must not leave the seeded (possibly
     # older-generation) .vo in place -- downstream Requires would silently load the
     # stale library and die with "reference X not found" pages away from the root.
