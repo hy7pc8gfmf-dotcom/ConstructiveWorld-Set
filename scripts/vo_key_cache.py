@@ -10,8 +10,10 @@
 # external state ledger to desync; concurrent writers never conflict (same key = same content).
 #
 # Subcommands:
-#   migrate             bootstrap the cache from existing <stem>.vo products (one-time port of
-#                       the sidecar-era products; also run at furnace seed over the sandbox)
+#   migrate             census the cache face against current-input keys WITHOUT blessing
+#                       anything (Rx-4a: flat <stem>.vo products carry no compile provenance,
+#                       so entries grow only from furnace rc0 keyed stores; still run at
+#                       furnace seed over the sandbox; declined products are counted)
 #   prune [--days 30]   delete cache entries older than N days
 #   abolish-sidecars    delete legacy *.vobuild.md5 sidecars (they are dead after the skip
 #                       judgment switched to keyed lookups)
@@ -63,21 +65,30 @@ def key_of(stem, deps):
     return hashlib.md5(("%s|%s" % (own, cdig)).encode()).hexdigest()
 
 def migrate():
+    # SETCI-RSI-CIWATCHHEAL Rx-4a (triage receipt _receipt_ciwatch_triage_r4.json P3):
+    # the bless face is restricted to the furnace-produced keyed face itself. A flat
+    # <stem>.vo carries no compile provenance: a dev-tree product can predate a newer
+    # generation of one of its dependency .vo files, and copying it in under
+    # key_of(current inputs) would mint a false "compiled from these inputs" entry
+    # (the #162 wound: migrate blessed a stale-generation planb3_g1_g2_design.vo; the
+    # keyed lookup then skipped it and the consumer cascade died on Require-load).
+    # So migrate no longer copies product bytes: a key already covered by the cache
+    # face is counted as had; a key missing from it with a flat product on disk is
+    # counted as declined_flat and that item compiles honestly against the current
+    # dependency chain (the driver keyed lookup misses and any tear self-consumes in
+    # the furnace). Fail-safe direction only: the cache can never grow from unproven
+    # products, so the downstream skip set can only shrink, never widen.
     os.makedirs(CACHE, exist_ok=True)
     deps_of = graph()
-    stored = had = 0
+    stored = 0  # Rx-4a: the bless face is gone; the field stays so the furnace-log line keeps its shape
+    had = declined_flat = 0
     for m, ds in sorted(deps_of.items()):
-        vp = os.path.join(LIVE, m + ".vo")
-        if not os.path.exists(vp):
-            continue
         k = key_of(m, ds)
-        dst = os.path.join(CACHE, k + ".vo")
-        if os.path.exists(dst):
+        if os.path.exists(os.path.join(CACHE, k + ".vo")):
             had += 1
-            continue
-        io.open(dst, "wb").write(io.open(vp, "rb").read())
-        stored += 1
-    print("VOKEYCACHE-MIGRATE stored=%d had=%d entries_now=%d" % (stored, had, len(os.listdir(CACHE))))
+        elif os.path.exists(os.path.join(LIVE, m + ".vo")):
+            declined_flat += 1
+    print("VOKEYCACHE-MIGRATE stored=%d had=%d declined_flat=%d entries_now=%d" % (stored, had, declined_flat, len(os.listdir(CACHE))))
 
 def prune(days):
     cut = time.time() - days * 86400
