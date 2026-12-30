@@ -287,11 +287,32 @@ while IFS= read -r line || [ -n "$line" ]; do
         hcdig="$(closure_digest "$culprit")"
         hkey="$(printf '%s|%s' "$hown" "$hcdig" | md5sum | cut -d' ' -f1)"
         cp -f "$LIVE/$culprit.vo" "$LIVE/_vocache/$hkey.vo" 2>/dev/null
-        timeout "${PER_FILE_TIMEOUT:-2700}" \
+        timeout "${PER_FILE_TIMEOUT:-3600}" \
           "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
         rc=$?
         retried=1
         echo "$f EXIT=$rc (self-heal retry)"
+      fi
+    fi
+    # RX-39 extension (20261231): "Unable to locate library X" while X.v exists in the
+    # tree means X's compile was cap-killed/invalidated earlier in this loop (cascade
+    # class, furnace #166: s4/s5 cap-kills stranded aux_b/aux_c1/uncond chain). Compile
+    # the missing upstream once, then retry this file once. Bounded, fail-loud preserved.
+    if [ "$rc" -ne 0 ] && [ "$retried" -eq 0 ] && grep -q "Unable to locate library" "$log" 2>/dev/null; then
+      culprit2="$(sed -n 's/.*Unable to locate library[[:space:]]\+\([A-Za-z0-9_]\+\).*/\1/p' "$log" | head -1)"
+      if [ -n "$culprit2" ] && [ -f "$LIVE/$culprit2.v" ] && [ ! -f "$LIVE/$culprit2.vo" ]; then
+        echo "SELF-HEAL-LOCATE: $m failed on missing $culprit2.vo - compiling the upstream once, then retrying"
+        timeout "${PER_FILE_TIMEOUT:-3600}" \
+          "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$culprit2.v" > "$LIVE/_$culprit2.build.log" 2>&1
+        h2rc=$?
+        echo "$culprit2 EXIT=$h2rc (self-heal locate compile)"
+        if [ "$h2rc" -eq 0 ]; then
+          timeout "${PER_FILE_TIMEOUT:-3600}" \
+            "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
+            rc=$?
+          retried=1
+          echo "$f EXIT=$rc (self-heal locate retry)"
+        fi
       fi
     fi
   fi

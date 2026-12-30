@@ -374,7 +374,7 @@ jobs:
           # 入树（正本 attn/_setbuild_patch/ci_build_live_cached.sh）；未落则 gate2 banner 钉 9.3.0 红出（fail-loud）。
           # 20261224 furnace-8 autopsy: 900s per-piece cap is below the heavy tail
           # (UpReqCf2TvGenSupply class after content fixes; bank/planb4/tau family 400-800s).
-          export PER_FILE_TIMEOUT=2700
+          export PER_FILE_TIMEOUT=3600
           export COQC="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe"
           export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
           export ROCQLIB="$COQLIB"
