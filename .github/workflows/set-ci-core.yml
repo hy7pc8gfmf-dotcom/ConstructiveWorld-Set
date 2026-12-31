@@ -716,11 +716,6 @@ jobs:
           name: vo-trust-cache-set-windows-part${{ matrix.part }}
           if-no-files-found: ignore
           path: _upart${{ matrix.part }}/**
-      - name: Upload vo trust cache shard (resumable per-file, unbounded retry; only if A failed)
-        id: upl_u
-        if: steps.upl7_u.outcome == 'failure'
-        continue-on-error: true
-        shell: C:/Progra~1/Git/bin/bash.exe {0}
       - name: Upload gate7 extraction shard (attempt A, proven v7 fast path)
         id: upl7_x
         continue-on-error: true
@@ -733,11 +728,6 @@ jobs:
           name: gate7-extraction-windows-part${{ matrix.part }}
           if-no-files-found: ignore
           path: _xpart${{ matrix.part }}/**
-      - name: Upload gate7 extraction shard (resumable per-file, unbounded retry; only if A failed)
-        id: upl_x
-        if: steps.upl7_x.outcome == 'failure'
-        continue-on-error: true
-        shell: C:/Progra~1/Git/bin/bash.exe {0}
       # --- small faces ride part 1 only (single file each; same hardening env) ---
       - name: Upload tree-stats (small face, part 1)
         if: matrix.part == 1
