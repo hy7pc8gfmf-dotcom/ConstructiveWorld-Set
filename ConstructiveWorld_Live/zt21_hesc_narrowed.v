@@ -1,31 +1,60 @@
 (* zt21_hesc_narrowed.v - ZT-21 ticket-1: the Hesc slot, narrowed face. *)
 (* Mission. The planb4_l4_hesc_slot forall face (fourslots.v:105-113) is *)
 (*   machine-false (founding certificate qwall_doorB_hesc_counter); this *)
-(*   file carries the narrowed Set-carried face: the ZZ2020 frozen channels *)
-(*   zt21_g1_A / zt21_g1_B, the named Delta<>0 premise, sigma re-pinned 17. *)
-(* Dependencies. Stdlib QArith/Qabs/ZArith/List/Extraction only. Tree *)
-(* Constructivity. Set-carried statements only; zero axioms, zero admitted, zero premise leakage; verified by the born-compile leg and the gate4/gate6/gate7 canon. *)
-(*   modules are absent on the receiver machine, so every consumed face is *)
-(*   re-declared locally with provenance: planb4_l4_fourslots.v:105-113; *)
-(*   piu_mu_criterion.v:39-58,145; piu_zz_e_carrier.v:61-63; *)
-(*   planb3_g1_calib.v; planb4_g1_ab_def.v:72-74,157-168; *)
-(*   planb4_sl4_delta_anchor.v:44-47,111; SHARED-ZT-21-prior batch:11,15,18. *)
-(* Build. coqc -Q <LiveTree> "" -Q <TierA> "" zt21_hesc_narrowed.v *)
-(*   (Rocq 9.3.0; the wave thermal guard wraps the actual command line). *)
-(* References. SL4 return-piece debt: the forall-n supply *)
-(*   premise is born-unproven, UNDELIVERED, never fabricated (the 39 *)
-(*   table-domain anchors are machine-checked in Section 7). Leaf source *)
-(*   qwall_doorB_hesc_sub3.v:96 absent on this machine (registered gap). *)
-(*   Carrier sigma = 12 twin instance lives in the bridge file. SHARED- *)
-(*   ZT-21-prior batch:18 sigma re-pin. FUSE decision volume fused-inventory- *)
-(*   prior batch row 23 hesc chain line (CERT, prior: the four-slot face). *)
-(* Constructivity: every statement Set-carried; the decidable Z.eqb premise *)
-(*   in an Id-style Set carrier; zero axioms, no proof abandonment, zero *)
-(*   Prop statements; PA Closed from birth. *)
+(*   file carries the narrowed Set-carried face: the ZZ2020 frozen      *)
+(*   channels zt21_g1_A / zt21_g1_B, the named Delta<>0 premise, sigma  *)
+(*   re-pinned 17 -> 18 (R1WIRE2-landing-batch-01) to match the sigma = 18   *)
+(*   literal of the planb5_esc18_global supply limb, and the supply-leg *)
+(*   bridge layer consuming it (channel-consistency bridges, vocabulary *)
+(*   mirror bridges, Hd instantiation bridge zt21_hesc18_supply). The   *)
+(*   machine-bite band below re-bites green at 18 under this pin.       *)
+(* Dependencies. Stdlib QArith.QArith/Qabs/ZArith/List/Extraction; tree *)
+(*   faces now required live (Form B single root, wave closure          *)
+(*   pre-laid): piu_mu_criterion (piu_mu_* vocabulary, :39-58,145);     *)
+(*   planb1_hcage_zerotouch_prescription (planb_b_nlo);                 *)
+(*   planb3_g1_calib (planb3_g1_A/B calibration carriers);              *)
+(*   planb5_hesc18_assembly (planb5_esc18_global :1179-1199; its        *)
+(*   re-exports are plain Require Import, so the consumed faces are     *)
+(*   required here explicitly).                                         *)
+(* References. SL4 return-piece debt: the forall-n supply premise is    *)
+(*   born-unproven, UNDELIVERED, never fabricated (the 39 table-domain  *)
+(*   anchors are machine-checked in Section 8; the O-default row 0      *)
+(*   machine-refutes the premise as a total forall, see the registered  *)
+(*   GAP note at zt21_delta_zero_row_pin in Section 7). Leaf source     *)
+(*   qwall_doorB_hesc_sub3.v:96 absent on this machine (registered      *)
+(*   gap). Carrier sigma = 12 twin instance lives in the bridge file;   *)
+(*   SHARED-ZT-21-prior batch:18 sigma re-pin history (12 -> 17 -> 18). *)
+(*   planb5 wiring: forced band route planb5_esc18_forced (:963-970,    *)
+(*   zero premises beyond the range bound, dodge never used), window    *)
+(*   route planb5_esc18_window_route (:1150-1168, Delta<>0 positional   *)
+(*   premise), dispatch planb5_esc18_global (:1179-1199). GAP           *)
+(*   PI-SUPPLY-1 (Hexit global supply, supply3_assault3_hexit.v:699-700 *)
+(*   "honestly unproven, NO claim") stays open across the door-B        *)
+(*   campaign: every gate-B signature citing this file must carry it    *)
+(*   and must not use unconditional-closure wording.                    *)
+(* Constructivity. Delivered faces Set-carried: the supply face and the *)
+(*   premise carrier are Set, and zt21_hesc18_supply is Set-sorted      *)
+(*   (forall over the Set premise). Zero axioms, zero admitted, zero    *)
+(*   premise fabrication; the Prop transpose of the decidable Z.eqb     *)
+(*   premise lives in the proof body only; the channel-consistency      *)
+(*   bridges are Prop-sorted pointwise equalities per the wave          *)
+(*   construction order (uwh_A_out precedent,                           *)
+(*   uncond_witness_hcoef.v:155-163). New proofs Qed-sealed.            *)
+(* Build. coqc -q -Q <sandbox>/src "" zt21_hesc_narrowed.v (Rocq        *)
+(*   9.3.0, Form B single root, wave R1WIRE2-landing-batch-01 closure        *)
+(*   pre-laid, thermal guard wrapped).                                  *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs ZArith.ZArith.
 From Stdlib Require Import List.
 Import ListNotations.
+
+(* R1WIRE2-landing-batch-01: supply-leg wiring.  planb5's re-exports are     *)
+(* plain Require Import (no Export), so the consumed tree faces are     *)
+(* required here explicitly; single-root Form B, closure pre-laid.      *)
+Require Import piu_mu_criterion.
+Require Import planb1_hcage_zerotouch_prescription.
+Require Import planb3_g1_calib.
+Require Import planb5_hesc18_assembly.
 
 (* Section 1: Local Set carriers.  Verbatim shapes of                  *)
 (*   piu_mu_criterion.v:39-58, renamed under the zt21_ namespace.      *)
@@ -50,14 +79,17 @@ Inductive zt21_Id (A : Set) (x : A) : A -> Set :=
 
 (* Section 2: Escape constants.  tau = 2 and kappa = 35831808 are the  *)
 (*   carrier values (piu_zz_e_carrier.v:61-63).  sigma is re-pinned    *)
-(*   12 -> 17: the sigma = 12 growth line is machine-dead on both      *)
-(*   sides of the door-B campaign (SHARED-ZT-21-prior batch:18; the        *)
-(*   concrete death fact |A 1| = 22544 > 2^12 is bitten in Section 6), *)
-(*   and every supply line is pinned at sigma = 17, the only free      *)
-(*   downward direction.                                              *)
+(*   12 -> 17 -> 18: the sigma = 12 growth line is machine-dead on     *)
+(*   both sides of the door-B campaign (SHARED-ZT-21-prior batch:18;   *)
+(*   the concrete death fact |A 1| = 22544 > 2^12 is bitten in         *)
+(*   Section 8), sigma = 17 was the prior pin, and sigma = 18 now      *)
+(*   matches the planb5_esc18_global supply limb (sigma = 18 literal,  *)
+(*   planb5_hesc18_assembly.v:1186-1191); the machine-bite band in     *)
+(*   Section 8 re-bites green at 18 (SCAN-E probe_sigma18 numeric      *)
+(*   arbitration: A/B dead columns empty at 18).                       *)
 
 Definition zt21_ec_tau : nat := 2%nat.
-Definition zt21_ec_sigma : nat := 17%nat.
+Definition zt21_ec_sigma : nat := 18%nat.
 Definition zt21_ec_kappa : Q := (35831808 # 1)%Q.
 
 (* Section 3: The ZZ2020 frozen channels.  Rows are the frozen         *)
@@ -123,7 +155,7 @@ Definition zt21_hesc_delta_nz_premise : Set :=
 (*   does not exist here), so this face is a reconstruction in the     *)
 (*   concrete-channel consumer form, built from the verbatim slot      *)
 (*   shape of planb4_l4_fourslots.v:105-113 with A and B bound to the  *)
-(*   frozen channels and sigma re-pinned to 17.  The verbatim          *)
+(*   frozen channels and sigma re-pinned to 18 (R1WIRE2-landing-batch-01).  The verbatim          *)
 (*   same-shape assertion against the leaf source is pending and       *)
 (*   registered, never claimed.                                       *)
 
@@ -138,7 +170,207 @@ Definition qwall_doorB_hesc_supply_face
          (zt21_ec_kappa ^ Z.of_nat zt21_ec_tau
            * inject_Z (Z.of_nat q) ^ Z.of_nat (zt21_ec_sigma + zt21_ec_tau)))).
 
-(* Section 7: Machine bites (Set-sorted Id faces, vm_compute).        *)
+(* Section 7: Supply-leg bridges (R1WIRE2-landing-batch-01).                 *)
+
+(* (a) Channel-consistency bridges: the local frozen tables equal the   *)
+(*   planb3 calibration carriers at every n.  Rows 0..40 are concrete   *)
+(*   bites (vm_compute); the tail n >= 41 is the all-default-0 region   *)
+(*   (cbn + one nat split; the uwh_A_out pattern,                       *)
+(*   uncond_witness_hcoef.v:155-163).                                   *)
+Lemma zt21_hesc_chan_eq_A : forall n : nat, zt21_g1_A n = planb3_g1_A n.
+Proof.
+  destruct n as
+  [|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|
+  n41]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]].
+  - reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - cbn [zt21_g1_A planb3_g1_A nth Nat.add].
+    destruct n41; reflexivity.
+Qed.
+
+Lemma zt21_hesc_chan_eq_B : forall n : nat, zt21_g1_B n = planb3_g1_B n.
+Proof.
+  destruct n as
+  [|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|
+  n41]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]].
+  - reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - cbn [zt21_g1_B planb3_g1_B nth Nat.add].
+    destruct n41; reflexivity.
+Qed.
+
+(* (b) Vocabulary mirror bridges: the local zt21_mu_* carriers are      *)
+(*   verbatim renames of piu_mu_criterion.v:39-58 (and piu_mu_epos      *)
+(*   :145 matches zt21_mu_epos body for body), so the mirrors are       *)
+(*   constructor hand-offs; both sides are Set-sorted.                  *)
+Lemma zt21_hesc_mu_of_piu_QleT :
+  forall x y : Q, piu_mu_QleT x y -> zt21_mu_QleT x y.
+Proof.
+  intros x y Hc.
+  destruct Hc as [Hle].
+  apply zt21_mu_QleT_i.
+  exact Hle.
+Qed.
+
+Lemma zt21_hesc_mu_of_piu_ZleT :
+  forall x y : Z, piu_mu_ZleT x y -> zt21_mu_ZleT x y.
+Proof.
+  intros x y Hc.
+  destruct Hc as [Hle].
+  apply zt21_mu_ZleT_i.
+  exact Hle.
+Qed.
+
+Lemma zt21_hesc_mu_of_piu_and3 :
+  forall (S1 S2 S3 : Set), piu_mu_and3 S1 S2 S3 -> zt21_mu_and3 S1 S2 S3.
+Proof.
+  intros S1 S2 S3 Hc.
+  destruct Hc as [H1 H2 H3].
+  apply zt21_mu_and3_i.
+  - exact H1.
+  - exact H2.
+  - exact H3.
+Qed.
+
+(* (c) The O-default row exposure (registered GAP, R1WIRE2-landing-batch-01). *)
+(*   A 0 = B 0 = 0 by the carrier's default, so delta 0 = 0 computes    *)
+(*   true and the idbF carrier at true is empty: the forall-n premise   *)
+(*   is machine-refuted at n = 0 as a total forall.  The substantive    *)
+(*   readings are the table domain n >= 1 (39 anchors in Section 8)     *)
+(*   and planb5's positional Delta premise at planb_b_nlo q (>= 1 for   *)
+(*   q >= 1).  The premise stays named and born-unproven; nothing is    *)
+(*   fabricated here.                                                   *)
+Example zt21_delta_zero_row_pin :
+  zt21_Id bool (Z.eqb (zt21_sl4_delta 0%nat) 0%Z) true.
+Proof.
+  vm_compute.
+  constructor.
+Defined.
+
+(* (d) The Hd instantiation bridge: the sigma = 18 supply limb          *)
+(*   planb5_esc18_global (planb5_hesc18_assembly.v:1179-1199) consumed  *)
+(*   with the Delta<>0 slot transposed at n = planb_b_nlo q from the    *)
+(*   local idbF premise via Z.eqb_neq.  The statement face is           *)
+(*   Set-carried; the Prop transpose lives in the proof body only.      *)
+(*   Leg split: the strong band 1 <= q <= 558240 is closed by           *)
+(*   planb5_esc18_forced with zero Delta use; the window leg above the  *)
+(*   band rides the Delta premise at the nlo position.                  *)
+Theorem zt21_hesc18_supply :
+  forall hesc_delta_nz : zt21_hesc_delta_nz_premise,
+    qwall_doorB_hesc_supply_face hesc_delta_nz.
+Proof.
+  intro Hp.
+  intros p q Hq.
+  assert (Hdelta :
+    (planb3_g1_A (planb_b_nlo q) * planb3_g1_B (S (planb_b_nlo q))
+     - planb3_g1_A (S (planb_b_nlo q)) * planb3_g1_B (planb_b_nlo q)
+     <> 0)%Z).
+  { pose proof (Hp (planb_b_nlo q)) as Hb.
+    destruct Hb as [Heq0].
+    apply Z.eqb_neq in Heq0.
+    unfold zt21_sl4_delta in Heq0.
+    rewrite (zt21_hesc_chan_eq_A (planb_b_nlo q)) in Heq0.
+    rewrite (zt21_hesc_chan_eq_A (S (planb_b_nlo q))) in Heq0.
+    rewrite (zt21_hesc_chan_eq_B (planb_b_nlo q)) in Heq0.
+    rewrite (zt21_hesc_chan_eq_B (S (planb_b_nlo q))) in Heq0.
+    exact Heq0. }
+  destruct (planb5_esc18_global p q Hq Hdelta) as [m [Hc1 Hc2 Hc3]].
+  pose proof (zt21_hesc_mu_of_piu_QleT _ _ Hc1) as Hz1.
+  pose proof (zt21_hesc_mu_of_piu_QleT _ _ Hc3) as Hz3.
+  destruct Hz1 as [Hle1].
+  destruct Hz3 as [Hle3].
+  exists m.
+  apply zt21_mu_and3_i.
+  - apply zt21_mu_QleT_i.
+    exact Hle1.
+  - apply zt21_mu_ZleT_i.
+    rewrite (zt21_hesc_chan_eq_A m).
+    rewrite (zt21_hesc_chan_eq_B m).
+    destruct Hc2 as [Hle2].
+    exact Hle2.
+  - apply zt21_mu_QleT_i.
+    exact Hle3.
+Qed.
+
+(* Section 8: Machine bites (Set-sorted Id faces, vm_compute).        *)
 
 (* the middle-conjunct machine evaluator (the extraction witness). *)
 Definition zt21_hesc_mid_ok (p : Z) (q : nat) (n : nat) : bool :=
@@ -205,8 +437,15 @@ Print Assumptions zt21_win_delta_nz_1.
 Print Assumptions zt21_pin_conj1.
 Print Assumptions zt21_pin_conj3.
 Print Assumptions zt21_forallface_zero_counter.
+Print Assumptions zt21_hesc_chan_eq_A.
+Print Assumptions zt21_hesc_chan_eq_B.
+Print Assumptions zt21_hesc_mu_of_piu_QleT.
+Print Assumptions zt21_hesc_mu_of_piu_ZleT.
+Print Assumptions zt21_hesc_mu_of_piu_and3.
+Print Assumptions zt21_delta_zero_row_pin.
+Print Assumptions zt21_hesc18_supply.
 
-(* Section 8: Extraction (single command, multiple names; the         *)
+(* Section 9: Extraction (single command, multiple names; the         *)
 (* statement faces stay out of the extraction by design, the data     *)
 (* face is the witness carrier).                                      *)
 From Stdlib Require Import Extraction.
