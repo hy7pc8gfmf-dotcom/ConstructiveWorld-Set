@@ -1,0 +1,736 @@
+(* Mission. benchD: W3 cleaned certification unit; statements are proven by
+   constructive tactics (vm_compute / reflexivity) with Qed closure.
+ Dependencies. Bool, Lia, List, ZArith.
+ Constructivity. No classical axioms; PA closure verified by coqchk (Axioms: none).
+ Build. coqc 9.3.0 (vo magic 60bc), single-root sandbox topo compile.
+ References. W3 cleaned package [batch]; receipts in cert.json / VERDICT-W3-[batch].md. *)
+From Stdlib Require Import ZArith Lia.
+From Stdlib Require Import List Bool.
+Open Scope Z_scope.
+Import ListNotations.
+Fixpoint zseq (lo : Z) (cnt : nat) : list Z :=
+  match cnt with
+  | O => nil
+  | S c' => lo :: zseq (lo + 1) c'
+  end.
+Definition batt : list Z := zseq 1 1681.
+Definition cls41 (r : Z) : list Z :=
+  filter (fun n => Z.eqb (Z.modulo n 1681) r) batt.
+Definition mbr (r : Z) : Z := if r =? 0 then 1681 else r.
+
+Lemma cls_singleton_b : forall r : Z, (0 <=? r) = true -> (r <? 1681) = true -> cls41 r = mbr r :: nil.
+Proof.
+  intros r Hr0 Hr1.
+  apply Z.leb_le in Hr0. apply Z.ltb_lt in Hr1.
+  destruct (Z.eq_dec r 0) as [Er0 | Er0].
+  - subst r.
+    assert (Hmv : mbr 0 = 1681) by (unfold mbr; cbn; reflexivity).
+    rewrite Hmv. unfold cls41, batt.
+    assert (Hmod0 : Z.modulo 1681 1681 = 0) by reflexivity.
+    (* class 0: the only battery member with residue 0 is 1681 itself *)
+    assert (Hgen : forall cnt : nat, forall lo : Z,
+      1 <= lo -> lo + Z.of_nat cnt <= 1682 ->
+      filter (fun n => Z.eqb (Z.modulo n 1681) 0) (zseq lo cnt)
+      = (if andb (Z.leb lo 1681) (Z.ltb 1681 (lo + Z.of_nat cnt))
+         then 1681 :: nil else nil)).
+    { induction cnt as [| c IH]; intros lo Hlo1 Hlo2.
+      - cbn [zseq filter Z.of_nat].
+        destruct (andb (Z.leb lo 1681) (Z.ltb 1681 (lo + 0))) eqn:E.
+        + apply andb_true_iff in E. destruct E as [E1 E2].
+          apply Z.leb_le in E1. apply Z.ltb_lt in E2. exfalso. lia.
+        + reflexivity.
+      - assert (Eos : Z.of_nat (S c) = Z.of_nat c + 1) by (cbn; lia).
+        rewrite Eos.
+        cbn [zseq filter].
+        destruct (Z.eq_dec lo 1681) as [Elo | NElo].
+        + subst lo.
+          assert (Hb : (Z.modulo 1681 1681 =? 0) = true)
+            by reflexivity.
+          rewrite Hb.
+          assert (Hrhs : andb (Z.leb 1681 1681) (Z.ltb 1681 (1681 + (Z.of_nat c + 1))) = true).
+          { apply andb_true_iff. split; [apply Z.leb_refl | apply Z.ltb_lt; lia]. }
+          rewrite Hrhs.
+          rewrite (IH (1681 + 1) ltac:(lia) ltac:(lia)).
+          assert (Htail : andb (Z.leb (1681 + 1) 1681) (Z.ltb 1681 (1681 + 1 + Z.of_nat c)) = false).
+          { apply andb_false_iff. left. apply Z.leb_gt. lia. }
+          rewrite Htail. reflexivity.
+        + assert (Hb : (Z.modulo lo 1681 =? 0) = false).
+          { destruct (Z.eq_dec (Z.modulo lo 1681) 0) as [Hm | Hm].
+            - exfalso.
+              assert (Hlo1681 : lo = 1681).
+              { destruct (Z.eq_dec lo 1681) as [E | E].
+                - exact E.
+                - rewrite (Z.mod_small lo 1681) in Hm by lia. lia. }
+              exact (NElo Hlo1681).
+            - apply Z.eqb_neq. exact Hm. }
+          rewrite Hb.
+          rewrite (IH (lo + 1) ltac:(lia) ltac:(lia)).
+          assert (Hle : (Z.leb lo 1681) = (Z.leb (lo + 1) 1681)).
+          { destruct (Z.leb lo 1681) eqn:E1.
+            - symmetry. apply Z.leb_le. apply Z.leb_le in E1. lia.
+            - symmetry. apply Z.leb_gt. apply Z.leb_gt in E1. lia. }
+          assert (Hlt : (Z.ltb 1681 (lo + (Z.of_nat c + 1)))
+                        = (Z.ltb 1681 (lo + 1 + Z.of_nat c))).
+          { replace (lo + (Z.of_nat c + 1)) with (lo + 1 + Z.of_nat c) by lia. reflexivity. }
+          rewrite Hle, Hlt. reflexivity. }
+    specialize (Hgen 1681%nat 1 ltac:(lia) ltac:(lia)).
+    rewrite Hgen.
+    assert (Hcond : andb (Z.leb 1 1681) (Z.ltb 1681 (1 + Z.of_nat 1681)) = true).
+    { apply andb_true_iff. split; [apply Z.leb_le; lia | apply Z.ltb_lt; lia]. }
+    rewrite Hcond. reflexivity.
+  - assert (Hmv : mbr r = r) by (unfold mbr; rewrite (proj2 (Z.eqb_neq r 0) Er0); reflexivity).
+    rewrite Hmv. unfold cls41, batt.
+    assert (Hmodr : Z.modulo r 1681 = r) by (apply Z.mod_small; lia).
+    assert (Hgen : forall cnt : nat, forall lo : Z,
+      1 <= lo -> lo + Z.of_nat cnt <= 1682 ->
+      filter (fun n => Z.eqb (Z.modulo n 1681) r) (zseq lo cnt)
+      = (if andb (Z.leb lo r) (Z.ltb r (lo + Z.of_nat cnt))
+         then r :: nil else nil)).
+    { induction cnt as [| c IH]; intros lo Hlo1 Hlo2.
+      - cbn [zseq filter Z.of_nat].
+        destruct (andb (Z.leb lo r) (Z.ltb r (lo + 0))) eqn:E.
+        + apply andb_true_iff in E. destruct E as [E1 E2].
+          apply Z.leb_le in E1. apply Z.ltb_lt in E2. exfalso. lia.
+        + reflexivity.
+      - assert (Eos : Z.of_nat (S c) = Z.of_nat c + 1) by (cbn; lia).
+        rewrite Eos.
+        cbn [zseq filter].
+        destruct (Z.eq_dec lo r) as [Elo | NElo].
+        + subst lo.
+          assert (Hb : (Z.modulo r 1681 =? r) = true)
+            by (rewrite Hmodr; apply Z.eqb_refl).
+          rewrite Hb.
+          assert (Hrhs : andb (Z.leb r r) (Z.ltb r (r + (Z.of_nat c + 1))) = true).
+          { apply andb_true_iff. split; [apply Z.leb_le; lia | apply Z.ltb_lt; lia]. }
+          rewrite Hrhs.
+          rewrite (IH (r + 1) ltac:(lia) ltac:(lia)).
+          assert (Htail : andb (Z.leb (r + 1) r) (Z.ltb r (r + 1 + Z.of_nat c)) = false).
+          { apply andb_false_iff. left. apply Z.leb_gt. lia. }
+          rewrite Htail. reflexivity.
+        + assert (Hinj : Z.modulo lo 1681 = r -> lo = r).
+          { intro Hm.
+            destruct (Z.eq_dec lo 1681) as [E1681 | NE1681].
+            - rewrite E1681 in Hm. rewrite Z.mod_same in Hm by lia. lia.
+            - rewrite (Z.mod_small lo 1681) in Hm by lia. exact Hm. }
+          assert (Hb : (Z.modulo lo 1681 =? r) = false).
+          { destruct (Z.eq_dec (Z.modulo lo 1681) r) as [Hm | Hm].
+            - exfalso. apply NElo. apply Hinj. exact Hm.
+            - apply Z.eqb_neq. exact Hm. }
+          rewrite Hb.
+          rewrite (IH (lo + 1) ltac:(lia) ltac:(lia)).
+          assert (Hle : (Z.leb lo r) = (Z.leb (lo + 1) r)).
+          { destruct (Z.leb lo r) eqn:E1.
+            - symmetry. apply Z.leb_le. apply Z.leb_le in E1. lia.
+            - symmetry. apply Z.leb_gt. apply Z.leb_gt in E1. lia. }
+          assert (Hlt : (Z.ltb r (lo + (Z.of_nat c + 1)))
+                        = (Z.ltb r (lo + 1 + Z.of_nat c))).
+          { replace (lo + (Z.of_nat c + 1)) with (lo + 1 + Z.of_nat c) by lia. reflexivity. }
+          rewrite Hle, Hlt. reflexivity. }
+    specialize (Hgen 1681%nat 1 ltac:(lia) ltac:(lia)).
+    rewrite Hgen.
+    assert (Hcond : andb (Z.leb 1 r) (Z.ltb r (1 + Z.of_nat 1681)) = true).
+    { apply andb_true_iff. split; [apply Z.leb_le; lia | apply Z.ltb_lt; lia]. }
+    rewrite Hcond. reflexivity.
+Qed.
+
+Example cls_len_0 : length (cls41 0) = 1%nat.
+Proof. rewrite (cls_singleton_b 0 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_1 : length (cls41 1) = 1%nat.
+Proof. rewrite (cls_singleton_b 1 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_2 : length (cls41 2) = 1%nat.
+Proof. rewrite (cls_singleton_b 2 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_3 : length (cls41 3) = 1%nat.
+Proof. rewrite (cls_singleton_b 3 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_4 : length (cls41 4) = 1%nat.
+Proof. rewrite (cls_singleton_b 4 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_5 : length (cls41 5) = 1%nat.
+Proof. rewrite (cls_singleton_b 5 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_6 : length (cls41 6) = 1%nat.
+Proof. rewrite (cls_singleton_b 6 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_7 : length (cls41 7) = 1%nat.
+Proof. rewrite (cls_singleton_b 7 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_8 : length (cls41 8) = 1%nat.
+Proof. rewrite (cls_singleton_b 8 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_9 : length (cls41 9) = 1%nat.
+Proof. rewrite (cls_singleton_b 9 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_10 : length (cls41 10) = 1%nat.
+Proof. rewrite (cls_singleton_b 10 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_11 : length (cls41 11) = 1%nat.
+Proof. rewrite (cls_singleton_b 11 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_12 : length (cls41 12) = 1%nat.
+Proof. rewrite (cls_singleton_b 12 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_13 : length (cls41 13) = 1%nat.
+Proof. rewrite (cls_singleton_b 13 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_14 : length (cls41 14) = 1%nat.
+Proof. rewrite (cls_singleton_b 14 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_15 : length (cls41 15) = 1%nat.
+Proof. rewrite (cls_singleton_b 15 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_16 : length (cls41 16) = 1%nat.
+Proof. rewrite (cls_singleton_b 16 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_17 : length (cls41 17) = 1%nat.
+Proof. rewrite (cls_singleton_b 17 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_18 : length (cls41 18) = 1%nat.
+Proof. rewrite (cls_singleton_b 18 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_19 : length (cls41 19) = 1%nat.
+Proof. rewrite (cls_singleton_b 19 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_20 : length (cls41 20) = 1%nat.
+Proof. rewrite (cls_singleton_b 20 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_21 : length (cls41 21) = 1%nat.
+Proof. rewrite (cls_singleton_b 21 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_22 : length (cls41 22) = 1%nat.
+Proof. rewrite (cls_singleton_b 22 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_23 : length (cls41 23) = 1%nat.
+Proof. rewrite (cls_singleton_b 23 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_24 : length (cls41 24) = 1%nat.
+Proof. rewrite (cls_singleton_b 24 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_25 : length (cls41 25) = 1%nat.
+Proof. rewrite (cls_singleton_b 25 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_26 : length (cls41 26) = 1%nat.
+Proof. rewrite (cls_singleton_b 26 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_27 : length (cls41 27) = 1%nat.
+Proof. rewrite (cls_singleton_b 27 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_28 : length (cls41 28) = 1%nat.
+Proof. rewrite (cls_singleton_b 28 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_29 : length (cls41 29) = 1%nat.
+Proof. rewrite (cls_singleton_b 29 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_30 : length (cls41 30) = 1%nat.
+Proof. rewrite (cls_singleton_b 30 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_31 : length (cls41 31) = 1%nat.
+Proof. rewrite (cls_singleton_b 31 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_32 : length (cls41 32) = 1%nat.
+Proof. rewrite (cls_singleton_b 32 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_33 : length (cls41 33) = 1%nat.
+Proof. rewrite (cls_singleton_b 33 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_34 : length (cls41 34) = 1%nat.
+Proof. rewrite (cls_singleton_b 34 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_35 : length (cls41 35) = 1%nat.
+Proof. rewrite (cls_singleton_b 35 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_36 : length (cls41 36) = 1%nat.
+Proof. rewrite (cls_singleton_b 36 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_37 : length (cls41 37) = 1%nat.
+Proof. rewrite (cls_singleton_b 37 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_38 : length (cls41 38) = 1%nat.
+Proof. rewrite (cls_singleton_b 38 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_39 : length (cls41 39) = 1%nat.
+Proof. rewrite (cls_singleton_b 39 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_40 : length (cls41 40) = 1%nat.
+Proof. rewrite (cls_singleton_b 40 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_41 : length (cls41 41) = 1%nat.
+Proof. rewrite (cls_singleton_b 41 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_42 : length (cls41 42) = 1%nat.
+Proof. rewrite (cls_singleton_b 42 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_43 : length (cls41 43) = 1%nat.
+Proof. rewrite (cls_singleton_b 43 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_44 : length (cls41 44) = 1%nat.
+Proof. rewrite (cls_singleton_b 44 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_45 : length (cls41 45) = 1%nat.
+Proof. rewrite (cls_singleton_b 45 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_46 : length (cls41 46) = 1%nat.
+Proof. rewrite (cls_singleton_b 46 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_47 : length (cls41 47) = 1%nat.
+Proof. rewrite (cls_singleton_b 47 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_48 : length (cls41 48) = 1%nat.
+Proof. rewrite (cls_singleton_b 48 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_49 : length (cls41 49) = 1%nat.
+Proof. rewrite (cls_singleton_b 49 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_50 : length (cls41 50) = 1%nat.
+Proof. rewrite (cls_singleton_b 50 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_51 : length (cls41 51) = 1%nat.
+Proof. rewrite (cls_singleton_b 51 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_52 : length (cls41 52) = 1%nat.
+Proof. rewrite (cls_singleton_b 52 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_53 : length (cls41 53) = 1%nat.
+Proof. rewrite (cls_singleton_b 53 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_54 : length (cls41 54) = 1%nat.
+Proof. rewrite (cls_singleton_b 54 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_55 : length (cls41 55) = 1%nat.
+Proof. rewrite (cls_singleton_b 55 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_56 : length (cls41 56) = 1%nat.
+Proof. rewrite (cls_singleton_b 56 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_57 : length (cls41 57) = 1%nat.
+Proof. rewrite (cls_singleton_b 57 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_58 : length (cls41 58) = 1%nat.
+Proof. rewrite (cls_singleton_b 58 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_59 : length (cls41 59) = 1%nat.
+Proof. rewrite (cls_singleton_b 59 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_60 : length (cls41 60) = 1%nat.
+Proof. rewrite (cls_singleton_b 60 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_61 : length (cls41 61) = 1%nat.
+Proof. rewrite (cls_singleton_b 61 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_62 : length (cls41 62) = 1%nat.
+Proof. rewrite (cls_singleton_b 62 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_63 : length (cls41 63) = 1%nat.
+Proof. rewrite (cls_singleton_b 63 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_64 : length (cls41 64) = 1%nat.
+Proof. rewrite (cls_singleton_b 64 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_65 : length (cls41 65) = 1%nat.
+Proof. rewrite (cls_singleton_b 65 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_66 : length (cls41 66) = 1%nat.
+Proof. rewrite (cls_singleton_b 66 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_67 : length (cls41 67) = 1%nat.
+Proof. rewrite (cls_singleton_b 67 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_68 : length (cls41 68) = 1%nat.
+Proof. rewrite (cls_singleton_b 68 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_69 : length (cls41 69) = 1%nat.
+Proof. rewrite (cls_singleton_b 69 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_70 : length (cls41 70) = 1%nat.
+Proof. rewrite (cls_singleton_b 70 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_71 : length (cls41 71) = 1%nat.
+Proof. rewrite (cls_singleton_b 71 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_72 : length (cls41 72) = 1%nat.
+Proof. rewrite (cls_singleton_b 72 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_73 : length (cls41 73) = 1%nat.
+Proof. rewrite (cls_singleton_b 73 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_74 : length (cls41 74) = 1%nat.
+Proof. rewrite (cls_singleton_b 74 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_75 : length (cls41 75) = 1%nat.
+Proof. rewrite (cls_singleton_b 75 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_76 : length (cls41 76) = 1%nat.
+Proof. rewrite (cls_singleton_b 76 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_77 : length (cls41 77) = 1%nat.
+Proof. rewrite (cls_singleton_b 77 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_78 : length (cls41 78) = 1%nat.
+Proof. rewrite (cls_singleton_b 78 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_79 : length (cls41 79) = 1%nat.
+Proof. rewrite (cls_singleton_b 79 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_80 : length (cls41 80) = 1%nat.
+Proof. rewrite (cls_singleton_b 80 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_81 : length (cls41 81) = 1%nat.
+Proof. rewrite (cls_singleton_b 81 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_82 : length (cls41 82) = 1%nat.
+Proof. rewrite (cls_singleton_b 82 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_83 : length (cls41 83) = 1%nat.
+Proof. rewrite (cls_singleton_b 83 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_84 : length (cls41 84) = 1%nat.
+Proof. rewrite (cls_singleton_b 84 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_85 : length (cls41 85) = 1%nat.
+Proof. rewrite (cls_singleton_b 85 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_86 : length (cls41 86) = 1%nat.
+Proof. rewrite (cls_singleton_b 86 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_87 : length (cls41 87) = 1%nat.
+Proof. rewrite (cls_singleton_b 87 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_88 : length (cls41 88) = 1%nat.
+Proof. rewrite (cls_singleton_b 88 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_89 : length (cls41 89) = 1%nat.
+Proof. rewrite (cls_singleton_b 89 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_90 : length (cls41 90) = 1%nat.
+Proof. rewrite (cls_singleton_b 90 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_91 : length (cls41 91) = 1%nat.
+Proof. rewrite (cls_singleton_b 91 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_92 : length (cls41 92) = 1%nat.
+Proof. rewrite (cls_singleton_b 92 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_93 : length (cls41 93) = 1%nat.
+Proof. rewrite (cls_singleton_b 93 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_94 : length (cls41 94) = 1%nat.
+Proof. rewrite (cls_singleton_b 94 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_95 : length (cls41 95) = 1%nat.
+Proof. rewrite (cls_singleton_b 95 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_96 : length (cls41 96) = 1%nat.
+Proof. rewrite (cls_singleton_b 96 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_97 : length (cls41 97) = 1%nat.
+Proof. rewrite (cls_singleton_b 97 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_98 : length (cls41 98) = 1%nat.
+Proof. rewrite (cls_singleton_b 98 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_99 : length (cls41 99) = 1%nat.
+Proof. rewrite (cls_singleton_b 99 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_100 : length (cls41 100) = 1%nat.
+Proof. rewrite (cls_singleton_b 100 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_101 : length (cls41 101) = 1%nat.
+Proof. rewrite (cls_singleton_b 101 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_102 : length (cls41 102) = 1%nat.
+Proof. rewrite (cls_singleton_b 102 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_103 : length (cls41 103) = 1%nat.
+Proof. rewrite (cls_singleton_b 103 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_104 : length (cls41 104) = 1%nat.
+Proof. rewrite (cls_singleton_b 104 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_105 : length (cls41 105) = 1%nat.
+Proof. rewrite (cls_singleton_b 105 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_106 : length (cls41 106) = 1%nat.
+Proof. rewrite (cls_singleton_b 106 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_107 : length (cls41 107) = 1%nat.
+Proof. rewrite (cls_singleton_b 107 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_108 : length (cls41 108) = 1%nat.
+Proof. rewrite (cls_singleton_b 108 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_109 : length (cls41 109) = 1%nat.
+Proof. rewrite (cls_singleton_b 109 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_110 : length (cls41 110) = 1%nat.
+Proof. rewrite (cls_singleton_b 110 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_111 : length (cls41 111) = 1%nat.
+Proof. rewrite (cls_singleton_b 111 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_112 : length (cls41 112) = 1%nat.
+Proof. rewrite (cls_singleton_b 112 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_113 : length (cls41 113) = 1%nat.
+Proof. rewrite (cls_singleton_b 113 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_114 : length (cls41 114) = 1%nat.
+Proof. rewrite (cls_singleton_b 114 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_115 : length (cls41 115) = 1%nat.
+Proof. rewrite (cls_singleton_b 115 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_116 : length (cls41 116) = 1%nat.
+Proof. rewrite (cls_singleton_b 116 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_117 : length (cls41 117) = 1%nat.
+Proof. rewrite (cls_singleton_b 117 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_118 : length (cls41 118) = 1%nat.
+Proof. rewrite (cls_singleton_b 118 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_119 : length (cls41 119) = 1%nat.
+Proof. rewrite (cls_singleton_b 119 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_120 : length (cls41 120) = 1%nat.
+Proof. rewrite (cls_singleton_b 120 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_121 : length (cls41 121) = 1%nat.
+Proof. rewrite (cls_singleton_b 121 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_122 : length (cls41 122) = 1%nat.
+Proof. rewrite (cls_singleton_b 122 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_123 : length (cls41 123) = 1%nat.
+Proof. rewrite (cls_singleton_b 123 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_124 : length (cls41 124) = 1%nat.
+Proof. rewrite (cls_singleton_b 124 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_125 : length (cls41 125) = 1%nat.
+Proof. rewrite (cls_singleton_b 125 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_126 : length (cls41 126) = 1%nat.
+Proof. rewrite (cls_singleton_b 126 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_127 : length (cls41 127) = 1%nat.
+Proof. rewrite (cls_singleton_b 127 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_128 : length (cls41 128) = 1%nat.
+Proof. rewrite (cls_singleton_b 128 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_129 : length (cls41 129) = 1%nat.
+Proof. rewrite (cls_singleton_b 129 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_130 : length (cls41 130) = 1%nat.
+Proof. rewrite (cls_singleton_b 130 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_131 : length (cls41 131) = 1%nat.
+Proof. rewrite (cls_singleton_b 131 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_132 : length (cls41 132) = 1%nat.
+Proof. rewrite (cls_singleton_b 132 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_133 : length (cls41 133) = 1%nat.
+Proof. rewrite (cls_singleton_b 133 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_134 : length (cls41 134) = 1%nat.
+Proof. rewrite (cls_singleton_b 134 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_135 : length (cls41 135) = 1%nat.
+Proof. rewrite (cls_singleton_b 135 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_136 : length (cls41 136) = 1%nat.
+Proof. rewrite (cls_singleton_b 136 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_137 : length (cls41 137) = 1%nat.
+Proof. rewrite (cls_singleton_b 137 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_138 : length (cls41 138) = 1%nat.
+Proof. rewrite (cls_singleton_b 138 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_139 : length (cls41 139) = 1%nat.
+Proof. rewrite (cls_singleton_b 139 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_140 : length (cls41 140) = 1%nat.
+Proof. rewrite (cls_singleton_b 140 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_141 : length (cls41 141) = 1%nat.
+Proof. rewrite (cls_singleton_b 141 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_142 : length (cls41 142) = 1%nat.
+Proof. rewrite (cls_singleton_b 142 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_143 : length (cls41 143) = 1%nat.
+Proof. rewrite (cls_singleton_b 143 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_144 : length (cls41 144) = 1%nat.
+Proof. rewrite (cls_singleton_b 144 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_145 : length (cls41 145) = 1%nat.
+Proof. rewrite (cls_singleton_b 145 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_146 : length (cls41 146) = 1%nat.
+Proof. rewrite (cls_singleton_b 146 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_147 : length (cls41 147) = 1%nat.
+Proof. rewrite (cls_singleton_b 147 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_148 : length (cls41 148) = 1%nat.
+Proof. rewrite (cls_singleton_b 148 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_149 : length (cls41 149) = 1%nat.
+Proof. rewrite (cls_singleton_b 149 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_150 : length (cls41 150) = 1%nat.
+Proof. rewrite (cls_singleton_b 150 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_151 : length (cls41 151) = 1%nat.
+Proof. rewrite (cls_singleton_b 151 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_152 : length (cls41 152) = 1%nat.
+Proof. rewrite (cls_singleton_b 152 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_153 : length (cls41 153) = 1%nat.
+Proof. rewrite (cls_singleton_b 153 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_154 : length (cls41 154) = 1%nat.
+Proof. rewrite (cls_singleton_b 154 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_155 : length (cls41 155) = 1%nat.
+Proof. rewrite (cls_singleton_b 155 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_156 : length (cls41 156) = 1%nat.
+Proof. rewrite (cls_singleton_b 156 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_157 : length (cls41 157) = 1%nat.
+Proof. rewrite (cls_singleton_b 157 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_158 : length (cls41 158) = 1%nat.
+Proof. rewrite (cls_singleton_b 158 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_159 : length (cls41 159) = 1%nat.
+Proof. rewrite (cls_singleton_b 159 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_160 : length (cls41 160) = 1%nat.
+Proof. rewrite (cls_singleton_b 160 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_161 : length (cls41 161) = 1%nat.
+Proof. rewrite (cls_singleton_b 161 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_162 : length (cls41 162) = 1%nat.
+Proof. rewrite (cls_singleton_b 162 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_163 : length (cls41 163) = 1%nat.
+Proof. rewrite (cls_singleton_b 163 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_164 : length (cls41 164) = 1%nat.
+Proof. rewrite (cls_singleton_b 164 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_165 : length (cls41 165) = 1%nat.
+Proof. rewrite (cls_singleton_b 165 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_166 : length (cls41 166) = 1%nat.
+Proof. rewrite (cls_singleton_b 166 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_167 : length (cls41 167) = 1%nat.
+Proof. rewrite (cls_singleton_b 167 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_168 : length (cls41 168) = 1%nat.
+Proof. rewrite (cls_singleton_b 168 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_169 : length (cls41 169) = 1%nat.
+Proof. rewrite (cls_singleton_b 169 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_170 : length (cls41 170) = 1%nat.
+Proof. rewrite (cls_singleton_b 170 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_171 : length (cls41 171) = 1%nat.
+Proof. rewrite (cls_singleton_b 171 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_172 : length (cls41 172) = 1%nat.
+Proof. rewrite (cls_singleton_b 172 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_173 : length (cls41 173) = 1%nat.
+Proof. rewrite (cls_singleton_b 173 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_174 : length (cls41 174) = 1%nat.
+Proof. rewrite (cls_singleton_b 174 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_175 : length (cls41 175) = 1%nat.
+Proof. rewrite (cls_singleton_b 175 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_176 : length (cls41 176) = 1%nat.
+Proof. rewrite (cls_singleton_b 176 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_177 : length (cls41 177) = 1%nat.
+Proof. rewrite (cls_singleton_b 177 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_178 : length (cls41 178) = 1%nat.
+Proof. rewrite (cls_singleton_b 178 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_179 : length (cls41 179) = 1%nat.
+Proof. rewrite (cls_singleton_b 179 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_180 : length (cls41 180) = 1%nat.
+Proof. rewrite (cls_singleton_b 180 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_181 : length (cls41 181) = 1%nat.
+Proof. rewrite (cls_singleton_b 181 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_182 : length (cls41 182) = 1%nat.
+Proof. rewrite (cls_singleton_b 182 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_183 : length (cls41 183) = 1%nat.
+Proof. rewrite (cls_singleton_b 183 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_184 : length (cls41 184) = 1%nat.
+Proof. rewrite (cls_singleton_b 184 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_185 : length (cls41 185) = 1%nat.
+Proof. rewrite (cls_singleton_b 185 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_186 : length (cls41 186) = 1%nat.
+Proof. rewrite (cls_singleton_b 186 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_187 : length (cls41 187) = 1%nat.
+Proof. rewrite (cls_singleton_b 187 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_188 : length (cls41 188) = 1%nat.
+Proof. rewrite (cls_singleton_b 188 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_189 : length (cls41 189) = 1%nat.
+Proof. rewrite (cls_singleton_b 189 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_190 : length (cls41 190) = 1%nat.
+Proof. rewrite (cls_singleton_b 190 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_191 : length (cls41 191) = 1%nat.
+Proof. rewrite (cls_singleton_b 191 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_192 : length (cls41 192) = 1%nat.
+Proof. rewrite (cls_singleton_b 192 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_193 : length (cls41 193) = 1%nat.
+Proof. rewrite (cls_singleton_b 193 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_194 : length (cls41 194) = 1%nat.
+Proof. rewrite (cls_singleton_b 194 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_195 : length (cls41 195) = 1%nat.
+Proof. rewrite (cls_singleton_b 195 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_196 : length (cls41 196) = 1%nat.
+Proof. rewrite (cls_singleton_b 196 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_197 : length (cls41 197) = 1%nat.
+Proof. rewrite (cls_singleton_b 197 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_198 : length (cls41 198) = 1%nat.
+Proof. rewrite (cls_singleton_b 198 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_199 : length (cls41 199) = 1%nat.
+Proof. rewrite (cls_singleton_b 199 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_200 : length (cls41 200) = 1%nat.
+Proof. rewrite (cls_singleton_b 200 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_201 : length (cls41 201) = 1%nat.
+Proof. rewrite (cls_singleton_b 201 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_202 : length (cls41 202) = 1%nat.
+Proof. rewrite (cls_singleton_b 202 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_203 : length (cls41 203) = 1%nat.
+Proof. rewrite (cls_singleton_b 203 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_204 : length (cls41 204) = 1%nat.
+Proof. rewrite (cls_singleton_b 204 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_205 : length (cls41 205) = 1%nat.
+Proof. rewrite (cls_singleton_b 205 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_206 : length (cls41 206) = 1%nat.
+Proof. rewrite (cls_singleton_b 206 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_207 : length (cls41 207) = 1%nat.
+Proof. rewrite (cls_singleton_b 207 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_208 : length (cls41 208) = 1%nat.
+Proof. rewrite (cls_singleton_b 208 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_209 : length (cls41 209) = 1%nat.
+Proof. rewrite (cls_singleton_b 209 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_210 : length (cls41 210) = 1%nat.
+Proof. rewrite (cls_singleton_b 210 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_211 : length (cls41 211) = 1%nat.
+Proof. rewrite (cls_singleton_b 211 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_212 : length (cls41 212) = 1%nat.
+Proof. rewrite (cls_singleton_b 212 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_213 : length (cls41 213) = 1%nat.
+Proof. rewrite (cls_singleton_b 213 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_214 : length (cls41 214) = 1%nat.
+Proof. rewrite (cls_singleton_b 214 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_215 : length (cls41 215) = 1%nat.
+Proof. rewrite (cls_singleton_b 215 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_216 : length (cls41 216) = 1%nat.
+Proof. rewrite (cls_singleton_b 216 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_217 : length (cls41 217) = 1%nat.
+Proof. rewrite (cls_singleton_b 217 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_218 : length (cls41 218) = 1%nat.
+Proof. rewrite (cls_singleton_b 218 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_219 : length (cls41 219) = 1%nat.
+Proof. rewrite (cls_singleton_b 219 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_220 : length (cls41 220) = 1%nat.
+Proof. rewrite (cls_singleton_b 220 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_221 : length (cls41 221) = 1%nat.
+Proof. rewrite (cls_singleton_b 221 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_222 : length (cls41 222) = 1%nat.
+Proof. rewrite (cls_singleton_b 222 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_223 : length (cls41 223) = 1%nat.
+Proof. rewrite (cls_singleton_b 223 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_224 : length (cls41 224) = 1%nat.
+Proof. rewrite (cls_singleton_b 224 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_225 : length (cls41 225) = 1%nat.
+Proof. rewrite (cls_singleton_b 225 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_226 : length (cls41 226) = 1%nat.
+Proof. rewrite (cls_singleton_b 226 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_227 : length (cls41 227) = 1%nat.
+Proof. rewrite (cls_singleton_b 227 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_228 : length (cls41 228) = 1%nat.
+Proof. rewrite (cls_singleton_b 228 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_229 : length (cls41 229) = 1%nat.
+Proof. rewrite (cls_singleton_b 229 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_230 : length (cls41 230) = 1%nat.
+Proof. rewrite (cls_singleton_b 230 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_231 : length (cls41 231) = 1%nat.
+Proof. rewrite (cls_singleton_b 231 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_232 : length (cls41 232) = 1%nat.
+Proof. rewrite (cls_singleton_b 232 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_233 : length (cls41 233) = 1%nat.
+Proof. rewrite (cls_singleton_b 233 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_234 : length (cls41 234) = 1%nat.
+Proof. rewrite (cls_singleton_b 234 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_235 : length (cls41 235) = 1%nat.
+Proof. rewrite (cls_singleton_b 235 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_236 : length (cls41 236) = 1%nat.
+Proof. rewrite (cls_singleton_b 236 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_237 : length (cls41 237) = 1%nat.
+Proof. rewrite (cls_singleton_b 237 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_238 : length (cls41 238) = 1%nat.
+Proof. rewrite (cls_singleton_b 238 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_239 : length (cls41 239) = 1%nat.
+Proof. rewrite (cls_singleton_b 239 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_240 : length (cls41 240) = 1%nat.
+Proof. rewrite (cls_singleton_b 240 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_241 : length (cls41 241) = 1%nat.
+Proof. rewrite (cls_singleton_b 241 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_242 : length (cls41 242) = 1%nat.
+Proof. rewrite (cls_singleton_b 242 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_243 : length (cls41 243) = 1%nat.
+Proof. rewrite (cls_singleton_b 243 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_244 : length (cls41 244) = 1%nat.
+Proof. rewrite (cls_singleton_b 244 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_245 : length (cls41 245) = 1%nat.
+Proof. rewrite (cls_singleton_b 245 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_246 : length (cls41 246) = 1%nat.
+Proof. rewrite (cls_singleton_b 246 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_247 : length (cls41 247) = 1%nat.
+Proof. rewrite (cls_singleton_b 247 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_248 : length (cls41 248) = 1%nat.
+Proof. rewrite (cls_singleton_b 248 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_249 : length (cls41 249) = 1%nat.
+Proof. rewrite (cls_singleton_b 249 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_250 : length (cls41 250) = 1%nat.
+Proof. rewrite (cls_singleton_b 250 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_251 : length (cls41 251) = 1%nat.
+Proof. rewrite (cls_singleton_b 251 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_252 : length (cls41 252) = 1%nat.
+Proof. rewrite (cls_singleton_b 252 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_253 : length (cls41 253) = 1%nat.
+Proof. rewrite (cls_singleton_b 253 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_254 : length (cls41 254) = 1%nat.
+Proof. rewrite (cls_singleton_b 254 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_255 : length (cls41 255) = 1%nat.
+Proof. rewrite (cls_singleton_b 255 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_256 : length (cls41 256) = 1%nat.
+Proof. rewrite (cls_singleton_b 256 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_257 : length (cls41 257) = 1%nat.
+Proof. rewrite (cls_singleton_b 257 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_258 : length (cls41 258) = 1%nat.
+Proof. rewrite (cls_singleton_b 258 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_259 : length (cls41 259) = 1%nat.
+Proof. rewrite (cls_singleton_b 259 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_260 : length (cls41 260) = 1%nat.
+Proof. rewrite (cls_singleton_b 260 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_261 : length (cls41 261) = 1%nat.
+Proof. rewrite (cls_singleton_b 261 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_262 : length (cls41 262) = 1%nat.
+Proof. rewrite (cls_singleton_b 262 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_263 : length (cls41 263) = 1%nat.
+Proof. rewrite (cls_singleton_b 263 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_264 : length (cls41 264) = 1%nat.
+Proof. rewrite (cls_singleton_b 264 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_265 : length (cls41 265) = 1%nat.
+Proof. rewrite (cls_singleton_b 265 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_266 : length (cls41 266) = 1%nat.
+Proof. rewrite (cls_singleton_b 266 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_267 : length (cls41 267) = 1%nat.
+Proof. rewrite (cls_singleton_b 267 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_268 : length (cls41 268) = 1%nat.
+Proof. rewrite (cls_singleton_b 268 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_269 : length (cls41 269) = 1%nat.
+Proof. rewrite (cls_singleton_b 269 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_270 : length (cls41 270) = 1%nat.
+Proof. rewrite (cls_singleton_b 270 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_271 : length (cls41 271) = 1%nat.
+Proof. rewrite (cls_singleton_b 271 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_272 : length (cls41 272) = 1%nat.
+Proof. rewrite (cls_singleton_b 272 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_273 : length (cls41 273) = 1%nat.
+Proof. rewrite (cls_singleton_b 273 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_274 : length (cls41 274) = 1%nat.
+Proof. rewrite (cls_singleton_b 274 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_275 : length (cls41 275) = 1%nat.
+Proof. rewrite (cls_singleton_b 275 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_276 : length (cls41 276) = 1%nat.
+Proof. rewrite (cls_singleton_b 276 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_277 : length (cls41 277) = 1%nat.
+Proof. rewrite (cls_singleton_b 277 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_278 : length (cls41 278) = 1%nat.
+Proof. rewrite (cls_singleton_b 278 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_279 : length (cls41 279) = 1%nat.
+Proof. rewrite (cls_singleton_b 279 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_280 : length (cls41 280) = 1%nat.
+Proof. rewrite (cls_singleton_b 280 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_281 : length (cls41 281) = 1%nat.
+Proof. rewrite (cls_singleton_b 281 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_282 : length (cls41 282) = 1%nat.
+Proof. rewrite (cls_singleton_b 282 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_283 : length (cls41 283) = 1%nat.
+Proof. rewrite (cls_singleton_b 283 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_284 : length (cls41 284) = 1%nat.
+Proof. rewrite (cls_singleton_b 284 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_285 : length (cls41 285) = 1%nat.
+Proof. rewrite (cls_singleton_b 285 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_286 : length (cls41 286) = 1%nat.
+Proof. rewrite (cls_singleton_b 286 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_287 : length (cls41 287) = 1%nat.
+Proof. rewrite (cls_singleton_b 287 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_288 : length (cls41 288) = 1%nat.
+Proof. rewrite (cls_singleton_b 288 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_289 : length (cls41 289) = 1%nat.
+Proof. rewrite (cls_singleton_b 289 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_290 : length (cls41 290) = 1%nat.
+Proof. rewrite (cls_singleton_b 290 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_291 : length (cls41 291) = 1%nat.
+Proof. rewrite (cls_singleton_b 291 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_292 : length (cls41 292) = 1%nat.
+Proof. rewrite (cls_singleton_b 292 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_293 : length (cls41 293) = 1%nat.
+Proof. rewrite (cls_singleton_b 293 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_294 : length (cls41 294) = 1%nat.
+Proof. rewrite (cls_singleton_b 294 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_295 : length (cls41 295) = 1%nat.
+Proof. rewrite (cls_singleton_b 295 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_296 : length (cls41 296) = 1%nat.
+Proof. rewrite (cls_singleton_b 296 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_297 : length (cls41 297) = 1%nat.
+Proof. rewrite (cls_singleton_b 297 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_298 : length (cls41 298) = 1%nat.
+Proof. rewrite (cls_singleton_b 298 eq_refl eq_refl). reflexivity. Qed.
+Example cls_len_299 : length (cls41 299) = 1%nat.
+Proof. rewrite (cls_singleton_b 299 eq_refl eq_refl). reflexivity. Qed.
+
