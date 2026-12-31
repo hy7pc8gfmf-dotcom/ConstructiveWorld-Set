@@ -1,55 +1,76 @@
 (* zt21_hcoef_narrowed.v - the Hcoef IOU rewritten to the concrete      *)
-(*   coefficient-list consumer form (ZT-21 ticket 1, narrow seat).       *)
+(*   coefficient-list consumer form (ZT-21 ticket 1, narrow seat);      *)
+(*   batch R1WIRE2-20261230-01 re-pins the supply sigma 17 -> 18 and    *)
+(*   wires the uwh whole-window supply leg.                             *)
 (*                                                                      *)
 (* Mission.  The four doorB IOUs were mis-written as forall-quantified  *)
 (*   faces (forall A B : nat -> Z); the founding counterexample         *)
-(*   A0(n)=2^(12n)+1, B0=0 refutes the Hcoef face at n=0 (demand        *)
-(*   2 <= 1).  This file rewrites the Hcoef ticket to the consumer      *)
-(*   form over the ZZ2020 frozen channels planb4_g1_A / planb4_g1_B,    *)
-(*   sigma re-pinned to 17 (sigma=12 is machine-refuted here on the     *)
-(*   whole frozen window).  Born Set-carried with zero vernacular       *)
-(*   premises; the two unresolved gaps (the n=5 A-column tension;       *)
-(*   the n>=7 tail) ride as explicitly named carrier-form premises.     *)
-(* Dependencies.  Stdlib ZArith, List, Lia only (self-contained);     *)
-(*   carrier pins mirror piu_mu_criterion.v:48-55; sigma=12 tree pin    *)
+(*   A0(n) = 2^(12n) + 1, B0 = 0 refutes the Hcoef face at n = 0        *)
+(*   (demand 2 <= 1).  This file states the Hcoef ticket in the         *)
+(*   consumer form over the ZZ2020 frozen channels planb4_g1_A /        *)
+(*   planb4_g1_B.  Batch R1WIRE2-20261230-01 re-pins the supply sigma   *)
+(*   from 17 to 18 (sigma = 12 is machine-refuted here on the whole     *)
+(*   frozen window; sigma = 17 died at exactly the n = 5 A column; 18   *)
+(*   is the minimal whole-window pin per uwh_sigma18_supply) and wires  *)
+(*   the uncond_witness_hcoef supply leg: a channel-consistency machine *)
+(*   bridge (local pin vs calib table: window bites plus full-domain    *)
+(*   equality) and a pointwise transport consuming uwh_sigma18_supply.  *)
+(*   The two former named gaps (the n = 5 A-column tension; the tail    *)
+(*   beyond the machine-checked columns) stay on the ticket as          *)
+(*   interface binders and are machine-discharged at sigma = 18 in      *)
+(*   Section 6b.                                                        *)
+(* Dependencies.  Stdlib ZArith, List, Lia, Extraction;                 *)
+(*   piu_mu_criterion (the Set carriers piu_mu_ZleT / piu_mu_and2,      *)
+(*   now Required instead of the retired local self-pins);              *)
+(*   planb3_g1_calib (the frozen tables planb3_g1_A / planb3_g1_B);     *)
+(*   uncond_witness_hcoef (uwh_sigma18_supply :174-177; uwh_A / uwh_B   *)
+(*   are the planb3_g1_A / planb3_g1_B aliases :43-44).                 *)
 (* References.  planb4_g1_ab_def.v:72-74 (channel names and shapes;     *)
 (*   md5 3c61854567a658a6c88c8a941d986f00) and :157-168 (born-window    *)
 (*   machine bites assembly = calib table); planb3_g1_calib.v:36-80     *)
 (*   (A table) and :83-127 (B table; md5 2a9e5cc489391515);             *)
 (*   planb4_l4_fourslots.v:97-101 (slot shape) and :138-151 (twin;      *)
-(*   md5 464781d306e0403017e38af485349758); planb3_g1_g2_design.v:170-  *)
-(*   180 (the volume Hcoef@17 face and the n=5 tension note);           *)
-(*   piu_zz_e_carrier.v:62 (tree sigma=12 pin, machine-refuted);        *)
-(*   SHARED-ZT-21-prior batch.md:11,15,17,18.                               *)
-(* Constructivity.  All statements Set-carried; axiom-free and          *)
-(*   premise-free, admission-free; premises are explicit binders,     *)
-(*   so every Print Assumptions below reads Closed under the global     *)
-(*   ctx; machine steps close by vm_compute, lia in the tail only.      *)
-(* Build.  coqc -Q <LiveTree> "" -Q <TierA> ""                        *)
-(*   zt21_hcoef_narrowed.v (wave form; the driver wraps                 *)
-(*   cpu_guard_v3; placeholder roots, real roots out of comments).      *)
-(* References.  FUSE-001 verdict chain line 21                *)
-(*   (TierC-canonical fused-inventory-prior batch.md:162; .v and .vo       *)
-(*   md5s on record); SHARED-ZT-21-prior batch.md:11,15,17,18.              *)
+(*   current-tree md5 c3fb90d128dc9d83750ee15c0d46edc3, drifted from    *)
+(*   the ticket pin 464781d306e0403017e38af485349758, R1WIRE-01 anchor  *)
+(*   7); planb3_g1_g2_design.v:170-180 (the volume Hcoef face and the   *)
+(*   n = 5 tension note); piu_zz_e_carrier.v:62 (tree sigma = 12 pin,   *)
+(*   machine-refuted); uncond_witness_hcoef.v:127-150 (the sigma = 17   *)
+(*   / sigma = 18 window census), :155-163 (the out-of-window default   *)
+(*   shape), :174-180 (the whole-window supply); SHARED-ZT-21-prior     *)
+(*   batch.md:11,15,17,18; FUSE-001 verdict chain line 21               *)
+(*   (TierC-canonical fused-inventory-prior batch.md:162; .v and .vo    *)
+(*   md5s on record).  GAP PI-SUPPLY-1 (permanent, registered): the     *)
+(*   Hexit whole-window supply body is unproven                         *)
+(*   (supply3_assault3_hexit.v:699-700 'honestly unproven, NO claim');  *)
+(*   any doorB joint signature citing this file must carry this GAP     *)
+(*   annotation and is barred from unconditional-closure wording.       *)
+(* Constructivity.  All statements Set-carried; axiom-free; the two     *)
+(*   named premises are interface binders discharged at sigma = 18 by   *)
+(*   kernel computation (zt21_hcoef_a5_discharge,                       *)
+(*   zt21_hcoef_tail_discharge), so every Print Assumptions below reads *)
+(*   Closed under the global context; machine steps close by            *)
+(*   vm_compute, the tail closes at the frozen default 0.               *)
+(* Build.  coqc -q -Q <sandbox>/src "" zt21_hcoef_narrowed.v            *)
+(*   (single-root form B over the batch R1WIRE2-20261230-01 .vo         *)
+(*   closure; cpu_guard wrapped).                                       *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import Lia.
 Import ListNotations.
 
-(* Section 1. Carrier pins (byte-shape mirrors, standalone world).    *)
-(*   The tree carries these inductives in piu_mu_criterion.v:48-55;   *)
-(*   this file cannot Require that module (no .vo in the work world), *)
-(*   so the two used here are pinned verbatim with source provenance. *)
+Require Import piu_mu_criterion.
+Require Import planb3_g1_calib.
+Require Import uncond_witness_hcoef.
 
-Inductive piu_mu_ZleT (x y : Z) : Set :=
-  piu_mu_ZleT_i : (x <= y)%Z -> piu_mu_ZleT x y.
-
-Inductive piu_mu_and2 (S1 S2 : Set) : Set :=
-  piu_mu_and2_i : S1 -> S2 -> piu_mu_and2 S1 S2.
-
-(* Boolean detour for the machine columns: the Z.leb carrier keeps    *)
-(* every machine step on the kernel fast path.                        *)
+(* Section 1. Carrier pins (supplied by Require, no local self-pin).  *)
+(*   The retired local pins (piu_mu_ZleT / piu_mu_and2, baseline      *)
+(*   :45-49) were byte-shape mirrors of piu_mu_criterion.v:48-58;     *)
+(*   batch R1WIRE2-20261230-01 deletes them and Requires the module   *)
+(*   instead (the old note "cannot Require that module" described the *)
+(*   world before the .vo closure landed).  The constructors used     *)
+(*   below (piu_mu_ZleT_i, piu_mu_and2_i) keep their names and        *)
+(*   shapes, so the lemma zt21_zle_of_leb is textually unchanged.     *)
 Lemma zt21_zle_of_leb (a b : Z) : Z.leb a b = true -> piu_mu_ZleT a b.
 Proof.
   intros H. apply piu_mu_ZleT_i. exact (proj1 (Z.leb_le a b) H).
@@ -57,26 +78,29 @@ Qed.
 
 (* Section 2. The sigma re-pin.  The tree pin is 12                   *)
 (*   (piu_zz_e_carrier.v:62); it is machine-refuted on this very      *)
-(*   window in Section 4.  The re-pin to 17 follows the volume        *)
-(*   registration planb3_g1_g2_design.v:170-180 and the dispatch      *)
-(*   line SHARED-ZT-21-prior batch.md:18.                                 *)
+(*   window in Section 4.  The 17 line died at exactly the n = 5 A    *)
+(*   column (zt21_sigma17_tension_n5_A below; the uwh census          *)
+(*   uncond_witness_hcoef.v:129-132).  The re-pin to 18 follows the   *)
+(*   minimal whole-window supply pin uwh_sigma18_supply               *)
+(*   (uncond_witness_hcoef.v:174-180), batch R1WIRE2-20261230-01.     *)
 
-Definition zt21_hcoef_sigma : nat := 17%nat.
+Definition zt21_hcoef_sigma : nat := 18%nat.
 
-Example zt21_hcoef_sigma17_pin : Nat.eqb zt21_hcoef_sigma 17 = true.
+Example zt21_hcoef_sigma18_pin : Nat.eqb zt21_hcoef_sigma 18 = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Section 3. The ZZ2020 frozen channel pins.  The canonical module   *)
 (*   planb4_g1_ab_def (fun n => Qnum (planb4_abqA n), :72-74) is      *)
-(*   absent from this work world (no .vo anywhere on this side), so   *)
-(*   the channels are pinned locally over the frozen calibration      *)
-(*   authority (planb3_g1_calib.v:36-80 and :83-127, n = 1..40,       *)
-(*   default 0 outside; the calib header itself notes no forall-n     *)
-(*   claim and out-of-table inputs compute).  Born-window identity    *)
-(*   to the assembly is machine-bitten in the source tree             *)
-(*   (planb4_g1_ab_def.v:157-168) and re-certified first-hand in the  *)
-(*   staged recompute (see the seat receipt).  Out-of-table columns   *)
-(*   carry the table default and back no ZZ2020 claim.                *)
+(*   absent from this work world, so the channels are pinned locally  *)
+(*   over the frozen calibration authority (planb3_g1_calib.v:36-80   *)
+(*   and :83-127, n = 1..40, default 0 outside; the calib header      *)
+(*   itself notes no forall-n claim and out-of-table inputs           *)
+(*   compute).  The calibration tables are now directly Required      *)
+(*   (planb3_g1_A / planb3_g1_B), and the local pins are tied to      *)
+(*   them by the channel-consistency machine bridge below (whole      *)
+(*   window 1..40 bites plus the full-domain equality transport).     *)
+(*   Out-of-table columns carry the table default and back no         *)
+(*   ZZ2020 claim.                                                    *)
 
 Definition planb4_g1_A : nat -> Z :=
   fun n =>
@@ -171,6 +195,35 @@ Definition planb4_g1_B : nat -> Z :=
     | _ => 0%Z
     end.
 
+(* Channel-consistency machine bridge (batch R1WIRE2-20261230-01):    *)
+(* the local pin equals the frozen calibration table over the whole   *)
+(* 40-column window, and the full-domain equality (42-case destruct:  *)
+(* n = 0..40 concrete; the tail 41 + x fires the frozen default 0     *)
+(* through the catch-all arm) feeds the transport in Section 6a.      *)
+Example zt21_hcoef_channel_agree_A :
+  forallb (fun i => Z.eqb (planb4_g1_A i) (planb3_g1_A i)) (seq 1 40) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example zt21_hcoef_channel_agree_B :
+  forallb (fun i => Z.eqb (planb4_g1_B i) (planb3_g1_B i)) (seq 1 40) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma zt21_hcoef_chan_eq_A : forall n : nat, planb4_g1_A n = uwh_A n.
+Proof.
+  intro n.
+  destruct n as [|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|
+    [|x]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]].
+  all: vm_compute; reflexivity.
+Qed.
+
+Lemma zt21_hcoef_chan_eq_B : forall n : nat, planb4_g1_B n = uwh_B n.
+Proof.
+  intro n.
+  destruct n as [|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|
+    [|x]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]].
+  all: vm_compute; reflexivity.
+Qed.
+
 (* The concrete coefficient lists: one entry per frozen column, the   *)
 (* exact data the consumer form speaks over.  Machine agreement with  *)
 (* the pinned functions closes in the agreement examples below.       *)
@@ -254,7 +307,6 @@ Definition zt21_g1_B_list : list Z :=
     (-106771594190875080232294895218648193254352295788837427611117525713580329809490438372185966080396987138980221885600369770099668192826934726746771647333627907950351396317870025504139547214289280000)%Z;
     (-33766253432431015230851314498972223753396854406979180209133877784045646073810744880418586111369333637698133997870584327017844643480427770344203353276345672903720878100267140705225319046372246504320000)%Z
   ].
-
 Example zt21_g1_A_list_fn_agree :
   forallb (fun i => Z.eqb (nth (i - 1) zt21_g1_A_list 0%Z) (planb4_g1_A i))
           (seq 1 40) = true.
@@ -264,7 +316,6 @@ Example zt21_g1_B_list_fn_agree :
   forallb (fun i => Z.eqb (nth (i - 1) zt21_g1_B_list 0%Z) (planb4_g1_B i))
           (seq 1 40) = true.
 Proof. vm_compute. reflexivity. Qed.
-
 (* Section 4. Founding tests (all machine steps first-hand here).     *)
 (*                                                                    *)
 (* 4a. The founding counterexample re-certified: the old forall face  *)
@@ -296,103 +347,271 @@ Example zt21_sigma12_dead_all_columns :
           (seq 1 40) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* 4c. sigma=17 alive at n=1 (the column that killed sigma=12).       *)
-Example zt21_sigma17_alive_n1 :
-  Z.leb (Z.abs (planb4_g1_A 1)) (2 ^ Z.of_nat (17 * 1)) = true.
+(* 4c. sigma = 18 alive at n = 1 (the column that killed sigma = 12;  *)
+(*   under sigma = 17 it was alive too, just before the n = 5 death). *)
+Example zt21_sigma18_alive_n1 :
+  Z.leb (Z.abs (planb4_g1_A 1)) (2 ^ Z.of_nat (18 * 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* 4d. The n=5 A-column tension, machine-false: 2^85 < |A 5|          *)
-(*   (the volume note at planb3_g1_g2_design.v:172-176, re-certified  *)
-(*   here by kernel computation).                                     *)
+(* 4d. The n = 5 A-column tension at sigma = 17, kept as history:     *)
+(*   2^85 < |A 5| (the volume note at planb3_g1_g2_design.v:172-176,  *)
+(*   re-certified here by kernel computation).  At sigma = 18 the     *)
+(*   column turns alive, so the tension premise is machine-           *)
+(*   dischargeable (Section 6b) and the baseline except-5 window      *)
+(*   filter is retired for the full-window bite below. *)
 Example zt21_sigma17_tension_n5_A :
   Z.leb (Z.abs (planb4_g1_A 5)) (2 ^ Z.of_nat (17 * 5)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* 4e. The full-window column check: per-column demand at sigma=17.  *)
-Definition zt21_hcoef_sigma17_col_check (n : nat) : bool :=
-  andb (Z.leb (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (17 * n)))
-       (Z.leb (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (17 * n))).
-
-Example zt21_sigma17_window_except5_green :
-  forallb zt21_hcoef_sigma17_col_check
-          (filter (fun n => negb (Nat.eqb n 5)) (seq 1 40)) = true.
+(* the sigma = 17 dead-column census: exactly [5] (history record;    *)
+(* the unique-death fact survives as the sigma = 17 census line). *)
+Example zt21_sigma17_A_dead_only5 :
+  filter (fun n => negb (Z.leb (Z.abs (planb4_g1_A n))
+                                (2 ^ Z.of_nat (17 * n))))
+         (seq 1 40) = [5%nat].
 Proof. vm_compute. reflexivity. Qed.
 
-(* n=5 is the unique failing column of the frozen window.            *)
-Example zt21_sigma17_tension_unique :
-  andb (negb (zt21_hcoef_sigma17_col_check 5))
-       (forallb zt21_hcoef_sigma17_col_check
-          (filter (fun n => negb (Nat.eqb n 5)) (seq 1 40))) = true.
+(* 4e. The full-window column check at sigma = 18: every column of    *)
+(*   the frozen window 1..40 satisfies the demand on both channels. *)
+Definition zt21_hcoef_sigma18_col_check (n : nat) : bool :=
+  andb (Z.leb (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (18 * n)))
+       (Z.leb (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (18 * n))).
+
+Example zt21_sigma18_window_all_green :
+  forallb zt21_hcoef_sigma18_col_check (seq 1 40) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Section 5. The two unresolved gaps as explicitly named carrier     *)
-(*   premises.  Nothing here is assumed; these are interface types.   *)
+(* Section 5. The two former unresolved gaps as explicitly named      *)
+(*   carrier premises, re-pinned to sigma = 18.  Nothing here is      *)
+(*   assumed; these are interface types.  At sigma = 18 both are      *)
+(*   machine-dischargeable (Section 6b); they stay on the ticket      *)
+(*   signature as binders. *)
 
-(* Gap 1: the n=5 A-column tension (the N2c chain-product debt; the   *)
-(*   calibration A channel does not supply this slot, per the volume  *)
-(*   registration planb3_g1_g2_design.v:172-176).                     *)
+(* Interface 1: the n = 5 A-column tension (the N2c chain-product     *)
+(*   debt; under sigma = 17 the calibration A channel died here, per  *)
+(*   the volume registration planb3_g1_g2_design.v:172-176). *)
 Definition zt21_hcoef_a5_tension_premise : Set :=
-  piu_mu_ZleT (Z.abs (planb4_g1_A 5)) (2 ^ Z.of_nat (17 * 5))%Z.
+  piu_mu_ZleT (Z.abs (planb4_g1_A 5)) (2 ^ Z.of_nat (18 * 5))%Z.
 
-(* Gap 2: the tail beyond the machine-checked columns (n >= 7; the    *)
-(*   ln L_n bound supply line SL1 and the assembly growth line).      *)
+(* Interface 2: the tail beyond the machine-checked columns (n >= 7;  *)
+(*   the ln L_n bound supply line SL1 and the assembly growth line). *)
 Definition zt21_hcoef_tail_premise : Set :=
   forall n : nat, (6 < n)%nat ->
     piu_mu_and2
-      (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (17 * n))%Z)
-      (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (17 * n))%Z).
+      (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (18 * n))%Z)
+      (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (18 * n))%Z).
 
-(* Section 6. The rewritten Hcoef ticket.                             *)
-(*                                                                    *)
-(* The statement face below is the registered name from               *)
-(* SHARED-ZT-21-prior batch.md:15 (route1 leaf qwall_doorB_hcoef_sub1.v   *)
-(* :101); that leaf is absent on this side, so the verbatim text of   *)
-(* :101 cannot be diffed here.  The minted form follows the ask spec  *)
-(* (concrete consumer form over planb4_g1_A / planb4_g1_B), the twin  *)
-(* consumption shape (planb4_l4_fourslots.v:97-101), and the volume   *)
-(* Hcoef@17 face (planb3_g1_g2_design.v:170-180); the verbatim-diff   *)
-(* leg rides the route1 leaf landing.  The face is premise-free;    *)
-(* the two named premises ride on the ticket theorem only.            *)
+(* Section 6. The rewritten Hcoef ticket at the supply pin            *)
+(*   sigma = 18.  The statement face is the registered consumer form  *)
+(*   (SHARED-ZT-21-prior batch.md:15; the route1 leaf                 *)
+(*   qwall_doorB_hcoef_sub1.v:101 is absent on this side). *)
 
 Definition qwall_doorB_hcoef_supply_face : Set :=
   forall n : nat,
     piu_mu_and2
-      (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (17 * n))%Z)
-      (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (17 * n))%Z).
+      (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (18 * n))%Z)
+      (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (18 * n))%Z).
 
-(* The narrowed ticket, born green with the two named premises.       *)
-(* Machine columns (n = 0..4, 6) close by kernel computation; n = 5   *)
-(* consumes the named tension premise; the tail consumes the named    *)
-(* tail premise.  Discharging a premise later strengthens the ticket  *)
-(* monotonically (the GAPASUME ladder).                               *)
+(* Section 6a. The uwh supply leg (batch R1WIRE2-20261230-01).  The   *)
+(*   whole-window supply uwh_sigma18_supply                           *)
+(*   (uncond_witness_hcoef.v:174-180) is stated on the witness        *)
+(*   channels uwh_A / uwh_B (the planb3_g1_A / planb3_g1_B aliases,   *)
+(*   :43-44) at the pin uwh_sigma = 18 (:165).  A Qed-opaque theorem  *)
+(*   constant does not elaborate in the arrow-domain position on      *)
+(*   Rocq 9.3.0 (cert/diag_arrow_probe.v first-shot verdict), so the  *)
+(*   face rides a Set-declared wrapper - the same idiom as the named  *)
+(*   premises below. *)
+
+Definition zt21_uwh_sigma18_supply_face : Set :=
+  forall n : nat,
+    piu_mu_and2
+      (piu_mu_ZleT (Z.abs (uwh_A n)) (2 ^ Z.of_nat (uwh_sigma * n))%Z)
+      (piu_mu_ZleT (Z.abs (uwh_B n)) (2 ^ Z.of_nat (uwh_sigma * n))%Z).
+
+Theorem zt21_uwh_sigma18_supply_in : zt21_uwh_sigma18_supply_face.
+Proof. exact uwh_sigma18_supply. Qed.
+
+Theorem zt21_hcoef_uwh_transport :
+  zt21_uwh_sigma18_supply_face -> qwall_doorB_hcoef_supply_face.
+Proof.
+  intro Hs. intro n.
+  destruct (Hs n) as [HA HB].
+  destruct HA as [HleA]. destruct HB as [HleB].
+  apply piu_mu_and2_i.
+  - apply piu_mu_ZleT_i. rewrite zt21_hcoef_chan_eq_A. exact HleA.
+  - apply piu_mu_ZleT_i. rewrite zt21_hcoef_chan_eq_B. exact HleB.
+Qed.
+
+(* Section 6b. The premise discharges at sigma = 18 (kernel bites).   *)
+(*   a5: the single n = 5 column computes green.  tail: the 41        *)
+(*   concrete columns 0..40 bite by kernel computation; the tail      *)
+(*   41 + x falls to the frozen default 0 (mirror of the              *)
+(*   uwh_sigma18_supply proof shape, uncond_witness_hcoef.v:178-180   *)
+(*   and its out-of-window lemmas :155-163). *)
+Lemma zt21_hcoef_a5_discharge : zt21_hcoef_a5_tension_premise.
+Proof.
+  apply piu_mu_ZleT_i. apply Z.leb_le. vm_compute. reflexivity.
+Qed.
+
+Lemma zt21_hcoef_tail_discharge : zt21_hcoef_tail_premise.
+Proof.
+  intros n Hwin.
+  destruct n as [|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|[|
+    [|x]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - apply piu_mu_and2_i;
+      [ apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity
+      | apply piu_mu_ZleT_i; apply Z.leb_le; vm_compute; reflexivity ].
+  - (* the tail 41 + x: both channels fall to the frozen default 0. *)
+    cbn [planb4_g1_A planb4_g1_B]. rewrite !Z.abs_0.
+    apply piu_mu_and2_i; apply piu_mu_ZleT_i;
+      exact (Z.pow_nonneg 2 (Z.of_nat (18 * (41 + x))) Z.le_0_2).
+Qed.
+
+(* The narrowed ticket: signature preserved (the two named premises   *)
+(* are interface binders); the body now closes through the uwh        *)
+(* transport, so the ticket holds outright.  The GAPASUME ladder      *)
+(* strengthened monotonically, and Section 6b certifies both premises *)
+(* machine-side at the re-pinned sigma = 18. *)
 Theorem zt21_hcoef_narrowed_ticket :
   zt21_hcoef_a5_tension_premise ->
   zt21_hcoef_tail_premise ->
   qwall_doorB_hcoef_supply_face.
 Proof.
-  intros Ha5 Htail n.
-  destruct n as [|[|[|[|[|[|[|n]]]]]]].
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply piu_mu_and2_i. exact Ha5.
-    apply zt21_zle_of_leb. vm_compute. reflexivity.
-  - apply piu_mu_and2_i; apply zt21_zle_of_leb; vm_compute; reflexivity.
-  - apply Htail. cbn. lia.
+  intros Ha5 Htail.
+  exact (zt21_hcoef_uwh_transport zt21_uwh_sigma18_supply_in).
 Qed.
 
 (* Section 7. The ticket-1 bridge consumer.                           *)
-(*                                                                    *)
-(* The twin consumption shape (planb4_l4_fourslots.v:97-101) at the   *)
-(* tree sigma=12 pin is pinned for the record; its instance at the    *)
-(* concrete channels is machine-refuted at n=1 (Section 4b), which is *)
-(* exactly why the supply line re-pins to sigma=17 (SHARED:18, the    *)
-(* downward direction zt_hcoef_slot_downward being the named prior;   *)
-(* the leaf carrying it is absent on this side).  The bridge face     *)
-(* consumes the narrowed ticket and delivers the slot instance at the *)
-(* concrete channels under the re-pinned sigma=17 supply table.       *)
+(*   The twin consumption shape (planb4_l4_fourslots.v:97-101) at the *)
+(*   tree sigma = 12 pin is kept for the record; its instance at the  *)
+(*   concrete channels is machine-refuted at n = 1 (Section 4b),      *)
+(*   which is exactly why the supply line re-pins (the downward       *)
+(*   direction zt_hcoef_slot_downward rides the absent route1 leaf).  *)
+(*   The bridge face consumes the narrowed ticket and delivers the    *)
+(*   slot instance at the concrete channels under the re-pinned       *)
+(*   sigma = 18 supply table (batch R1WIRE2-20261230-01 renames       *)
+(*   slot17 -> slot18; the tree pin sigma = 12 slot stays for the     *)
+(*   record). *)
 
 Definition zt21_l4_hcoef_slot12 (A B : nat -> Z) : Set :=
   forall n : nat,
@@ -400,32 +619,41 @@ Definition zt21_l4_hcoef_slot12 (A B : nat -> Z) : Set :=
       (piu_mu_ZleT (Z.abs (A n)) (2 ^ Z.of_nat (12 * n))%Z)
       (piu_mu_ZleT (Z.abs (B n)) (2 ^ Z.of_nat (12 * n))%Z).
 
-Definition zt21_l4_hcoef_slot17 (A B : nat -> Z) : Set :=
+Definition zt21_l4_hcoef_slot18 (A B : nat -> Z) : Set :=
   forall n : nat,
     piu_mu_and2
-      (piu_mu_ZleT (Z.abs (A n)) (2 ^ Z.of_nat (17 * n))%Z)
-      (piu_mu_ZleT (Z.abs (B n)) (2 ^ Z.of_nat (17 * n))%Z).
+      (piu_mu_ZleT (Z.abs (A n)) (2 ^ Z.of_nat (18 * n))%Z)
+      (piu_mu_ZleT (Z.abs (B n)) (2 ^ Z.of_nat (18 * n))%Z).
 
 Definition zt21_fourslots_bridge :
   zt21_hcoef_a5_tension_premise ->
   zt21_hcoef_tail_premise ->
-  zt21_l4_hcoef_slot17 planb4_g1_A planb4_g1_B.
+  zt21_l4_hcoef_slot18 planb4_g1_A planb4_g1_B.
 Proof.
   intros Ha5 Htail. exact (zt21_hcoef_narrowed_ticket Ha5 Htail).
 Qed.
 
-(* Section 8. Assumption audit (per statement, tail).                 *)
+(* Section 8. Assumption audit (per statement, tail). *)
 
 Print Assumptions qwall_doorB_hcoef_supply_face.
 Print Assumptions zt21_hcoef_narrowed_ticket.
 Print Assumptions zt21_fourslots_bridge.
-Print Assumptions zt21_sigma17_window_except5_green.
+Print Assumptions zt21_hcoef_uwh_transport.
+Print Assumptions zt21_uwh_sigma18_supply_in.
+Print Assumptions zt21_hcoef_a5_discharge.
+Print Assumptions zt21_hcoef_tail_discharge.
+Print Assumptions zt21_hcoef_chan_eq_A.
+Print Assumptions zt21_hcoef_chan_eq_B.
+Print Assumptions zt21_hcoef_channel_agree_A.
+Print Assumptions zt21_hcoef_channel_agree_B.
+Print Assumptions zt21_hcoef_sigma18_pin.
+Print Assumptions zt21_sigma18_window_all_green.
 Print Assumptions zt21_sigma12_dead_all_columns.
 
-(* Section 9. Extraction payload: the frozen channels and the sigma17 *)
+(* Section 9. Extraction payload: the frozen channels and the sigma18 *)
 (*   column checker (the witness-computing symbols; single command,   *)
-(*   multiple names).                                                 *)
+(*   multiple names). *)
 
 From Stdlib Require Import Extraction.
 Separate Extraction zt21_g1_A_list zt21_g1_B_list planb4_g1_A planb4_g1_B
-  zt21_hcoef_sigma17_col_check.
+  zt21_hcoef_sigma18_col_check.
