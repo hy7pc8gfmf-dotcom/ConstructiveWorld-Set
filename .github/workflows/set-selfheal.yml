@@ -79,6 +79,24 @@ jobs:
             fi
           fi
 
+      # 20270101 checkout fix (four consecutive exit-2 reds #397-400): the legs
+      # step runs `python .github/scripts/selfheal_set.py` but this workflow
+      # NEVER had a checkout - it relied on workspace residue from the last
+      # core furnace on the same runner. When the residue roulette turned
+      # hostile (runner restart + publish-leg workspace rotation), the script
+      # file was gone and every pass died "No such file or directory". A
+      # self-heal must never depend on implicit workspace state: check out
+      # explicitly. clean:false (NOT the checkout default true) is mandatory
+      # here: this job shares the runner workspace with the core furnace, and
+      # a git clean -ffdx could wipe build products the publish legs slice
+      # from. Only .github/scripts is needed; no clean, no depth.
+      - name: Checkout (never rely on workspace residue)
+        if: env.HEARTBEAT_SKIP != '1'
+        uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: false
+
       - name: Run the self-heal legs
         if: env.HEARTBEAT_SKIP != '1'
         shell: C:/Progra~1/Git/bin/bash.exe -e {0}

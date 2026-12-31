@@ -19,11 +19,11 @@
 
 ## 1. 库概述
 
-- **规模**：树内 `.v` 源件 595 件（2026-11-22 实测）。注册序 `ConstructiveWorld_Live/order.txt` 共 604 行、无空行，批次 `#R0`–`#R232`；其中 9 件各出现两行（双登记、两行指纹不同），去重后在册 595 件，与树内 `.v` 零差集。注册序随注册演进而增长，以当前文件为准，是库的权威引用基准：每行形如 `S01_BaseRing.v#R0-5feadce2`，`#` 之后为注册批次指纹。
+- **规模**：本条读数随注册演进而增长，动态口径以当前文件实测为准（下方快照为带日期读数，仅记录实测时点，不预断其后状态）。快照（2026-12-30 实测）：树内 `ConstructiveWorld_Live/` 顶层 `.v` 源件 2130 件；注册序 `ConstructiveWorld_Live/order.txt` 共 2053 行（含 1 行批间空行），2052 条非空行覆盖 2050 个唯一件名，其中 2 件各出现两行（双登记：`C0_SetOrderQ.v` 两行指纹相同，`pn3_atan_series.v` 两行指纹不同），批次 `#R0`–`#R936`；另有 80 件树内 `.v` 在册外（编外，去留随公开前置批次裁定，见 §7）。注册序是库的权威引用基准：每行形如 `S01_BaseRing.v#R0-5feadce2`，`#` 之后为注册批次指纹。
 - **内容**：S01–S15 构造性实数与分析基座；Banach 范数与 Padé 逼近的上界需求族（`UpReqBanach*`／`UpReqPade*`）；Boltzmann/Gibbs、GRPO/DPO 对齐与熵相关结果（S05/S06/S08/S09）；注意力链界（`Attn*`）；以及机械验证伴生件（`b1_*`、`mach_fold_q`、`abl_z2/z3_pointwise`、`abl_Hqarch_*`、`fib_machine`）。
 - **纯构造性**：全库不使用 `Axiom`/`Admitted`/经典逻辑；内核级复核要求全库 `coqchk -o` 复核得 `Axioms: <none>`（本仓要求；云端 CI 的实际结论以 §2「CI 认证」行为准，不预先断言其后结果）。
 - **Set 层 `sigT` 显式见证**：存在型结论一律给出可计算见证（有理数端点、近似根等），不停留于命题层。
-- **可提取**：以 `Separate Extraction` 生成目标语言代码；gate7 逐模块机械核对 `Obj.magic` 计数对已入库基线（`scripts/gates/gate7_extract_baseline.json`，超出登记计数即红）。基线面 282 模块中，9 件登记非零计数（最大 `UpReqAttnGibbs` 809），其余 273 件无登记非零计数（272 件实测为 0，`S11_TP3B5` 无提取产物记录）；计数较登记基线上涨即 Prop 层内容新泄入提取面的信号。
+- **可提取**：以 `Separate Extraction` 生成目标语言代码；gate7 逐模块机械核对 `Obj.magic` 计数对已入库基线（`scripts/gates/gate7_extract_baseline.json`，超出登记计数即红）。基线面读数随基线重灌演进，动态口径以当前 JSON 实测为准。快照（2026-12-30 实测·`gate_ver g7fp1`）：基线面 1602 模块，7 件登记非零 `Obj.magic` 计数（合计 160，最大 `UpAblD1S2_reqlog_UpReqCauchy` 41），`.mli` 面无任何登记非零计数，其余模块计数为 0 或无提取产物记录（39 件）；计数较登记基线上涨即 Prop 层内容新泄入提取面的信号。
 - **「率即算法」范式**：可执行件（`Defined` 计算器）与其正确性证书（`Qed` 证明）同体共存：定理与程序是同一件东西的两面。
 
 **姊妹仓分工**：完整大库（已认证 1021 件，含 π 阶梯、五常数族与 ZZ 测度路线）见 [ConstructiveWorld-Main](https://github.com/hy7pc8gfmf-dotcom/ConstructiveWorld-Main)；Main 已于 Rocq 9.3.0 完成全库内核复核认证（2026-11-07 run #9·`coqchk` 14 组·`Axioms: <none>`，GPG 签名 tag `GREEN-CERTIFIED-v1`；发布信息见其 README §2）。本仓为 Set 层精简注册面。
@@ -40,7 +40,7 @@
 | 注册序 | `order.txt` 共 604 行、无空行；9 件各双登记（18 行对应 9 件），去重后在册 595 件；批次 `#R0`–`#R232`（2026-11-22 实测） |
 | 许可 | Apache-2.0（见 `LICENSE`） |
 
-持续集成（`.github/workflows/coq.yml`）在每次推送时运行，含 Windows 认证任务与 macOS 观察任务 `coq-build-macos`（2026-11-03 起启用）。Windows 道步骤序列：gate1 禁词守卫（poison-token guard）→ gate4 注释守卫 → gate6 语句与字段 Prop 普查（较基线增长即红）→ 从本机 vo 树预置信任缓存（镜像语义，fail-open）→ 全树编译（单 Live 树·order 拓扑序·cpu_guard 温控护栏）→ gate7 提取执行（较基线增长即红）→ 树统计生成与上传 → gate5 vo 二进制隔离检查（token＋digest，对照校准）→ `coqchk` 全树内核复核（两道均为共享闭包单遍；2026-11-19 曾试 Windows 道 K 路并行、同日回退串行绿基线，正式并行移植另行立项；两道均经温控护栏）→ vo 信任缓存上传 → gate2 公理哨兵（块状态机解析 `coqchk` 日志判定 `Axioms: <none>`）→ `coqchk` 日志上传。gate3 跨树 diff 已随 2026-10-07 单树化（#C-S00c）撤除；其脚本 `scripts/gates/gate3_cross_tree_diff.py` 仍留存树内，无 CI 步骤调用。守卫脚本位于 `scripts/gates/`。两道 gate2 步均校验 `coqchk` 日志含 `Welcome to Chicken 9.3.0`（Rocq 9.3.0·2026-11-02 换基）；工具链版本不等于认证结论，后者见上表「CI 认证」行。另有观察工作流 `.github/workflows/rocqwash-triage.yml`（2026-11-19 加入）：仅在 Coq CI 以失败收场时产出 triage 报告，不改变 CI 结论。
+持续集成为现役门链：推送主道 `.github/workflows/set-ci-main.yml`（2026-11-29 list-governance 裁决自旧单件 `Coq CI` 拆分）调用共享认证体 `.github/workflows/set-ci-core.yml`（workflow_call·门步逐字承袭）。认证任务步骤序列：gate1 禁词守卫（poison-token guard，fail-fast）→ gate4 注释守卫（红＝标记不中止，终判在作业尾 gate4 红终判步）→ gate6 语句与字段 Prop 普查（较基线增长即红）→ 信任缓存播种（镜像语义·fail-open；SEED-ERA-GUARD 只认 Rocq 9.3 魔数 `436f7121000160bc`＝0x160BC，非 9.3 世代播种件全数清除、退回诚实冷编）→ 全树编译（单 Live 树·order 拓扑序·冷编·cpu_guard 温控护栏）→ gate7 提取执行（较基线增长即红）→ gate5 vo 二进制隔离检查（token＋digest，对照校准）→ `coqchk` 内核复核（锚炉全树／增量双通道自动裁决，缺账本自动回落全树；温控护栏）→ gate2 公理哨兵（块状态机解析 `coqchk` 日志判定 `Axioms: <none>`，并校验日志含 `Welcome to Chicken 9.3.0`）→ 作业尾 gate4 红终判步；产物随后经发布分片上传（`artifact-publish`）。macOS 观察档 job 已随 2026-12-26 用户令整体摘除（`set-ci-core.yml` 注释自述），现役认证道为 Windows 单侧。PR 道 `.github/workflows/set-ci-pr.yml`（新件快速预检＋共享认证体）；另有 `.github/workflows/set-selfheal.yml`（2026-11-29 加入的自愈族：infra 类失败重跑、内容类红永不重跑洗绿）与观察工作流 `.github/workflows/rocqwash-triage.yml`（2026-11-19 加入）：仅在 Coq CI 以失败收场时产出 triage 报告，不改变 CI 结论。旧单件 CI 体 `.github/workflows/coq.yml` 仍留存树内，Actions 页状态已 `disabled_manually`（2026-12-30 经 GitHub API 实测），不再随推送触发。gate3 跨树 diff 已随 2026-10-07 单树化（#C-S00c）撤除；其脚本 `scripts/gates/gate3_cross_tree_diff.py` 仍留存树内，无 CI 步骤调用。守卫脚本位于 `scripts/gates/`。工具链代际钉 `Welcome to Chicken 9.3.0`（Rocq 9.3.0·2026-11-02 换基）由现役 `set-ci-core.yml` gate2 步校验；工具链版本不等于认证结论，后者以 Actions 页为准。
 
 ## 3. 环境前置
 
