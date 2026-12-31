@@ -2307,3 +2307,4 @@ vacuity_face_a.v#R1189-6cf71d08
 vacuity_face_b.v#R1190-9c2bb080
 z2_period.v#R1191-8b19958c
 z2_period_checks.v#R1192-6e52fa41
+pn5cs_pi_pin.v#R1193-72819dd5
