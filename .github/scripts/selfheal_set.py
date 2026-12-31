@@ -213,7 +213,7 @@ def head_ci_green(pr_number, head_sha, out):
             continue
         linked = any((p or {}).get("number") == pr_number
                      for p in (r.get("pull_requests") or []))
-        if (r.get("head_sha") == sha or linked) and r.get("event") == "pull_request":
+        if (r.get("head_sha") == head_sha or linked) and r.get("event") == "pull_request":
             seen.add(r.get("id"))
             mine.append(r)
     if not mine:
