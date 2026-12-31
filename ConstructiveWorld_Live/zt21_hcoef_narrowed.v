@@ -1,6 +1,6 @@
 (* zt21_hcoef_narrowed.v - the Hcoef IOU rewritten to the concrete      *)
 (*   coefficient-list consumer form (ZT-21 ticket 1, narrow seat);      *)
-(*   batch R1WIRE2-20261230-01 re-pins the supply sigma 17 -> 18 and    *)
+(*   batch R1WIRE2-landing-batch-01 re-pins the supply sigma 17 -> 18 and    *)
 (*   wires the uwh whole-window supply leg.                             *)
 (*                                                                      *)
 (* Mission.  The four doorB IOUs were mis-written as forall-quantified  *)
@@ -8,7 +8,7 @@
 (*   A0(n) = 2^(12n) + 1, B0 = 0 refutes the Hcoef face at n = 0        *)
 (*   (demand 2 <= 1).  This file states the Hcoef ticket in the         *)
 (*   consumer form over the ZZ2020 frozen channels planb4_g1_A /        *)
-(*   planb4_g1_B.  Batch R1WIRE2-20261230-01 re-pins the supply sigma   *)
+(*   planb4_g1_B.  Batch R1WIRE2-landing-batch-01 re-pins the supply sigma   *)
 (*   from 17 to 18 (sigma = 12 is machine-refuted here on the whole     *)
 (*   frozen window; sigma = 17 died at exactly the n = 5 A column; 18   *)
 (*   is the minimal whole-window pin per uwh_sigma18_supply) and wires  *)
@@ -51,7 +51,7 @@
 (*   Closed under the global context; machine steps close by            *)
 (*   vm_compute, the tail closes at the frozen default 0.               *)
 (* Build.  coqc -q -Q <sandbox>/src "" zt21_hcoef_narrowed.v            *)
-(*   (single-root form B over the batch R1WIRE2-20261230-01 .vo         *)
+(*   (single-root form B over the batch R1WIRE2-landing-batch-01 .vo         *)
 (*   closure; cpu_guard wrapped).                                       *)
 
 From Stdlib Require Import ZArith.
@@ -66,7 +66,7 @@ Require Import uncond_witness_hcoef.
 (* Section 1. Carrier pins (supplied by Require, no local self-pin).  *)
 (*   The retired local pins (piu_mu_ZleT / piu_mu_and2, baseline      *)
 (*   :45-49) were byte-shape mirrors of piu_mu_criterion.v:48-58;     *)
-(*   batch R1WIRE2-20261230-01 deletes them and Requires the module   *)
+(*   batch R1WIRE2-landing-batch-01 deletes them and Requires the module   *)
 (*   instead (the old note "cannot Require that module" described the *)
 (*   world before the .vo closure landed).  The constructors used     *)
 (*   below (piu_mu_ZleT_i, piu_mu_and2_i) keep their names and        *)
@@ -82,7 +82,7 @@ Qed.
 (*   column (zt21_sigma17_tension_n5_A below; the uwh census          *)
 (*   uncond_witness_hcoef.v:129-132).  The re-pin to 18 follows the   *)
 (*   minimal whole-window supply pin uwh_sigma18_supply               *)
-(*   (uncond_witness_hcoef.v:174-180), batch R1WIRE2-20261230-01.     *)
+(*   (uncond_witness_hcoef.v:174-180), batch R1WIRE2-landing-batch-01.     *)
 
 Definition zt21_hcoef_sigma : nat := 18%nat.
 
@@ -195,7 +195,7 @@ Definition planb4_g1_B : nat -> Z :=
     | _ => 0%Z
     end.
 
-(* Channel-consistency machine bridge (batch R1WIRE2-20261230-01):    *)
+(* Channel-consistency machine bridge (batch R1WIRE2-landing-batch-01):    *)
 (* the local pin equals the frozen calibration table over the whole   *)
 (* 40-column window, and the full-domain equality (42-case destruct:  *)
 (* n = 0..40 concrete; the tail 41 + x fires the frozen default 0     *)
@@ -412,7 +412,7 @@ Definition qwall_doorB_hcoef_supply_face : Set :=
       (piu_mu_ZleT (Z.abs (planb4_g1_A n)) (2 ^ Z.of_nat (18 * n))%Z)
       (piu_mu_ZleT (Z.abs (planb4_g1_B n)) (2 ^ Z.of_nat (18 * n))%Z).
 
-(* Section 6a. The uwh supply leg (batch R1WIRE2-20261230-01).  The   *)
+(* Section 6a. The uwh supply leg (batch R1WIRE2-landing-batch-01).  The   *)
 (*   whole-window supply uwh_sigma18_supply                           *)
 (*   (uncond_witness_hcoef.v:174-180) is stated on the witness        *)
 (*   channels uwh_A / uwh_B (the planb3_g1_A / planb3_g1_B aliases,   *)
@@ -609,7 +609,7 @@ Qed.
 (*   direction zt_hcoef_slot_downward rides the absent route1 leaf).  *)
 (*   The bridge face consumes the narrowed ticket and delivers the    *)
 (*   slot instance at the concrete channels under the re-pinned       *)
-(*   sigma = 18 supply table (batch R1WIRE2-20261230-01 renames       *)
+(*   sigma = 18 supply table (batch R1WIRE2-landing-batch-01 renames       *)
 (*   slot17 -> slot18; the tree pin sigma = 12 slot stays for the     *)
 (*   record). *)
 

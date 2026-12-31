@@ -3,7 +3,7 @@
 (*   machine-false (founding certificate qwall_doorB_hesc_counter); this *)
 (*   file carries the narrowed Set-carried face: the ZZ2020 frozen      *)
 (*   channels zt21_g1_A / zt21_g1_B, the named Delta<>0 premise, sigma  *)
-(*   re-pinned 17 -> 18 (R1WIRE2-20261230-01) to match the sigma = 18   *)
+(*   re-pinned 17 -> 18 (R1WIRE2-landing-batch-01) to match the sigma = 18   *)
 (*   literal of the planb5_esc18_global supply limb, and the supply-leg *)
 (*   bridge layer consuming it (channel-consistency bridges, vocabulary *)
 (*   mirror bridges, Hd instantiation bridge zt21_hesc18_supply). The   *)
@@ -41,14 +41,14 @@
 (*   construction order (uwh_A_out precedent,                           *)
 (*   uncond_witness_hcoef.v:155-163). New proofs Qed-sealed.            *)
 (* Build. coqc -q -Q <sandbox>/src "" zt21_hesc_narrowed.v (Rocq        *)
-(*   9.3.0, Form B single root, wave R1WIRE2-20261230-01 closure        *)
+(*   9.3.0, Form B single root, wave R1WIRE2-landing-batch-01 closure        *)
 (*   pre-laid, thermal guard wrapped).                                  *)
 
 From Stdlib Require Import QArith.QArith QArith.Qabs ZArith.ZArith.
 From Stdlib Require Import List.
 Import ListNotations.
 
-(* R1WIRE2-20261230-01: supply-leg wiring.  planb5's re-exports are     *)
+(* R1WIRE2-landing-batch-01: supply-leg wiring.  planb5's re-exports are     *)
 (* plain Require Import (no Export), so the consumed tree faces are     *)
 (* required here explicitly; single-root Form B, closure pre-laid.      *)
 Require Import piu_mu_criterion.
@@ -155,7 +155,7 @@ Definition zt21_hesc_delta_nz_premise : Set :=
 (*   does not exist here), so this face is a reconstruction in the     *)
 (*   concrete-channel consumer form, built from the verbatim slot      *)
 (*   shape of planb4_l4_fourslots.v:105-113 with A and B bound to the  *)
-(*   frozen channels and sigma re-pinned to 18 (R1WIRE2-20261230-01).  The verbatim          *)
+(*   frozen channels and sigma re-pinned to 18 (R1WIRE2-landing-batch-01).  The verbatim          *)
 (*   same-shape assertion against the leaf source is pending and       *)
 (*   registered, never claimed.                                       *)
 
@@ -170,7 +170,7 @@ Definition qwall_doorB_hesc_supply_face
          (zt21_ec_kappa ^ Z.of_nat zt21_ec_tau
            * inject_Z (Z.of_nat q) ^ Z.of_nat (zt21_ec_sigma + zt21_ec_tau)))).
 
-(* Section 7: Supply-leg bridges (R1WIRE2-20261230-01).                 *)
+(* Section 7: Supply-leg bridges (R1WIRE2-landing-batch-01).                 *)
 
 (* (a) Channel-consistency bridges: the local frozen tables equal the   *)
 (*   planb3 calibration carriers at every n.  Rows 0..40 are concrete   *)
@@ -310,7 +310,7 @@ Proof.
   - exact H3.
 Qed.
 
-(* (c) The O-default row exposure (registered GAP, R1WIRE2-20261230-01). *)
+(* (c) The O-default row exposure (registered GAP, R1WIRE2-landing-batch-01). *)
 (*   A 0 = B 0 = 0 by the carrier's default, so delta 0 = 0 computes    *)
 (*   true and the idbF carrier at true is empty: the forall-n premise   *)
 (*   is machine-refuted at n = 0 as a total forall.  The substantive    *)
