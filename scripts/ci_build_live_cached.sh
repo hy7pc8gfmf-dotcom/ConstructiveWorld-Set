@@ -287,7 +287,7 @@ while IFS= read -r line || [ -n "$line" ]; do
         hcdig="$(closure_digest "$culprit")"
         hkey="$(printf '%s|%s' "$hown" "$hcdig" | md5sum | cut -d' ' -f1)"
         cp -f "$LIVE/$culprit.vo" "$LIVE/_vocache/$hkey.vo" 2>/dev/null
-        timeout "${PER_FILE_TIMEOUT:-3600}" \
+        timeout "${PER_FILE_TIMEOUT:-5400}" \
           "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
         rc=$?
         retried=1
@@ -302,12 +302,12 @@ while IFS= read -r line || [ -n "$line" ]; do
       culprit2="$(sed -n 's/.*Unable to locate library[[:space:]]\+\([A-Za-z0-9_]\+\).*/\1/p' "$log" | head -1)"
       if [ -n "$culprit2" ] && [ -f "$LIVE/$culprit2.v" ] && [ ! -f "$LIVE/$culprit2.vo" ]; then
         echo "SELF-HEAL-LOCATE: $m failed on missing $culprit2.vo - compiling the upstream once, then retrying"
-        timeout "${PER_FILE_TIMEOUT:-3600}" \
+        timeout "${PER_FILE_TIMEOUT:-5400}" \
           "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$culprit2.v" > "$LIVE/_$culprit2.build.log" 2>&1
         h2rc=$?
         echo "$culprit2 EXIT=$h2rc (self-heal locate compile)"
         if [ "$h2rc" -eq 0 ]; then
-          timeout "${PER_FILE_TIMEOUT:-3600}" \
+          timeout "${PER_FILE_TIMEOUT:-5400}" \
             "$COQC" -native-compiler no -q -Q "$LIVE" "" "$LIVE/$f" > "$log" 2>&1
             rc=$?
           retried=1
