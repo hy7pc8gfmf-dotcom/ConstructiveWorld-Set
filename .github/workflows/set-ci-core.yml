@@ -699,16 +699,16 @@ jobs:
 
       # SETCI-RSI-UPRESUME-001 (20261230 user order: no retry-count limits; resumable):
       # the fixed A/B/C ladder is replaced by a per-file resumable uploader
-      # (scripts/upload_artifact_resumable.py) that talks the Results API directly:
-      # per-file resume via manifest (survives retries/reruns on the self-hosted
-      # workspace), UNBOUNDED retry loop (60s backoff) bounded only by the job
-      # timeout-minutes. Shard-level resume additionally holds across rerun-failed-jobs
-      # (green shards are never re-run). Self-heal verdict wording preserved below.
+      # UPRESUME rev2 (20261230 user order: no retry-count limits): the v7 client's OWN
+      # internal retry is effectively unbounded (ATTEMPTS=1000000 x 30s >> job timeout
+      # 12h) and it resumes at BLOB level (official client re-PUTs only the aborted
+      # chunk). Shard-level resume additionally holds across rerun-failed-jobs (green
+      # shards never re-run). Self-heal verdict wording preserved below.
       - name: Upload vo trust cache shard (attempt A, proven v7 fast path)
         id: upl7_u
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
@@ -721,12 +721,11 @@ jobs:
         if: steps.upl7_u.outcome == 'failure'
         continue-on-error: true
         shell: C:/Progra~1/Git/bin/bash.exe {0}
-        run: python -I scripts/upload_artifact_resumable.py --dir "_upart${{ matrix.part }}" --name "vo-trust-cache-set-windows-part${{ matrix.part }}"
       - name: Upload gate7 extraction shard (attempt A, proven v7 fast path)
         id: upl7_x
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
@@ -739,13 +738,12 @@ jobs:
         if: steps.upl7_x.outcome == 'failure'
         continue-on-error: true
         shell: C:/Progra~1/Git/bin/bash.exe {0}
-        run: python -I scripts/upload_artifact_resumable.py --dir "_xpart${{ matrix.part }}" --name "gate7-extraction-windows-part${{ matrix.part }}"
       # --- small faces ride part 1 only (single file each; same hardening env) ---
       - name: Upload tree-stats (small face, part 1)
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
         uses: actions/upload-artifact@v7
         with:
@@ -756,7 +754,7 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
           ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
         uses: actions/upload-artifact@v7
@@ -782,7 +780,7 @@ jobs:
         if: matrix.part == 1
         continue-on-error: true
         env:
-          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 300
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
           ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
         uses: actions/upload-artifact@v7
         with:
