@@ -688,6 +688,10 @@ jobs:
             if [ -f "$f" ]; then cp -f "$f" "_upart${P}/"; fi
           done < "_cache_part_${P}.txt"
           echo "cache slice files copied: $(ls "_upart${P}" | wc -l)"
+          # UPRESUME-003 (20261231 user order: sharded upload speed): tar each shard into a
+          # SINGLE file - one container upload of ~30-60MB with v7 chunk-level resumable
+          # retry instead of ~400 per-file first-hop round trips (throttle exposure 400x -> 1x)
+          tar -czf "_upart${P}.tar.gz" -C "_upart${P}" . && echo "cache tar: $(du -h "_upart${P}.tar.gz" | cut -f1)"
           (cd extraction 2>/dev/null && find . -type f | sed 's#^\./##' | sort) > _x_list.txt || true
           XT=$(wc -l < _x_list.txt)
           echo "extraction slice: part ${P}/${N} of ${XT} files"
@@ -696,6 +700,7 @@ jobs:
             if [ -f "extraction/$f" ]; then mkdir -p "_xpart${P}/$(dirname "$f")"; cp -f "extraction/$f" "_xpart${P}/$f"; fi
           done < "_x_part_${P}.txt"
           echo "extraction slice files copied: $(find "_xpart${P}" -type f | wc -l)"
+          tar -czf "_xpart${P}.tar.gz" -C "_xpart${P}" . && echo "extraction tar: $(du -h "_xpart${P}.tar.gz" | cut -f1)"
 
       # SETCI-RSI-UPRESUME-001 (20261230 user order: no retry-count limits; resumable):
       # the fixed A/B/C ladder is replaced by a per-file resumable uploader
@@ -715,7 +720,8 @@ jobs:
         with:
           name: vo-trust-cache-set-windows-part${{ matrix.part }}
           if-no-files-found: ignore
-          path: _upart${{ matrix.part }}/**
+          overwrite: true
+          path: _upart${{ matrix.part }}.tar.gz
       - name: Upload gate7 extraction shard (attempt A, proven v7 fast path)
         id: upl7_x
         continue-on-error: true
@@ -727,7 +733,8 @@ jobs:
         with:
           name: gate7-extraction-windows-part${{ matrix.part }}
           if-no-files-found: ignore
-          path: _xpart${{ matrix.part }}/**
+          overwrite: true
+          path: _xpart${{ matrix.part }}.tar.gz
       # --- small faces ride part 1 only (single file each; same hardening env) ---
       - name: Upload tree-stats (small face, part 1)
         if: matrix.part == 1

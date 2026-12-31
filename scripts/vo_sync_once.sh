@@ -77,6 +77,14 @@ for AID in "${IDS[@]}"; do
        "https://api.github.com/repos/$REPO/actions/artifacts/$AID/zip" -o "$TMP/vo.zip" \
      && [ -s "$TMP/vo.zip" ] \
      && unzip -qo "$TMP/vo.zip" -d "$TMP/vo" 2>/dev/null; then
+     # UPRESUME-003: shard artifacts carry a single tar.gz (per-shard 1-file upload);
+     # unwrap the inner archive so downstream merge sees the usual loose file tree
+     if find "$TMP/vo" -name "*.tar.gz" | grep -q .; then
+       for TG in "$TMP/vo"/*.tar.gz; do
+         [ -e "$TG" ] || continue
+         tar -xzf "$TG" -C "$TMP/vo" 2>/dev/null || true
+       done
+     fi
     N=$(find "$TMP/vo" -name '*.vo' | wc -l)
     if [ "$N" -gt 0 ]; then
       find "$CACHE_DIR" -maxdepth 1 -name '*.vo' -delete 2>/dev/null
