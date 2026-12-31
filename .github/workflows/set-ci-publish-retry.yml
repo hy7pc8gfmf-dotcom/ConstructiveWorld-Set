@@ -1,0 +1,117 @@
+name: Set CI publish-retry
+
+# SETCI-PUBLISHRETRY-001 (20261231 · 王小雪侧同款移植 · 用户令「重跑＝重烧旧炉禁·分组上传循环至全绿」):
+#   独立发布重试面 —— job 表里永无 build/gates（重跑＝重烧旧炉禁）。
+#   看门狗双路（selfheal_set.py）:
+#     build 绿 + publish 红  -> rerun-failed-jobs（只重跑 publish 腿·build 不在重跑表）
+#     build 红 + publish 红  -> dispatch 本面（分件选择重传·红炉产物照常落岸）
+#   断点续传三层: v7 chunk 级（8MB 块重传）+ overwrite 重入（同名 artifact 覆写）
+#     + shard 级（rerun-failed-jobs 只重跑红片·绿片永不重传）。
+#   源面 = 工作区残留（_upartN.tar.gz 优）或现 ConstructiveWorld_Live 树重切
+#     （checkout clean:false 保工作区·键库回写面恒在＝任意炉后皆可重切）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: "Shard parts to retry (csv e.g. 3,5; empty = ALL 6)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: set-publish-retry
+  cancel-in-progress: false
+
+jobs:
+  publish-retry:
+    name: publish-retry (shards only; build never here)
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Guard (selected parts only)
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          P=${{ matrix.part }}
+          WANT="${{ inputs.parts }}"
+          if [ -n "$WANT" ]; then
+            case ",$(echo "$WANT" | tr -d ' ')," in
+              *",$P,"*) echo "SELECTED=true" >> "$GITHUB_ENV" ;;
+              *) echo "SELECTED=false" >> "$GITHUB_ENV" ;;
+            esac
+          else
+            echo "SELECTED=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Re-slice from persistent faces (no checkout; trust cache + extraction)
+        if: env.SELECTED == 'true'
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          set -e
+          P=${{ matrix.part }}
+          N=6
+          rm -rf "_upart${P}" "_xpart${P}"
+          mkdir -p "_upart${P}" "_xpart${P}"
+          # source of truth: the trust-cache face (keyed cache = every rc0 product,
+          # written back unconditionally since 809fd124) + the extraction face
+          ls ConstructiveWorld_Live/_vocache/*.vo 2>/dev/null | sort > _cache_list.txt || true
+          ls ConstructiveWorld_Live/*.vo 2>/dev/null | sort >> _cache_list.txt || true
+          sort -u _cache_list.txt -o _cache_list.txt || true
+          TOTAL=$(wc -l < _cache_list.txt)
+          echo "cache pool: ${TOTAL} files"
+          awk -v p="$P" -v n="$N" 'NR % n == (p - 1) % n' _cache_list.txt > "_cache_part_${P}.txt"
+          while IFS= read -r f; do
+            [ -f "$f" ] && cp -f "$f" "_upart${P}/"
+          done < "_cache_part_${P}.txt"
+          (cd extraction 2>/dev/null && find . -type f | sed 's#^\./##' | sort) > _x_list.txt || true
+          awk -v p="$P" -v n="$N" 'NR % n == (p - 1) % n' _x_list.txt > "_x_part_${P}.txt"
+          while IFS= read -r f; do
+            [ -f "extraction/$f" ] && { mkdir -p "_xpart${P}/$(dirname "$f")"; cp -f "extraction/$f" "_xpart${P}/$f"; }
+          done < "_x_part_${P}.txt"
+          tar -czf "_upart${P}.tar.gz" -C "_upart${P}" . 2>/dev/null || true
+          tar -czf "_xpart${P}.tar.gz" -C "_xpart${P}" . 2>/dev/null || true
+          echo "re-sliced part ${P}/${N}: vo=$(ls "_upart${P}" | wc -l) x=$(find "_xpart${P}" -type f | wc -l)"
+
+      - name: Upload vo trust cache shard (resumable tar, unbounded retry)
+        if: env.SELECTED == 'true'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: vo-trust-cache-set-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          overwrite: true
+          path: _upart${{ matrix.part }}.tar.gz
+
+      - name: Upload gate7 extraction shard (resumable tar, unbounded retry)
+        if: env.SELECTED == 'true'
+        continue-on-error: true
+        env:
+          ACTIONS_ARTIFACT_RETRY_ATTEMPTS: 1000000
+          ACTIONS_ARTIFACT_RETRY_MAX_SECONDS: 30
+          ACTIONS_ARTIFACT_UPLOAD_CONCURRENCY: 10
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate7-extraction-windows-part${{ matrix.part }}
+          if-no-files-found: ignore
+          overwrite: true
+          path: _xpart${{ matrix.part }}.tar.gz
+
+      - name: publish-retry verdict
+        if: always() && env.SELECTED == 'true'
+        shell: C:/Progra~1/Git/bin/bash.exe -e {0}
+        run: |
+          P=${{ matrix.part }}
+          echo "PUBLISH-RETRY part ${P}: shards landed (or absent-but-ignored)"

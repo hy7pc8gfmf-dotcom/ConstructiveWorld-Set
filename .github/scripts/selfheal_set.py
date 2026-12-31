@@ -162,11 +162,39 @@ def classify_run(run_id, out):
             verdict = verdict if verdict == "content-red" else "unknown"
             out.append("triage %s: job %s red at %s - unclassified, hold"
                        % (run_id, jb.get("name"), names))
+    # SETCI-PUBLISHRETRY-001 (20261231 · 王小雪侧同款移植): dual-path watchdog.
+    #   build GREEN + publish legs red(INFRA) -> rerun-failed-jobs (publish-only;
+    #     build never in the rerun table).
+    #   build RED + publish legs red(INFRA)  -> dispatch publish-retry face with the
+    #     failed parts (red-furnace products still land; rerun = reburning the old
+    #     furnace is forbidden by user order 20261230).
+    build_failed = any(
+        jb.get("conclusion") == "failure" and "build" in jb.get("name", "").lower()
+        for jb in jobs.get("jobs", []))
+    publish_failed_parts = []
+    for jb in jobs.get("jobs", []):
+        if jb.get("conclusion") != "failure":
+            continue
+        nm = jb.get("name", "")
+        if "publish" in nm.lower():
+            import re as _re
+            m = _re.search(r"part (\d+)", nm)
+            if m:
+                publish_failed_parts.append(m.group(1))
     if rerun_targets:
-        rc, err = gh_api("/repos/%s/actions/runs/%s/rerun-failed-jobs" % (REPO, run_id),
-                         method="POST")
-        out.append("triage %s: rerun-failed-jobs -> %s"
-                   % (run_id, "201 requested" if not err else "refused: %s" % err))
+        if build_failed and publish_failed_parts:
+            parts_csv = ",".join(sorted(set(publish_failed_parts)))
+            body = {"ref": "main", "inputs": {"parts": parts_csv}}
+            rc, err = gh_api("/repos/%s/actions/workflows/set-ci-publish-retry.yml/dispatches"
+                             % REPO, method="POST", body=body)
+            out.append("triage %s: build RED + publish shards %s red -> dispatch "
+                       "publish-retry (no furnace rerun) -> %s"
+                       % (run_id, parts_csv, "204 dispatched" if not err else "refused: %s" % err))
+        else:
+            rc, err = gh_api("/repos/%s/actions/runs/%s/rerun-failed-jobs" % (REPO, run_id),
+                             method="POST")
+            out.append("triage %s: rerun-failed-jobs (publish-only) -> %s"
+                       % (run_id, "201 requested" if not err else "refused: %s" % err))
     return verdict
 
 
