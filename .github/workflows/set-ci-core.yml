@@ -425,13 +425,32 @@ jobs:
           export COQCHK="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqchk.exe"
           export COQLIB="D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/lib/coq"
           export ROCQLIB="$COQLIB"
+          # FP-SKIP cross-furnace inheritance loop (G7FP-INHERIT-001, 20270101):
+          # the seed block restores the previous furnace's freshly minted
+          # extraction/gate7_extract_baseline.next.json from the real cache
+          # face, but --baseline still pointed at the COMMITTED json, which
+          # lags every landing (Rx-C promotion was manual and never ran for
+          # four days - furnaces #177/#178/#179/#184 each re-paid the full
+          # extraction tax). Prefer the seeded fresh account when it is
+          # complete and gate_ver-compatible; fall back to the committed
+          # baseline otherwise (red-round partial-account guard: the account
+          # is consumed only when it parses, carries >=2000 module entries
+          # and the driver's own GATE_VER, else the committed face stays
+          # the source of truth).
+          G7_BASELINE="scripts/gates/gate7_extract_baseline.json"
+          if python -I scripts/gates/g7_seed_baseline_guard.py; then
+            G7_BASELINE="extraction/gate7_extract_baseline.next.json"
+            echo "G7FP-INHERIT: baseline = seeded fresh account (extraction/gate7_extract_baseline.next.json)"
+          else
+            echo "G7FP-INHERIT: committed baseline stays authoritative (guard above explains)"
+          fi
           python scripts/gates/gate7_extract_run.py \
             --coqc "D:/ComplexAnalysis/attn/ocaml_work_20261101/opam-root/default/bin/coqc.exe" \
             --tree ConstructiveWorld_Live \
             --order ConstructiveWorld_Live/order.txt \
             --workdir _gate7_work \
             --timeout 1800 \
-            --gate --baseline scripts/gates/gate7_extract_baseline.json \
+            --gate --baseline "$G7_BASELINE" \
             --extraction-dir extraction/ \
             --baseline-out extraction/gate7_extract_baseline.next.json \
             --json gate7_report.json
