@@ -2382,3 +2382,10 @@ pi_norm_phase582_arith.v#R1285-faf047a4
 pi_norm_piu_kernel_face.v#R1286-3f2f268f
 pi_norm_exit_budget_slot.v#R1288-bd39b937
 pi_norm_355_113_exitpin.v#R1289-5927ac4b
+pi_norm_q3m_ext.v#R1290-43f0aa42
+philipp_kernel_inhabit_k2.v#R1291-bc9a5726
+pi_norm_cyclo_table_h2_bind2001.v#R1292-c73dd725
+pi_track_orbit_deep384.v#R1293-51f85440
+pi_norm_exitpin_14c_land_table.v#R1294-da7cae74
+pi_norm_farey_band_split_face.v#R1295-2cc9ddae
+zzphi_skeleton_segfold_face.v#R1296-c72c7168
