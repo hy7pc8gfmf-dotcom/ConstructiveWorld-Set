@@ -2431,3 +2431,10 @@ hexit_bridge_l6_indep_check
 hexit_closed_l6_indep_check
 planb_bridge_hcoef18_indep_check
 pi_norm_weave_general
+hya_gap1_supply
+hya_lat3_grind
+hya_pstretch_chain
+hya_sigma17_psi
+hya_sigma17_synface
+oj_s2_hya_pstretch_chain
+philipp_err2_face
