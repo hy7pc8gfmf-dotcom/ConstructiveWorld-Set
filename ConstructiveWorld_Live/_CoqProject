@@ -2261,3 +2261,12 @@ pi_norm_sixslot_audit.v
 pi_norm_weyl_disc_face.v
 probe_qarith.v
 qi_x16.v
+piu_mu46_witness.v
+piu_mu46_crosscheck.v
+piu_mu46_consume.v
+piu_zzc_single_source.v
+piu_zzc_valley_axis.v
+piu_zzc_grid_empty.v
+piu_v2_tail_traj.v
+piu_v2_discriminator.v
+piu_v2_l1_shape.v

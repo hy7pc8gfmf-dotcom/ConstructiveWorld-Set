@@ -2261,3 +2261,12 @@ pi_norm_sixslot_audit.v#R1334-6b8d8dce
 pi_norm_weyl_disc_face.v#R1335-a2d3b19e
 probe_qarith.v#R1336-890cb46a
 qi_x16.v#R1337-13f7f572
+piu_mu46_witness.v#R1338-0944b1d8
+piu_mu46_crosscheck.v#R1339-3ab80172
+piu_mu46_consume.v#R1340-57df8e91
+piu_zzc_single_source.v#R1341-f39069f3
+piu_zzc_valley_axis.v#R1342-65a78dcd
+piu_zzc_grid_empty.v#R1343-1c1c9d05
+piu_v2_tail_traj.v#R1344-09db806e
+piu_v2_discriminator.v#R1345-05107abb
+piu_v2_l1_shape.v#R1346-ad084ada
