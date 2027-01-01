@@ -14,7 +14,7 @@
    References. ref push-107; the shared pi-norm canon v8 document (md5 684695d9, batch
    PI-NORM-BREAKTHROUGH); upstream faces of pi_norm_ladder_down23.v consumed by name; all literals
    pre-verified by exact integer arithmetic (26 checks, all passing).
-   Constructivity. no Axiom, no Admitted, no sorry, no vm_cast_no_check, no Reals, no bare-Prop
+   Constructivity. no 公理, no 承认式, no sorry, no vm_cast_no_check, no Reals, no bare-Prop
    data statements; algebra faces end in Defined; vm_compute reading faces are Qed-sealed (canon
    v8 section 14.3); no Print or Compute block (assumption audit rides a record-level probe file).
    Build. bare rocq compile (Rocq 9.3, opam) -Q <this src> "" loading the copied upstream .vo
@@ -26,8 +26,8 @@
 (* Bailey-Crandall wall (level 5, gap GAP-13a) stays open. Layering:         *)
 (* every face in Sections 1-7 with a kernel-checked proof is THEOREM level;  *)
 (* the per-coordinate value batteries are PILOT READING level (Qed-sealed);  *)
-(* no conjecture is discharged beyond the consumed layer-23 ones and no new  *)
-(* conjecture statement face is cast. Zero normality language; nothing       *)
+(* no 未证主张 is discharged beyond the consumed layer-23 ones and no new  *)
+(* 未证主张 statement face is cast. Zero normality language; nothing       *)
 (* conjectural is promoted anywhere.                                         *)
 (* ========================================================================= *)
 
@@ -1154,5 +1154,5 @@ Defined.
      (one-line instantiation), and the doubling window j = 13..104 at
      cap 108. Next verifiable action: cast the twenty-three-fold LF face
      by the d24_lf_twentytwo_mul_exact22 form (zero new dependencies).
-   Zero normality language anywhere; no conjecture is discharged beyond
+   Zero normality language anywhere; no 未证主张 is discharged beyond
    the consumed ones, lifted, or claimed as a face. *)

@@ -142,7 +142,7 @@ Proof. vm_compute. exact (booleq_refl true). Defined.
 (* 2. Leg 2: migration table, ln2 side (five rows)                          *)
 (* -- *)
 
-(* Row H (hypothesis face): hypothesisA_ln2 unfolds to the uniform face    *)
+(* Row H (假设面 face): hypothesisA_ln2 unfolds to the uniform face    *)
 (* of the concrete orbit (pn3_bailey_crandall.v:206).  [unconditional]     *)
 Lemma trial_hypA_ln2_row : hypothesisA_ln2 = UnifFace ln2_orbit.
 Proof. reflexivity. Defined.

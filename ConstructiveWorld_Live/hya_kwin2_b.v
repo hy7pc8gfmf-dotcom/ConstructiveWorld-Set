@@ -20,7 +20,7 @@
 (*   "" -o [mint-tree]/wave-red32-053/hya_kwin2_b.vo hya_kwin2_b.v        *)
 (*   (Rocq 9.3.0; cwd = wave-red32-053/s2; .vo lands in wave-red32-053.)  *)
 (* References. SHARED-BRIEF-PI-NORM-[batch].md :26/:37 (main wall;        *)
-(*   limb-2 conjecture-layer); RED32-050 verdict (double ledger R-8/D-1/  *)
+(*   limb-2 未证主张-layer); RED32-050 verdict (double ledger R-8/D-1/  *)
 (*   D-7); engine chain wave-red32-050/s2/hya_kwin_b.v via                *)
 (*   wave-red32-040/s3/hya_sp_c.v (verbatim); frozen rows                 *)
 (*   wave-red32-010/hya_limb2_nonzero.v + planb3_g1_calib.v (T2);         *)
@@ -363,7 +363,7 @@ Proof. intros a b n. unfold linformR, M. ring. Qed.
 (* nonzero remainder (battery CHECK2), so the SAME [-3,3] scan domain as *)
 (* the row-7 precedent applies; each 7-point sweep is zero-free.         *)
 (* [unconditional] Honest scope: per-pin all-Z faces only; the all-rows  *)
-(* universal stays open; the limb-2 body stays conjecture-layer; clear   *)
+(* universal stays open; the limb-2 body stays 未证主张-layer; clear   *)
 (* is not regular.                                                       *)
 (* ============================== *)
 
@@ -531,7 +531,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* per-pin all-Z only; the all-rows universal is NOT claimed (per-pin    *)
 (* accumulation is not the family universal); the rt-2 global-shape      *)
 (* negative STANDS for any global polynomial shape; the limb-2 body      *)
-(* stays conjecture-layer; clear is not regular.                         *)
+(* stays 未证主张-layer; clear is not regular.                         *)
 (* ============================== *)
 
 Theorem M_25_nz : forall n : Z, M UA25 UB25 n <> 0.

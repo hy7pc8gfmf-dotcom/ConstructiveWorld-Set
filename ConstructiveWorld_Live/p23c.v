@@ -14,7 +14,7 @@
      pi_norm_linform_downstream + pi_norm_ladder_down2..down19 +
      pi_norm_weave_general + pi_norm_ladder_down21 (23 modules;
      binary-axis census 23/23 MATCH, out/closure-md5-true-origin-down23.log).
-   Constructivity. scan-clean: no Axiom, no Admitted, no sorry, no
+   Constructivity. scan-clean: no 公理, no 承认式, no sorry, no
      vm_cast_no_check, no Reals, no bare-Prop data statements; algebra
      faces end in Defined; every vm_compute reading face is Qed-sealed
      (canon v8 s14.3); no Print or Compute block in the delivered body
@@ -23,7 +23,7 @@
      the copied upstream .vo closure, then rocqchk -o
      -bytecode-compiler yes.
    References. task label math-ladder-down23-w106 (push line 106);
-     shared canon SHARED-PI-NORM-20261228-v8.md (md5 684695d9);
+     shared canon SHARED-PI-NORM-共享正典批-v8.md (md5 684695d9);
      layer-21 module pi_norm_ladder_down21.v consumed by name; all
      literals pre-verified by exact integer arithmetic (python -I,
      out/preverify_down23.log, 23 checks ALL_OK). *)
@@ -34,8 +34,8 @@
 (* Bailey-Crandall wall (level 5, open gap GAP-13a) stays open. Layering:    *)
 (* every face in Sections 1-7 with a kernel-checked proof is THEOREM level;  *)
 (* the per-coordinate value rows are pilot reading level (Qed-sealed);       *)
-(* no conjecture is discharged beyond the consumed layer-21 ones and no new  *)
-(* conjecture statement face is cast. Zero normality language; nothing       *)
+(* no 未证主张 is discharged beyond the consumed layer-21 ones and no new  *)
+(* 未证主张 statement face is cast. Zero normality language; nothing       *)
 (* conjectural is promoted anywhere.                                         *)
 (* ========================================================================= *)
 

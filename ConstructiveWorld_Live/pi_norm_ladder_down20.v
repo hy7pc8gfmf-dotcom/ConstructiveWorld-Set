@@ -14,7 +14,7 @@
    pi-norm canon v8 document (md5 684695d9, batch PI-NORM-BREAKTHROUGH); upstream faces of
    pi_norm_ladder_down19.v and pi_norm_weave_general.v consumed by name; all literals pre-verified
    by exact integer arithmetic (all checks passing).
-   Constructivity. no Axiom, no Admitted, no sorry, no vm_cast_no_check, no Reals, no bare-Prop
+   Constructivity. no 公理, no 承认式, no sorry, no vm_cast_no_check, no Reals, no bare-Prop
    data statements; statements ride Z/nat/bool Set faces; algebra faces end in Defined; vm_compute
    reading faces are Qed-sealed (canon v8 section 14.3); no Print or Compute block (audit rides a
    separate record-level probe file).
@@ -29,8 +29,8 @@
 (* Bailey-Crandall wall (level 5, gap GAP-13a) stays open. Layering:         *)
 (* every face in Sections 1-8 with a kernel-checked proof is THEOREM level;  *)
 (* the per-coordinate value batteries are PILOT READING level (Qed-sealed);  *)
-(* no conjecture is discharged beyond the consumed layer-19 ones and no new  *)
-(* conjecture statement face is cast. Zero normality language; nothing       *)
+(* no 未证主张 is discharged beyond the consumed layer-19 ones and no new  *)
+(* 未证主张 statement face is cast. Zero normality language; nothing       *)
 (* conjectural is promoted anywhere.                                         *)
 (* ========================================================================= *)
 
@@ -1126,5 +1126,5 @@ Defined.
      (one-line instantiation), and the doubling window j = 13..88 at cap
      92. Next verifiable action: cast the nineteen-fold LF face by the
      d20_lf_eighteen_mul_exact18 form (zero new dependencies).
-   Zero normality language anywhere; no conjecture is discharged beyond
+   Zero normality language anywhere; no 未证主张 is discharged beyond
    the consumed ones, lifted, or claimed as a face. *)

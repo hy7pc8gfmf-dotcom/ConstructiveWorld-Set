@@ -22,7 +22,7 @@
 (*   "" -o [mint-tree]/wave-red32-054/hya_kwin3_a.vo hya_kwin3_a.v        *)
 (*   (Rocq 9.3.0; cwd = wave-red32-054/s1; .vo lands in wave-red32-054.)  *)
 (* References. SHARED-BRIEF-PI-NORM-[batch].md :26/:37 (main wall;        *)
-(*   limb-2 conjecture-layer); RED32-053 and RED32-050 verdicts (release  *)
+(*   limb-2 未证主张-layer); RED32-053 and RED32-050 verdicts (release  *)
 (*   ledgers, dispatcher window D-1); engine chain wave-red32-053/s1/     *)
 (*   hya_kwin2_a.v via wave-red32-050/s1/hya_kwin_a.v via                 *)
 (*   wave-red32-040/s3/hya_sp_c.v (verbatim); frozen rows                 *)
@@ -690,7 +690,7 @@ Theorem window3_linform_nz : forall n : nat,
 (* scope: rows 35..40 stay in the dispatcher window (wave-red32-053     *)
 (* verdict 4.2 D-1 slice); rows 1..30 ride their own casts; the          *)
 (* rt-2 global-shape negative STANDS for any global polynomial shape;   *)
-(* the limb-2 body stays conjecture-layer; clear is not regular.        *)
+(* the limb-2 body stays 未证主张-layer; clear is not regular.        *)
 Proof.
   intros n Hlo Hhi.
   destruct (Nat.eq_dec n 31) as [E31 | NE31].

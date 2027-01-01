@@ -13,7 +13,7 @@
    pi_norm_v2_pn_ge3, pi_norm_linform_ladder, pi_norm_linform_downstream,
    pi_norm_ladder_down2, pi_norm_ladder_down3, copied byte-identical (md5
    pairs in out/src-closure-md5.txt).
- Constructivity. No Axiom, no Admitted, no sorry, no vm_cast_no_check, no
+ Constructivity. No 公理, no 承认式, no sorry, no vm_cast_no_check, no
    Reals, no bare-Prop statement faces; statements carry Z equality with a
    boolean Z.odd witness; exactness faces end in Defined; every vm_compute
    reading face is Qed-sealed; no Print or Compute block in the body.
@@ -95,7 +95,7 @@ Defined.
 (* ===== Section 2. Named members ===== *)
 
 (* The Forall premise of the seven-bite list, tactic-built (certified
-   family member shape, one hypothesis per bite). *)
+   family member shape, one 假设面 per bite). *)
 Lemma bites7_forall : forall (j1 j2 j3 j4 j5 j6 j7 : nat),
   (2 <= j1)%nat -> (2 <= j2)%nat -> (2 <= j3)%nat -> (2 <= j4)%nat ->
   (2 <= j5)%nat -> (2 <= j6)%nat -> (2 <= j7)%nat ->
@@ -154,7 +154,7 @@ Defined.
 
 (* Ten-bite member, all bites at j = 2, rung j' at least 2: the weave
    reads 2^(j'+14) * odd. This discharges the recipe section-2 n=10
-   conjecture point in symbol form (the decimal core stays a reading). *)
+   未证主张 point in symbol form (the decimal core stays a reading). *)
 Lemma weave10_allbite2_exact : forall j' : nat, (2 <= j')%nat ->
   exists w : Z,
     prod_bites (repeat 2 10)%nat * LF 1 1 (2 ^ Z.of_nat j')

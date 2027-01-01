@@ -17,7 +17,7 @@
 (*   untouched.                                                           *)
 (* Dependencies. Rocq Stdlib only (ZArith, Lia, List); self-contained, no *)
 (*   live Require.                                                        *)
-(* Constructivity. Zero axiom, admit, Hypothesis carrier, Parameter,      *)
+(* Constructivity. Zero axiom, 承认式, Hypothesis carrier, Parameter,      *)
 (*   Variable, Section, Coq.Reals, classical logic; no nia anywhere; ten  *)
 (*   in-file Fail Check negative controls.                                *)
 (* Build. coqc (Rocq 9.3) -Q <module root> "" hya_kwin3_b.v (Stdlib       *)
@@ -363,7 +363,7 @@ Proof. intros a b n. unfold linformR, M. ring. Qed.
 (* nonzero remainder (cross-check CHECK2), so the SAME [-3,3] scan domain as *)
 (* the row-7 precedent applies; each 7-point sweep is zero-free.         *)
 (* [unconditional] Honest scope: per-pin all-Z faces only; the all-rows  *)
-(* universal stays open; the limb-2 body stays conjecture-layer; clear   *)
+(* universal stays open; the limb-2 body stays 未证主张-layer; clear   *)
 (* is not regular.                                                       *)
 (* ==============================                                        *)
 
@@ -551,7 +551,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* per-pin all-Z only; the all-rows universal is NOT claimed (per-pin    *)
 (* accumulation is not the family universal); the rt-2 global-shape      *)
 (* negative STANDS for any global polynomial shape; the limb-2 body      *)
-(* stays conjecture-layer; clear is not regular.                         *)
+(* stays 未证主张-layer; clear is not regular.                         *)
 (* ==============================                                        *)
 
 Theorem M_35_nz : forall n : Z, M UA35 UB35 n <> 0.

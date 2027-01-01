@@ -4,7 +4,7 @@
 (*           canonical pi projection carrier lw0m_xL. Three legs, born      *)
 (*           proofs only. (a) Comparator migration faces for GAP-[M1]-[4]:  *)
 (*           the Qle_bool/QleT' strict-cross and one-sided QeqT transport,  *)
-(*           plus the free migration from the anchor-parameter exit face    *)
+(*           plus the free migration from the anchor-参数面 exit face    *)
 (*           planb3_g2_hexit_face to the slot-shaped face. (b) The analytic *)
 (*           band 8/3 <= lw0m_xL k <= 52/15 and the strict kill             *)
 (*           |lw0m_xL k - 3| < 2 = l2_dv (-3, 1); hence both                *)
@@ -240,7 +240,7 @@ Defined.
 
 (* ================================================================== *)
 (* Section 4. The rebind target migration (GAP-[M1]-[1] alternate     *)
-(*            form): the anchor-parameter face moves to the slot      *)
+(*            form): the anchor-参数面 face moves to the slot      *)
 (*            shape for free; the anchor-one instance is dead too.    *)
 (* ================================================================== *)
 

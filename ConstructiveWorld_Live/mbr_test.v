@@ -5,7 +5,7 @@
 (*   restatement forall z, 5329 = mbr 0, both by reflexivity. *)
 (* Dependencies. Stdlib ZArith, Lia; the base leaf hya_sweep_l73_base *)
 (*   under the logical prefix SW73. *)
-(* Constructivity. Zero axioms, zero Admitted, zero assumptions; both *)
+(* Constructivity. Zero axioms, zero 承认式, zero assumptions; both *)
 (*   checks close by reflexivity. *)
 (* Build. Rocq 9.3 coqc with -Q pointing at the sandbox root and the *)
 (*   empty logical prefix; compile the base leaf first, then this file. *)

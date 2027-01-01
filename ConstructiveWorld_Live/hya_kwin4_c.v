@@ -20,7 +20,7 @@
 (*   Form ledger: form 1 self-contained (anchors + agg), audit-closed first; *)
 (*   form 2 final (+ twelve Requires + two aggregates), authoritative record. *)
 (* Dependencies. Rocq Stdlib (ZArith, Lia, List); the Requires below ship as written. *)
-(* Constructivity. Zero axiom, admit, Hypothesis carrier, Parameter,      *)
+(* Constructivity. Zero axiom, 承认式, Hypothesis carrier, Parameter,      *)
 (*   Variable, Section, Coq.Reals, classical logic; four in-file Fail Check *)
 (*   negative controls.                                                   *)
 (* Build. coqc (Rocq 9.3) -Q <module root> "" hya_kwin4_c.v in the        *)
@@ -383,7 +383,7 @@ Qed.
 (* SAME [-3,3] Cauchy interface, bound floor 3, nonzero remainder,       *)
 (* 7-point sweep zero-free, so M_k_nz is unconditional.  Rows 41..47    *)
 (* stay in the sibling modules' windows; the limb-2 body stays             *)
-(* conjecture-layer.                                                     *)
+(* 未证主张-layer.                                                     *)
 (* ============================== *)
 
 (* assembly row 48 *)

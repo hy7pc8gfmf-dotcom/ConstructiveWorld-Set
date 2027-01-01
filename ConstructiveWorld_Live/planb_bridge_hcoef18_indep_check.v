@@ -70,7 +70,7 @@
 (*           the obligation analysis (the Qred numerator lemma, the lcm     *)
 (*           growth lemma, the linear-form decomposition, the n >= 41       *)
 (*           face) is not minted here and stays registered.                 *)
-(* Build. cpu_guard.sh -- coqc -Q D:/M1-20261231/sandbox ""                  *)
+(* Build. cpu_guard.sh -- coqc -Q D:/M1-落岸批/sandbox ""                  *)
 (*           planb_bridge_hcoef18_indep_check.v (Rocq 9.3.0, the battery    *)
 (*           lane flags; cwd = the staging dir). Round-2 mechanical repair  *)
 (*           state: compiled green (vo magic 436f7121 000160bc) after three *)

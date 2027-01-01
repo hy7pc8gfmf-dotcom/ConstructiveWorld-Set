@@ -22,7 +22,7 @@
 (* Build.          coqc -q hya_nt19_translate.v (ATG-1 leaf on load path).  *)
 (* References.     the PI-NORM shared brief (md5                           *)
 (*                 1108b0d6e4675a74efda13dc1c24270d); atg002/cast.md;      *)
-(*                 atg001 cert-volume.md; the ATG guide v1.1 section        *)
+(*                 atg001 cert-volume.md; the ATG guide 本卷版记 section        *)
 (*                 5.2 steps 5 and 6; write domain atg002/atk-2 only,       *)
 (*                 zero push.                                               *)
 (* ======================================================================== *)
@@ -61,8 +61,8 @@ Open Scope Z_scope.
 (*     Hadamard cap with factorial loss fact r * x^r) but does not    *)
 (*     enter the pinned-tier transfer; the rank-to-incoherence glue   *)
 (*     remains the open ATG-2 workload and is NOT pre-claimed.        *)
-(*   L4 exact-zero  : census members (519/2000 face, z1/ZT20B/ZB20f/  *)
-(*     ZT21 volumes) satisfy every nonnegative bound trivially; the   *)
+(*   L4 exact-zero  : census members (519/2000 face, z1/ZT-20B/ZB20f/  *)
+(*     ZT-21 volumes) satisfy every nonnegative bound trivially; the   *)
 (*     interface consumes the census via S : nat -> bool, zero re-run.*)
 (* ================================================================== *)
 
@@ -424,7 +424,7 @@ Definition k_bound_ok (mn B : Z) : bool := (Z.abs mn <=? B)%Z.
 
 (* ================================================================== *)
 (* Section G. exact-zero backtest interface (work-item item 6).      *)
-(* The 519/2000 vanishing census lives in z1/ZT20B/ZB20f/ZT21; this   *)
+(* The 519/2000 vanishing census lives in z1/ZT-20B/ZB20f/ZT-21; this   *)
 (* face consumes it only through the injection point S : nat -> bool. *)
 (* Zero-cost: no census byte is recomputed here.                      *)
 (* ================================================================== *)

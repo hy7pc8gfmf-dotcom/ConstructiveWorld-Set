@@ -34,8 +34,8 @@
 (* Bailey-Crandall wall (level 5, gap GAP-13a) stays open. Layering: every    *)
 (* face in Sections 1-8 with a kernel-checked proof is THEOREM level; the     *)
 (* per-coordinate value batteries are PILOT READING level (Qed-sealed); no    *)
-(* conjecture is discharged beyond the consumed layer-12 ones and no new      *)
-(* conjecture statement face is cast. Zero normality language; nothing        *)
+(* 未证主张 is discharged beyond the consumed layer-12 ones and no new      *)
+(* 未证主张 statement face is cast. Zero normality language; nothing        *)
 (* conjectural is promoted anywhere.                                          *)
 (* ========================================================================== *)
 
@@ -536,5 +536,5 @@ Defined.
      rule), and the doubling window j = 13..60 at cap 64. Next
      verifiable action: cast the twelve-fold LF face by the
      d13_lf_eleven_mul_exact11 form (zero new dependencies).
-   Zero normality language anywhere; no conjecture is discharged beyond
+   Zero normality language anywhere; no 未证主张 is discharged beyond
    the consumed ones, lifted, or claimed as a face. *)

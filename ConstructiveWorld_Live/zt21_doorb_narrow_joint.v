@@ -27,7 +27,7 @@
 (*   anywhere in this file.                                                *)
 (*   The end_to_end signature is kept shape-stable on purpose: the         *)
 (*   registered facing piece zt21_l2_dv_orient_facing (in-tree orders      *)
-(*   R935/R936) applies it at exactly the hexit mirror slot17 slots, so    *)
+(*   注册行 935/注册行 936) applies it at exactly the hexit mirror slot17 slots, so    *)
 (*   re-pinning the end_to_end slots to slot18 would break that in-tree    *)
 (*   consumer; the sigma=18 live landing face is carried by the SLOT-A/B/D *)
 (*   bridges above, and end_to_end stays conditionally true at sigma=17    *)

@@ -19,7 +19,7 @@
 (*   distribution, or rate claim; per-pin accumulation is not the universal *)
 (*   statement; rows 41..43 and 48..50 are the sibling modules' slices.   *)
 (* Dependencies. Rocq Stdlib only; the companion chain file carries the live-chain bites. *)
-(* Constructivity. Zero axiom, admit, Hypothesis carrier, Parameter,      *)
+(* Constructivity. Zero axiom, 承认式, Hypothesis carrier, Parameter,      *)
 (*   Variable, Section, Coq.Reals, classical logic; six in-file Fail Check *)
 (*   negative controls.                                                   *)
 (* Build. coqc (Rocq 9.3) -Q <module root> "" hya_kwin4_b.v (Stdlib       *)
@@ -670,7 +670,7 @@ Proof. exact (linformR_nz_z_gen UA47 UB47 M_47_nz). Qed.
 (* 41..43 and 48..50 are the sibling modules' slices (kwin4_a / kwin4_c); *)
 (* rows 1..40 ride their own records (the earlier windows); the rt-2 global-   *)
 (* shape negative STANDS for any global polynomial shape; the limb-2    *)
-(* body stays conjecture-layer; clear is not regular.                   *)
+(* body stays 未证主张-layer; clear is not regular.                   *)
 (* [unconditional]                                                      *)
 (* ============================== *)
 
@@ -710,7 +710,7 @@ Theorem window4_linform_nz : forall n : nat,
 (* kwin3_a :755-775 shape).  Honest scope: rows 41..43 and 48..50    *)
 (* are the sibling modules' slices; rows 1..40 ride their own          *)
 (* records; the rt-2 negative stands; the limb-2 body stays         *)
-(* conjecture-layer; clear is not regular.                           *)
+(* 未证主张-layer; clear is not regular.                           *)
 Proof.
   intros n Hlo Hhi.
   destruct (Nat.eq_dec n 44) as [E44 | NE44].

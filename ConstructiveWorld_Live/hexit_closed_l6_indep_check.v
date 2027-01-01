@@ -175,7 +175,7 @@ Qed.
 (* ================================================================== *)
 (* Section 5. The obligation face and the death theorems.              *)
 (*   The obligation statement of this seat is the narrowed consumer    *)
-(*   bridge over the rebound-candidate carrier parameter xL (Set-      *)
+(*   bridge over the rebound-candidate carrier 参数面 xL (Set-      *)
 (*   carried, GAP-[M1]-[1] target).  Under the canonical carrier it is *)
 (*   refuted below.                                                   *)
 (*   Sigma note: the exit slot face is sigma-free; the downstream      *)

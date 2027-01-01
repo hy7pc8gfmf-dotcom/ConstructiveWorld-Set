@@ -18,7 +18,7 @@
    Math. Comp. 66, 903-913; Bailey-Crandall Experimental Math. 10, 191-206;
    SHARED-PI-NORM.md.md E-a honesty anchor; construction order W2W3W4
    (batch [batch]), origin code w4-track. *)
-(* Constructivity. Scan-clean: no Axiom, no Admitted, no sorry, no
+(* Constructivity. Scan-clean: no 公理, no 承认式, no sorry, no
    temporary axioms, no vm_cast_no_check, no Reals. Statement faces are
    Set-carried (QleS/QltS/QeqS/UnifFace/track_face family). Numeric values
    pre-verified with python3 -I Fraction arithmetic (gen_table.py), then

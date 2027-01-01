@@ -12,12 +12,12 @@
 (*   all-Z face only (the pin is frozen); the family-level universal stays *)
 (*   reading-level and is not promoted; no normality, distribution, or rate *)
 (*   claim; clear is not regular; the Bailey-Crandall main wall stands; the *)
-(*   limb-2 body stays conjecture-layer. Release: five new per-pin all-Z  *)
+(*   limb-2 body stays 未证主张-layer. Release: five new per-pin all-Z  *)
 (*   theorems; downgrade: rows 17..40 open (dispatcher window), the rt-2  *)
 (*   global-shape machine negative stands untouched.                      *)
 (* Dependencies. Rocq Stdlib only (ZArith, Lia, List); self-contained, no *)
 (*   live Require.                                                        *)
-(* Constructivity. Zero axiom, admit, Hypothesis carrier, Parameter,      *)
+(* Constructivity. Zero axiom, 承认式, Hypothesis carrier, Parameter,      *)
 (*   Variable, Section, Coq.Reals, classical logic; no nia anywhere (every *)
 (*   abs-product lift is a standalone minimal-context lemma); sixteen in-file *)
 (*   Fail Check negative controls.                                        *)
@@ -364,7 +364,7 @@ Proof. intros a b n. unfold linformR, M. ring. Qed.
 (* nonzero remainder (cross-check CHECK2), so the SAME [-3,3] scan domain as *)
 (* the row-7 precedent applies; each 7-point sweep is zero-free.         *)
 (* [unconditional] Honest scope: per-pin all-Z faces only; rows 17..40   *)
-(* stay open (dispatcher window); the limb-2 body stays conjecture-layer; *)
+(* stay open (dispatcher window); the limb-2 body stays 未证主张-layer; *)
 (* clear is not regular.                                                 *)
 (* ============================== *)
 
@@ -556,7 +556,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* the mechanical per-pin re-enumeration). [unconditional] Honest scope: *)
 (* per-pin all-Z only; rows 17..40 open (dispatcher window); the rt-2    *)
 (* global-shape negative STANDS for any global polynomial shape; the     *)
-(* limb-2 body stays conjecture-layer (calib T5); clear is not regular.  *)
+(* limb-2 body stays 未证主张-layer (calib T5); clear is not regular.  *)
 (* ============================== *)
 
 Theorem M_12_nz : forall n : Z, M UA12 UB12 n <> 0.

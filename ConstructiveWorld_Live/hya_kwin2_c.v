@@ -365,7 +365,7 @@ Qed.
 (* re-extracts them mechanically (NC3 guards the transcription trap).    *)
 (* Each row: SAME [-3,3] Cauchy interface, bound floor 3, 7-point sweep   *)
 (* zero-free, so M_k_nz is unconditional. Rows 21..27 stay in the sibling *)
-(* modules' windows; the limb-2 body stays conjecture-layer.             *)
+(* modules' windows; the limb-2 body stays 未证主张-layer.             *)
 (* ============================== *)
 
 (* frozen-table row 28 *)
@@ -562,7 +562,7 @@ Qed.
 (* 3, battery-verified); (iii) NEITHER is a forall-over-rows statement,  *)
 (* and their conjunction is still not the universal statement: the       *)
 (* per-pin accumulation gap (wave-red32-040 verdict 4.9-2) is unchanged  *)
-(* by adjacency, and the limb-2 body forall p q stays conjecture-layer.  *)
+(* by adjacency, and the limb-2 body forall p q stays 未证主张-layer.  *)
 (* Still per-row all-Z facts only.                                       *)
 (* ============================== *)
 

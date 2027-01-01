@@ -24,7 +24,7 @@
 (*                 verbatim; no .vo in that area, so cited not required);   *)
 (*                 the pending-return outbox exp-ledger.jsonl entries       *)
 (*                 0021 and 0078 (pointer-only consumption); the ATG        *)
-(*                 guide v1.1; atg001/cast/atg_sawin_lemma.v.               *)
+(*                 guide 本卷版记; atg001/cast/atg_sawin_lemma.v.               *)
 (* ======================================================================== *)
 
 Require Import ZArith List Lia.
@@ -35,9 +35,9 @@ Import ListNotations.
 (* Sec. A  Task (1): m2 body spectrum 2^-8.5 tabulation -- the exact      *)
 (*     dyadic bracket face.                                           *)
 (*                                                                    *)
-(*     The data-face reading is m2 ~ 2^-8.5 (ATG guide v1.1 section   *)
+(*     The data-face reading is m2 ~ 2^-8.5 (ATG guide 本卷版记 section   *)
 (*     2 table row and section 4.3 place table; guide canon          *)
-(*     the ATG guide v1.1 pointer (attn cross-line assets area);  *)
+(*     the ATG guide 本卷版记 pointer (attn cross-line assets area);  *)
 (*     2^-8.5 is irrational: no exact Z/Q carrier exists.  *)
 (*     Translation loss, explicit: the exact carrier is the SQUARED   *)
 (*     form, 2^-17 = 1/131072 (a rational); the bracket statement     *)

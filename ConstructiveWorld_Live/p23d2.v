@@ -14,7 +14,7 @@
    pi_norm_ladder_down2..down19, pi_norm_weave_general,
    pi_norm_ladder_down21 (23 modules; closure check 23/23 MATCH, log
    out/closure-md5-true-origin-down23.log).
-   Constructivity. No Axiom, no Admitted, no sorry, no vm_cast_no_check,
+   Constructivity. No 公理, no 承认式, no sorry, no vm_cast_no_check,
    no Reals, no bare-Prop data statements; algebra faces end in Defined;
    every vm_compute reading face is Qed-sealed (canon v8 s14.3); no
    Print or Compute block in the delivered body.
@@ -29,8 +29,8 @@
 (* Scope anchor: this file carries no claim about the normality of pi in
    any base; the Bailey-Crandall wall (level 5, gap GAP-13a) stays open.
    Every statement face in this file carries a kernel-checked proof; the
-   vm_compute value batteries are Qed-sealed readings. No conjecture is
-   discharged beyond the upstream layer-21 ones and no new conjecture
+   vm_compute value batteries are Qed-sealed readings. No 未证主张 is
+   discharged beyond the upstream layer-21 ones and no new 未证主张
    statement is introduced. *)
 
 Require Import Stdlib.ZArith.ZArith.

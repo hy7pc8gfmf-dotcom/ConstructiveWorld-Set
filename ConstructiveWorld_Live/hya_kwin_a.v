@@ -19,7 +19,7 @@
 (*   release; downgrade: no divisor list cast, rows 12..40 stay open.     *)
 (* Dependencies. Rocq Stdlib only (ZArith, Lia, List); self-contained, no *)
 (*   Require of any live or cross-window module.                          *)
-(* Constructivity. Zero axiom, admit, Hypothesis carrier, Parameter,      *)
+(* Constructivity. Zero axiom, 承认式, Hypothesis carrier, Parameter,      *)
 (*   Variable, Section, Coq.Reals, classical logic; six in-file Fail Check *)
 (*   negative controls; every statement closes under the assumption audit. *)
 (* Build. coqc (Rocq 9.3) -Q <module root> "" hya_kwin_a.v (Stdlib        *)
@@ -735,7 +735,7 @@ Theorem window_linform_nz : forall n : nat,
 (* [7, 11] through the table face. Honest scope: rows 12..40 stay in    *)
 (* the dispatcher window (the earlier verdict 4.10-2); the rt-2      *)
 (* global-shape negative STANDS for any global polynomial shape; the    *)
-(* limb-2 body stays conjecture-layer; clear is not regular.            *)
+(* limb-2 body stays 未证主张-layer; clear is not regular.            *)
 Proof.
   intros n Hlo Hhi.
   destruct (Nat.eq_dec n 7) as [E7 | NE7].

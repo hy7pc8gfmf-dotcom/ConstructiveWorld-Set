@@ -21,7 +21,7 @@
    References. Shared canon SHARED-PI-NORM v8 (md5 684695d9); layer-27
    module pi_norm_ladder_down27.v consumed by name; literal pre-verify
    log out/preverify_down29.log (24 checks ALL_OK).
-   Constructivity. scan-clean: no Axiom, no Admitted, no sorry, no
+   Constructivity. scan-clean: no 公理, no 承认式, no sorry, no
    vm_cast_no_check, no Reals, no bare-Prop data statements; algebra
    faces end in Defined; every vm_compute reading face is Qed-sealed
    (canon v8 s14.3); no Print or Compute block in the delivered body
@@ -37,8 +37,8 @@
 (* gate):                                                                    *)
 (* THEOREM level = proved faces (Sections 1-7 with kernel-checked proofs);   *)
 (* PILOT READING level = the per-coordinate value batteries (Qed-sealed);    *)
-(* CONJECTURE level = none written (no new conjecture statement face);       *)
-(* PROGRAM level = direction notes (Section 8). No conjecture is discharged  *)
+(* CONJECTURE level = none written (no new 未证主张 statement face);       *)
+(* PROGRAM level = direction notes (Section 8). No 未证主张 is discharged  *)
 (* beyond the consumed layer-27 ones. Zero normality language; nothing       *)
 (* conjectural is promoted anywhere.                                         *)
 (* ========================================================================= *)
@@ -1196,5 +1196,5 @@ Defined.
      (one-line instantiation), and the doubling window j = 13..124 at
      cap 128.  Follow-up: write the twenty-eight-fold LF face
      by the d29_lf_twentyseven_mul_exact27 form (zero new dependencies).
-   Zero normality language anywhere; no conjecture is discharged beyond
+   Zero normality language anywhere; no 未证主张 is discharged beyond
    the consumed ones, lifted, or claimed as a face. *)

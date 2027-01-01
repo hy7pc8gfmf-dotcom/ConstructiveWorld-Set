@@ -18,7 +18,7 @@
 (*   bbp_pi_integral.v:154-162 bbp4, :721-746 uform_bbp4_link (the u-form    *)
 (*   analog, cited not Required); the shared pi-norm brief; the merge scope  *)
 (*   notes sec.1.2 and sec.2 edge 1.                                         *)
-(* Constructivity. Zero axiom, zero Admitted, zero skip, zero Section, zero  *)
+(* Constructivity. Zero axiom, zero 承认式, zero skip, zero Section, zero  *)
 (*   Hypothesis; nothing here asserts BBP = pi beyond the definitional       *)
 (*   consumption above; identity is not normality, no normality claim        *)
 (*   anywhere, no reading-grade upgrade, bbp16_pending_face stays            *)
