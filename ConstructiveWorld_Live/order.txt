@@ -2321,4 +2321,13 @@ piu_yband_joint_refine.v#R1374-ed22458e
 piu_zzc_minus_sweep_batch2.v#R1364-c40e9627
 piu_zzc_undec_lambda_pin.v#R1368-d34793d8
 zeta_debt_criterion.v#R1369-5a6fa8b1
-pi_norm_exitpin_20c_land_table.v#R1376-be4deea7
+pi_norm_ord_band_cert40.v#R1376-c80d2ff0
+pi_norm_ord_band_cert41.v#R1377-c36e87a6
+pi_norm_ord_band_cert43.v#R1378-07a35363
+pi_norm_ord_band_cert44.v#R1379-129e47b3
+pi_norm_ord_band_cert45.v#R1380-fad604fe
+pi_norm_ladder_down30.v#R1381-4d6614b5
+pi_norm_ladder_down32.v#R1382-61d545fd
+pi_norm_ladder_down33.v#R1383-0fd91abe
+pi_norm_ladder_down36.v#R1384-f342d403
+pi_norm_q3m_rungs2728.v#R1385-f4a92a7b
