@@ -2312,3 +2312,7 @@ piu_zzc_vaxis_min
 zt99_stmt_census_witness
 zt99p_survey_face
 piu_zz_hcoef18_supply_face
+piu_zzc_undec_lambda_pin.v
+zeta_debt_criterion.v
+piu_yband_channels.v
+piu_lambda_pm_face.v
