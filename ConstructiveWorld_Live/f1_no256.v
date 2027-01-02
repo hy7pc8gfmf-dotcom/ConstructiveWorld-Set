@@ -391,5 +391,5 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* c06 window fits: 2*(1999+12) is far below the bucket width 16^9.         *)
 
-Theorem cob_window_fits : ((1999 + 12) * 2 <? 2 ^ 36) = true.
+Theorem cob_window_fits : ((1999 + 12) * 2 <? 2 ^ 36)%Z = true.
 Proof. vm_compute. reflexivity. Qed.
