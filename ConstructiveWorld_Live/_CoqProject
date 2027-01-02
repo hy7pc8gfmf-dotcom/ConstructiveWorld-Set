@@ -2312,3 +2312,7 @@ piu_zzc_vaxis_min
 zt99_stmt_census_witness
 zt99p_survey_face
 piu_zz_hcoef18_supply_face
+piu_f1f2_corrected_envelope.v
+piu_v1_pilot_criterion.v
+piu_yband_joint_refine.v
+piu_mu075_geometry_face.v
