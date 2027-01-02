@@ -2290,3 +2290,8 @@ pi_track_orbit_deep384.v#R1293-51f85440
 pi_norm_exitpin_14c_land_table.v#R1294-da7cae74
 pi_norm_farey_band_split_face.v#R1295-2cc9ddae
 zzphi_skeleton_segfold_face.v#R1296-c72c7168
+pi_norm_ord_band_cert1.v#R1349-dad8a1fe
+pi_norm_q3m_rungs1718.v#R1350-68dd5935
+pi_norm_exitpin_15c_land_table.v#R1351-d0d35faf
+philipp_kernel_inhabit_k3.v#R1352-83380796
+pi_norm_farey_bandsplit_n4096_readings.v#R1353-888d5973
