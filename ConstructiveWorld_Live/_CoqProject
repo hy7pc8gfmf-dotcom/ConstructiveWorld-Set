@@ -2294,3 +2294,7 @@ qi_x16
 zzphi_skeleton_segfold_face
 pi_norm_333_106_exitpin
 pi_norm_cyclo_table_h2_n10000
+piu_zzc_minus_sweep_batch1.v
+piu_vseq_eq_ext.v
+piu_zzc_vaxis_min.v
+piu_veq335_gsq.v
