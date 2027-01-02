@@ -2325,13 +2325,4 @@ piu_yband_joint_refine.v#R1374-ed2245
 piu_zzc_minus_sweep_batch2.v#R1364-c40e96
 piu_zzc_undec_lambda_pin.v#R1368-d34793
 zeta_debt_criterion.v#R1369-5a6fa8
-pi_norm_ord_band_cert40
-pi_norm_ord_band_cert41
-pi_norm_ord_band_cert43
-pi_norm_ord_band_cert44
-pi_norm_ord_band_cert45
-pi_norm_ladder_down30
-pi_norm_ladder_down32
-pi_norm_ladder_down33
-pi_norm_ladder_down36
-pi_norm_q3m_rungs2728
+pi_norm_hensel_roots_readings

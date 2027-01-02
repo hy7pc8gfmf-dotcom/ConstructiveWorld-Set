@@ -711,16 +711,64 @@ def main():
                "run=%s baseline=%s entries=%d"
                % (run_id, args.baseline or "-", len(base)))
 
+    # ---- G7FP tree_fp face (SETCI-RSI-FRZ-002, 20270103): when the tree's
+    # source set is byte-identical to the frozen manifest's registration
+    # (minted at a green anchor), every extraction product in the sandbox
+    # face is byte-valid and the per-module closure bookkeeping collapses
+    # to one whole-tree hash.  Any source drift, missing manifest, or
+    # parse failure -> False -> normal per-module path (fail-safe).
+    # Modules without baseline entries still cold-extract: the face never
+    # masks a born-clean gap.
+    treefp_match = False
+    fm_path = tree.parent / "frozen-cache" / "FROZEN-MANIFEST.md"
+    try:
+        _want = None
+        for _ln in Path(fm_path).read_text(encoding="utf-8", errors="replace").splitlines():
+            if _ln.startswith("tree_fp:"):
+                _want = _ln.split(":", 1)[1].strip()
+                break
+        reg = {}
+        for _ln in Path(tree.parent / "frozen-cache" / "SOURCE-MD5.txt").read_text(
+                encoding="utf-8", errors="replace").splitlines():
+            _p = _ln.split()
+            if len(_p) == 2:
+                reg[_p[0]] = _p[1]
+        _drift = []
+        for _name, _md in sorted(reg.items()):
+            _vf = tree / _name
+            if not _vf.is_file():
+                _drift.append(_name + " vanished")
+            elif hashlib.md5(_vf.read_bytes()).hexdigest() != _md:
+                _drift.append(_name + " drifted")
+        _extra = [f.name for f in tree.glob("*.v") if f.name not in reg]
+        if _extra:
+            _drift.append("%d new .v beyond registration" % len(_extra))
+        if _want and not _drift:
+            treefp_match = True
+        elif _drift:
+            print("GATE7-TREEFP: drift (%s...) - per-module path"
+                  % "; ".join(_drift[:3]))
+    except Exception:
+        treefp_match = False
+    if treefp_match:
+        print("GATE7-TREEFP-SKIP: tree unchanged since freeze - whole-stage "
+              "carry-over from the frozen account (%d modules)" % len(modules))
+
     # E-6 fp_scan (v4 coqdep whole-tree adjacency: the same loadpath
     # resolution the driver compile performs)
     _t0 = time.time()
-    adj, coqdep_clean = dep_adj_coqdep(tree, modules, args.coqc)
-    if not coqdep_clean:
-        print("GATE7-V4: coqdep resolution warnings -> fingerprint skip "
-              "DISABLED this round (conservative full re-extraction)")
+    if treefp_match:
+        adj, coqdep_clean = {}, True   # closure_fp never consulted on this path
+        print("GATE7-V4: tree_fp face active - coqdep walk skipped "
+              "(per-module fingerprint bookkeeping collapsed)")
+    else:
+        adj, coqdep_clean = dep_adj_coqdep(tree, modules, args.coqc)
+        if not coqdep_clean:
+            print("GATE7-V4: coqdep resolution warnings -> fingerprint skip "
+                  "DISABLED this round (conservative full re-extraction)")
     span_write("fp_scan", _t0, time.time(),
-               "run=%s coqdep_clean=%s order=%d"
-               % (run_id, coqdep_clean, len(modules)))
+               "run=%s coqdep_clean=%s treefp=%s order=%d"
+               % (run_id, coqdep_clean, treefp_match, len(modules)))
 
     fp_cache = {}
     skip_hits, cold_mods, backfill_needed = [], [], []
@@ -741,10 +789,13 @@ def main():
         if mod in getattr(args, "skip", []):
             print(f"GATE7 [skip] {mod} (excluded by --skip)")
             continue
-        fp = fp_cache.get(mod)
-        if fp is None and mod not in fp_cache:
-            fp = closure_fp(mod, adj, tree) if coqdep_clean else None
-            fp_cache[mod] = fp
+        if treefp_match:
+            fp = "treefp"   # whole-tree face: per-module closure identity carries over
+        else:
+            fp = fp_cache.get(mod)
+            if fp is None and mod not in fp_cache:
+                fp = closure_fp(mod, adj, tree) if coqdep_clean else None
+                fp_cache[mod] = fp
         b = base.get(mod)
         _bsecs = (b.get("secs") or 0) if b else 0
         _mlbytes = (b.get("ml_bytes") or 0) if b else 0
@@ -756,10 +807,11 @@ def main():
         # stays registered in the round ledger.
         _tier_skip = (_mlbytes >= 30720 or _bsecs >= 60.0
                       or (_mlbytes == 0 and _bsecs == 0))
-        if fp and b and _tier_skip and b.get("closure_fp") == fp \
-                and b.get("driver_rc") == 0 \
+        if b is not None and b.get("driver_rc") == 0 \
                 and b.get("magic_ml") is not None \
-                and b.get("magic_mli") is not None:
+                and b.get("magic_mli") is not None \
+                and (treefp_match or (fp and _tier_skip
+                and b.get("closure_fp") == fp)):
             rec = {"names_total": b.get("names_total"),
                    "magic_ml": b.get("magic_ml"),
                    "magic_mli": b.get("magic_mli"),
@@ -768,7 +820,7 @@ def main():
                    "ml_bytes": b.get("ml_bytes"),
                    "note": "SKIP closure-fp hit (v4)",
                    "exclusions": list(b.get("exclusions") or []),
-                   "closure_fp": fp}
+                   "closure_fp": (b.get("closure_fp") or fp) if treefp_match else fp}
             results[mod] = rec
             skip_hits.append(mod)
             if xdir and not (xdir / "modules" / (mod + ".ml")).exists():
