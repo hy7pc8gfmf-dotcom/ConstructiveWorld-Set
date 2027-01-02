@@ -2312,3 +2312,16 @@ piu_zzc_vaxis_min
 zt99_stmt_census_witness
 zt99p_survey_face
 piu_zz_hcoef18_supply_face
+b15_window_density.v#R1365-4a1e7b
+piu_corr_single_source.v#R1367-7152c5
+piu_f1f2_corrected_envelope.v#R1372-e75a23
+piu_lambda_pm_face.v#R1371-c1b716
+piu_mu075_geometry_face.v#R1375-a3ae73
+piu_mu_corridor_algebra.v#R1363-a5d1ea
+piu_v1_pilot_criterion.v#R1373-0edf36
+piu_yband_channels.v#R1370-3dd210
+piu_yband_gap.v#R1366-bc7f0e
+piu_yband_joint_refine.v#R1374-ed2245
+piu_zzc_minus_sweep_batch2.v#R1364-c40e96
+piu_zzc_undec_lambda_pin.v#R1368-d34793
+zeta_debt_criterion.v#R1369-5a6fa8
