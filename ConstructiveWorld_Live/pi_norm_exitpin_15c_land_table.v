@@ -1,5 +1,5 @@
 (* Mission. Machine-certified next block of the exitpin landing table
-   (seat W3-WT3, wave W3, campaign SETCI-RSI-PRBATCH-20270101): the
+   (seat W3-WT3, wave W3, campaign SETCI-RSI-PRBATCH-落岸批): the
    C-family continuation rows C14..C18, i.e. the five convergents of pi
    that follow the landed 14c block C9..C13 of
    pi_norm_exitpin_14c_land_table (landed upstream in wave W2,
@@ -131,7 +131,7 @@ Definition nonland_cell_face (q : Q) : Set :=
    pi_norm_exitpin_13c_land_table). *)
 
 Definition C_SCALE15c : Z := C_SCALE.
-(* receipt: C14 q=245850922/78256779 bnd=313027122 m=2504216985 nhi=5008433971 nlo=5008433972 *)
+(* receipt: C14 q=245850922/7825 6779 bnd=313027122 m=2504216985 nhi=5008433971 nlo=5008433972 *)
 Definition c14_Lhi : Z := 31415926533901300292458363218186487785774834176336698814507754813064247741318414144480440312089348707502913420789921157252114928591042562601941195570889468852044.
 Definition c14_Ulo : Z := 31415926537894564477193158418630711112399556556386947621107201064743758377350765399767424382495197323371004235651530239762907494003222919625142494651847114257234.
 Example c14_triple : Id (4 * 78256779 + 6, 8 * (4 * 78256779 + 6) + 9, 2 * (8 * (4 * 78256779 + 6) + 9) + 1, 2 * (8 * (4 * 78256779 + 6) + 9) + 2)%Z (313027122, 2504216985, 5008433971, 5008433972)%Z.

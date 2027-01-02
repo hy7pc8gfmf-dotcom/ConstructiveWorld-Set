@@ -31,7 +31,7 @@
      decomposition, n=4096 replication ticket) and item 9 (machine
      computation half-seat time); LIBRE-W2.md items 3-5 (base window
      semantics, band-table recomputation, exact-Q bandwidth rows).
-   Constructivity. scan-clean: no Axiom, no postulated proof, no sorry, no
+   Constructivity. scan-clean: no 公理, no postulated proof, no sorry, no
      vm_cast_no_check, no Reals; conditional propositions carry their
      premises as explicit arrows (premise-carrier form); open shapes are
      carried as Prop definitions, never as claimed theorems; every battery

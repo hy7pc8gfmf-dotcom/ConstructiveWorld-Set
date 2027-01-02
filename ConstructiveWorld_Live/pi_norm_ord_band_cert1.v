@@ -1,6 +1,6 @@
 (* Mission. pi_norm_ord_band_cert1 module (campaign PI-NORM-BREAKTHROUGH-
-   20261226, seat ord-band-cert1, ticket math-band-cert1-w116 of the W3
-   mint wave). Order-band certificate battery for the band parameter
+   回传批, seat ord-band-cert1, ticket math-band-cert1-w116 of the W3
+   mint wave). Order-band certificate battery for the band 参数面
    ord_{D_odd(n)}(2) over the window n = 558241 .. 558260 (20 anchors,
    the half-open reading of the ticket window [558241, 558261): the
    ticket names 20 anchors and the bounds, so the anchors are the 20
@@ -20,14 +20,14 @@
    References. Template of record: the pinned on-disk certificate
    template pi_norm_ord_band_cert40.v (read in full; Sections 1 to 5
    of this module carry its modular powering, prime machinery, band
-   parameter spec and factorization gates verbatim); band-12 literals
+   参数面 spec and factorization gates verbatim); band-12 literals
    from the same template comments (bhi11 = 558240, blo12 = 558241);
    the landed cert40-45 window chain starts at 743278 (declared by the
    W3 scout), disjoint from this window. Window provenance and the
    honest increment point: this window does NOT extend the cert40-45
    chain and claims no continuity with it; it opens band-12 territory
    at its first index and is registered as a window increment piece.
-   Constructivity. No Axiom, no Admitted, no sorry, no vm_cast_no_check,
+   Constructivity. No 公理, no 承认式, no sorry, no vm_cast_no_check,
    no Reals, no bare-Prop data statements. Statements are carried on Z
    and bool; every proof ends in Qed (compute-proof faces Qed-sealed);
    boolean discharges ride vm_compute plus reflexivity. Conjecture-layer
@@ -309,9 +309,9 @@ Proof.
 Qed.
 (* GRADE: M *)
 
-(* ==================== Section 3. Band parameter spec face ============== *)
+(* ==================== Section 3. Band 参数面 spec face ============== *)
 
-(* Template-carried: the ord-def band parameter as a specification
+(* Template-carried: the ord-def band 参数面 as a specification
    predicate: o is THE multiplicative order of 2 mod D (least positive
    exponent), and uniqueness from the lattice divisibility clause. *)
 
@@ -570,7 +570,7 @@ Definition win_hi : Z := 558261.
    list (2%Z, 4%nat); (1163%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_01 and band_pin_01 are the
-   pinned value face: the unique band parameter of D_odd n_01 is T_01,
+   pinned value face: the unique band 参数面 of D_odd n_01 is T_01,
    and ord_band_class n_01 = Some (Z.to_nat T_01) holds unconditionally.
    *)
 
@@ -640,7 +640,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 1%nat); (5%Z, 1%nat); (1163%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_02 and band_pin_02 are the
-   pinned value face: the unique band parameter of D_odd n_02 is T_02,
+   pinned value face: the unique band 参数面 of D_odd n_02 is T_02,
    and ord_band_class n_02 = Some (Z.to_nat T_02) holds unconditionally.
    *)
 
@@ -710,7 +710,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 1%nat); (5%Z, 1%nat); (443%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_03 and band_pin_03 are the
-   pinned value face: the unique band parameter of D_odd n_03 is T_03,
+   pinned value face: the unique band 参数面 of D_odd n_03 is T_03,
    and ord_band_class n_03 = Some (Z.to_nat T_03) holds unconditionally.
    *)
 
@@ -780,7 +780,7 @@ Qed.
    list (2%Z, 1%nat); (3%Z, 1%nat); (11%Z, 1%nat); (347%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_04 and band_pin_04 are the
-   pinned value face: the unique band parameter of D_odd n_04 is T_04,
+   pinned value face: the unique band 参数面 of D_odd n_04 is T_04,
    and ord_band_class n_04 = Some (Z.to_nat T_04) holds unconditionally.
    *)
 
@@ -850,7 +850,7 @@ Qed.
    list (2%Z, 2%nat); (5%Z, 1%nat); (31%Z, 1%nat); (179%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_05 and band_pin_05 are the
-   pinned value face: the unique band parameter of D_odd n_05 is T_05,
+   pinned value face: the unique band 参数面 of D_odd n_05 is T_05,
    and ord_band_class n_05 = Some (Z.to_nat T_05) holds unconditionally.
    *)
 
@@ -920,7 +920,7 @@ Qed.
    list (2%Z, 3%nat); (3%Z, 1%nat); (5%Z, 1%nat); (7%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_06 and band_pin_06 are the
-   pinned value face: the unique band parameter of D_odd n_06 is T_06,
+   pinned value face: the unique band 参数面 of D_odd n_06 is T_06,
    and ord_band_class n_06 = Some (Z.to_nat T_06) holds unconditionally.
    *)
 
@@ -990,7 +990,7 @@ Qed.
    list (2%Z, 3%nat); (3%Z, 1%nat); (5%Z, 1%nat); (7%Z, 1%nat); (11%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_07 and band_pin_07 are the
-   pinned value face: the unique band parameter of D_odd n_07 is T_07,
+   pinned value face: the unique band 参数面 of D_odd n_07 is T_07,
    and ord_band_class n_07 = Some (Z.to_nat T_07) holds unconditionally.
    *)
 
@@ -1060,7 +1060,7 @@ Qed.
    list (2%Z, 1%nat); (3%Z, 1%nat); (5%Z, 3%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_08 and band_pin_08 are the
-   pinned value face: the unique band parameter of D_odd n_08 is T_08,
+   pinned value face: the unique band 参数面 of D_odd n_08 is T_08,
    and ord_band_class n_08 = Some (Z.to_nat T_08) holds unconditionally.
    *)
 
@@ -1130,7 +1130,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 3%nat); (5%Z, 1%nat); (13%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_09 and band_pin_09 are the
-   pinned value face: the unique band parameter of D_odd n_09 is T_09,
+   pinned value face: the unique band 参数面 of D_odd n_09 is T_09,
    and ord_band_class n_09 = Some (Z.to_nat T_09) holds unconditionally.
    *)
 
@@ -1200,7 +1200,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 1%nat); (5%Z, 2%nat); (7%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_10 and band_pin_10 are the
-   pinned value face: the unique band parameter of D_odd n_10 is T_10,
+   pinned value face: the unique band 参数面 of D_odd n_10 is T_10,
    and ord_band_class n_10 = Some (Z.to_nat T_10) holds unconditionally.
    *)
 
@@ -1270,7 +1270,7 @@ Qed.
    list (2%Z, 1%nat); (5%Z, 3%nat); (7%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_11 and band_pin_11 are the
-   pinned value face: the unique band parameter of D_odd n_11 is T_11,
+   pinned value face: the unique band 参数面 of D_odd n_11 is T_11,
    and ord_band_class n_11 = Some (Z.to_nat T_11) holds unconditionally.
    *)
 
@@ -1340,7 +1340,7 @@ Qed.
    list (2%Z, 1%nat); (3%Z, 3%nat); (7%Z, 1%nat); (41%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_12 and band_pin_12 are the
-   pinned value face: the unique band parameter of D_odd n_12 is T_12,
+   pinned value face: the unique band 参数面 of D_odd n_12 is T_12,
    and ord_band_class n_12 = Some (Z.to_nat T_12) holds unconditionally.
    *)
 
@@ -1410,7 +1410,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 3%nat); (1723%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_13 and band_pin_13 are the
-   pinned value face: the unique band parameter of D_odd n_13 is T_13,
+   pinned value face: the unique band 参数面 of D_odd n_13 is T_13,
    and ord_band_class n_13 = Some (Z.to_nat T_13) holds unconditionally.
    *)
 
@@ -1480,7 +1480,7 @@ Qed.
    list (3%Z, 4%nat); (1723%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_14 and band_pin_14 are the
-   pinned value face: the unique band parameter of D_odd n_14 is T_14,
+   pinned value face: the unique band 参数面 of D_odd n_14 is T_14,
    and ord_band_class n_14 = Some (Z.to_nat T_14) holds unconditionally.
    *)
 
@@ -1550,7 +1550,7 @@ Qed.
    list (2%Z, 2%nat); (1163%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_15 and band_pin_15 are the
-   pinned value face: the unique band parameter of D_odd n_15 is T_15,
+   pinned value face: the unique band 参数面 of D_odd n_15 is T_15,
    and ord_band_class n_15 = Some (Z.to_nat T_15) holds unconditionally.
    *)
 
@@ -1620,7 +1620,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 2%nat); (5%Z, 1%nat); (11%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_16 and band_pin_16 are the
-   pinned value face: the unique band parameter of D_odd n_16 is T_16,
+   pinned value face: the unique band 参数面 of D_odd n_16 is T_16,
    and ord_band_class n_16 = Some (Z.to_nat T_16) holds unconditionally.
    *)
 
@@ -1690,7 +1690,7 @@ Qed.
    list (2%Z, 6%nat); (3%Z, 1%nat); (7%Z, 1%nat); (89%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_17 and band_pin_17 are the
-   pinned value face: the unique band parameter of D_odd n_17 is T_17,
+   pinned value face: the unique band 参数面 of D_odd n_17 is T_17,
    and ord_band_class n_17 = Some (Z.to_nat T_17) holds unconditionally.
    *)
 
@@ -1760,7 +1760,7 @@ Qed.
    list (2%Z, 1%nat); (3%Z, 2%nat); (29%Z, 1%nat); (41%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_18 and band_pin_18 are the
-   pinned value face: the unique band parameter of D_odd n_18 is T_18,
+   pinned value face: the unique band 参数面 of D_odd n_18 is T_18,
    and ord_band_class n_18 = Some (Z.to_nat T_18) holds unconditionally.
    *)
 
@@ -1830,7 +1830,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 1%nat); (17%Z, 1%nat); (421%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_19 and band_pin_19 are the
-   pinned value face: the unique band parameter of D_odd n_19 is T_19,
+   pinned value face: the unique band 参数面 of D_odd n_19 is T_19,
    and ord_band_class n_19 = Some (Z.to_nat T_19) holds unconditionally.
    *)
 
@@ -1900,7 +1900,7 @@ Qed.
    list (2%Z, 2%nat); (3%Z, 3%nat); (5%Z, 1%nat); (17%Z, 1%nat).  The machine
    receipts are vm_compute witnesses (no tactic-side lia on the pinned
    constants, the family rule); ord_eq_20 and band_pin_20 are the
-   pinned value face: the unique band parameter of D_odd n_20 is T_20,
+   pinned value face: the unique band 参数面 of D_odd n_20 is T_20,
    and ord_band_class n_20 = Some (Z.to_nat T_20) holds unconditionally.
    *)
 

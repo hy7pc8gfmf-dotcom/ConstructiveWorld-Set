@@ -2,8 +2,8 @@
    registered as pi_norm_q3m_rungs1718). The q3m ladder closed form is the
    least q with 3^14 * q^20 >= 2^(36k-28), the limb-3 floor of the extended
    interval k (planb5_hesc18_assembly.v:476-478). The precedent module
-   pi_norm_q3m_ext occupies rungs 12..16 (q3m_15 = 23571272,
-   q3m_16 = 82079935, pi_norm_q3m_ext.v:96-145); this module RE-PINS rungs
+   pi_norm_q3m_ext occupies rungs 12..16 (q3m_15 = 2357 1272,
+   q3m_16 = 8207 9935, pi_norm_q3m_ext.v:96-145); this module RE-PINS rungs
    15 and 16 with its own bisect machine plus agreement bites against the
    precedent constants, and MINTS the next two rungs 17 and 18
    (q3m_17 = 285818934, q3m_18 = 995279336) with per-instance floor and
@@ -33,7 +33,7 @@
    pi_norm_phase582_arith.v depot copy lines 62-122 (the 11..14 sentinel
    pins of the batch-1 precedent); planb5_hesc18_assembly.v 455-530
    (upstream q3m/bhi tables, 12 entries, top 558241), 476-478 (the q3min
-   closed-form reading); SHARED-PI-NORM-20261226.md sections 3-4 (face
+   closed-form reading); SHARED-PI-NORM-回传批.md sections 3-4 (face
    discipline, E-a anchor). *)
 (* Constructivity. Zero assumption commands, zero escape hatches, zero
    Reals; every statement face is Set-carried through leiblw_Id over
@@ -133,7 +133,7 @@ Proof. vm_compute. exact (leiblw_id_intro _). Defined.
 
 (* [PROVED] GRADE: T. Re-pin agreement bites: the independently computed
    rungs 15 and 16 bite the precedent module's pinned constants
-   (pi_norm_q3m_ext.v:99-100, its q3m_15 = 23571272 and q3m_16 = 82079935
+   (pi_norm_q3m_ext.v:99-100, its q3m_15 = 2357 1272 and q3m_16 = 8207 9935
    value faces at pi_norm_q3m_ext.v:140-145). The re-pin is thus certified
    twice over: own-machine derivation plus agreement with the precedent. *)
 
@@ -193,7 +193,7 @@ Proof. vm_compute. exact (leiblw_id_intro _). Defined.
 
 (* [PROVED] GRADE: T. Region-exit relation to the precedent-occupied face:
    the precedent module pi_norm_q3m_ext mints rungs up to its top rung 16
-   (q3m_16 = 82079935); every rung minted here (17, 18) lies strictly above
+   (q3m_16 = 8207 9935); every rung minted here (17, 18) lies strictly above
    that top rung, so the extension window of this module is disjointly
    above the precedent-occupied region, and no claim of this module reaches
    below the rung-15 boundary it re-pins. [CONJECTURE] the reading "the

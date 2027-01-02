@@ -1,4 +1,4 @@
-(* Five-field header (landing compliance, batch SETCI-RSI-PRBATCH-20270101; content bytes follow). *)
+(* Five-field header (landing compliance, batch SETCI-RSI-PRBATCH-落岸批; content bytes follow). *)
 (* Mission. Third slice of the kernel-signature inhabitation program (k1 =
    strict-decrease of the BBP summand k(n), k2 = the first QI-instance
    battery, both landed): the k3 slice adds (A) a window-modulus constructor
@@ -13,14 +13,14 @@
    pq_QI_pred inhabitant is minted anywhere in this file (E-a anchor). *)
 (* Dependencies. qi_x16, philipp_qi_face, philipp_kern_inhabit_k1 (all in
    batch, .vo closed in sbx); Stdlib QArith surface only. *)
-(* References. Wave SETCI-RSI-PRBATCH-20270101, ticket WT4
+(* References. Wave SETCI-RSI-PRBATCH-落岸批, ticket WT4
    philipp_kernel_inhabit_k3 (scout verdict GO); philipp_kern_inhabit_k1.v
    (slice ancestor: kik_phi_win :247, kik_kernel_slice_face :261-262,
    kik_dev_window_bound_slot :272-284, 12-slot battery :293-314);
    philipp_qi_face.v:260-264 (pq_shadowfreq/pq_slack), :268-320 (window
    upper/lower), :367-372 (pq_vis_count), :396-399 (pq_QI_pred);
    qi_x16.v:573-577 (E1..E6 battery intervals).  Shared canon
-   SHARED-PI-NORM-20261226 honesty anchor (E-a). *)
+   SHARED-PI-NORM-回传批 honesty anchor (E-a). *)
 (* Constructivity. No assumed facts, nothing admitted, no classical
    escapes; rocqchk reports the global context assumption-free.  All
    statement faces are Q-carried or Prop-carried closed statements; every
