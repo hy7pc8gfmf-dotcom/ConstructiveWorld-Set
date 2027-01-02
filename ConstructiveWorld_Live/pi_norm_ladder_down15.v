@@ -41,6 +41,7 @@ Require Import pi_norm_linform_ladder.
 Require Import pi_norm_linform_downstream.
 Require Import pi_norm_ladder_down2.
 Require Import pi_norm_ladder_down3.
+Require Import pi_norm_weave_general.
 Require Import pi_norm_ladder_down4.
 Require Import pi_norm_ladder_down5.
 Require Import pi_norm_ladder_down6.
@@ -296,30 +297,31 @@ Lemma d15_bite12_lf_cross_exact : forall
 Proof.
   intros j j' j'' jx jy jz jw jv ju jk jm jn jp
     Hj Hj' Hj'' Hjx Hjy Hjz Hjw Hjv Hju Hjk Hjm Hjn Hjp.
-  destruct (d3_inner_sum_pow2_two_odd j Hj) as [h1 [E1 O1]].
-  destruct (d3_inner_sum_pow2_two_odd j'' Hj'') as [h3 [E3 O3]].
-  destruct (d3_inner_sum_pow2_two_odd jx Hjx) as [hx [Ex Ox]].
-  destruct (d3_inner_sum_pow2_two_odd jy Hjy) as [hy [Ey Oy]].
-  destruct (d3_inner_sum_pow2_two_odd jz Hjz) as [hz [Ez Oz]].
-  destruct (d3_inner_sum_pow2_two_odd jw Hjw) as [hw [Ew Ow]].
-  destruct (d3_inner_sum_pow2_two_odd jv Hjv) as [hv [Ev Ov]].
-  destruct (d3_inner_sum_pow2_two_odd ju Hju) as [hu [Eu Ou]].
-  destruct (d3_inner_sum_pow2_two_odd jk Hjk) as [hk [Ek Ok]].
-  destruct (d3_inner_sum_pow2_two_odd jm Hjm) as [hm [Em Om]].
-  destruct (d3_inner_sum_pow2_two_odd jn Hjn) as [hn [En On]].
-  destruct (d3_inner_sum_pow2_two_odd jp Hjp) as [ho [Eo Oo]].
-  destruct (d3_lf_exact_rung_A1B1 j' Hj') as [w2 [E2 O2]].
-  exists (h1 * h3 * hx * hy * hz * hw * hv * hu * hk * hm * hn * ho * w2).
-  split.
-  - rewrite E1, E3, Ex, Ey, Ez, Ew, Ev, Eu, Ek, Em, En, Eo, E2.
-    assert (Hp16 : 2 ^ Z.of_nat (Nat.add j' 16)
-                 = 4096 * 2 ^ Z.of_nat (Nat.add j' 4)).
-    { replace (Nat.add j' 16) with ((Nat.add j' 4) + 12)%nat by lia.
-      rewrite Nat2Z.inj_add. rewrite Z.pow_add_r by lia.
-      replace (2 ^ Z.of_nat 12) with 4096%Z by reflexivity. ring. }
-    rewrite Hp16. ring.
-  - exact (d14_odd_mul_odd13 h1 h3 hx hy hz hw hv hu hk hm hn ho w2
-             O1 O3 Ox Oy Oz Ow Ov Ou Ok Om On Oo O2).
+  assert (Hf : Forall (fun jj => (2 <= jj)%nat)
+                 (j :: j'' :: jx :: jy :: jz :: jw :: jv :: ju ::
+                  jk :: jm :: jn :: jp :: nil)%nat).
+  { apply Forall_cons. exact Hj.
+    apply Forall_cons. exact Hj''.
+    apply Forall_cons. exact Hjx.
+    apply Forall_cons. exact Hjy.
+    apply Forall_cons. exact Hjz.
+    apply Forall_cons. exact Hjw.
+    apply Forall_cons. exact Hjv.
+    apply Forall_cons. exact Hju.
+    apply Forall_cons. exact Hjk.
+    apply Forall_cons. exact Hjm.
+    apply Forall_cons. exact Hjn.
+    apply Forall_cons. exact Hjp.
+    constructor. }
+  destruct (weave_general_exact
+    (j :: j'' :: jx :: jy :: jz :: jw :: jv :: ju :: jk :: jm :: jn :: jp :: nil)%nat
+    j' Hj' Hf) as [w [E O]].
+  exists w. split; [ | exact O].
+  transitivity (prod_bites (j :: j'' :: jx :: jy :: jz :: jw :: jv :: ju :: jk :: jm :: jn :: jp :: nil)%nat
+    * LF 1 1 (2 ^ Z.of_nat j')).
+  - cbn [prod_bites]. ring.
+  - cbn [length Nat.add] in E.
+    exact E.
 Defined.
 
 (* ===== *) (* Section 5. The doubling walk: the j = 13..64 window at cap 68 (theorem level, one
